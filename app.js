@@ -107,8 +107,10 @@ const MB=b=>b>1e6?(b/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+
 const typ=n=>/\.html?$/i.test(n)?'html':/\.pdf$/i.test(n)?'pdf':/\.(png|jpe?g|webp|gif)$/i.test(n)?'bild':'';
 const istLoe=n=>/l(ö|oe|o)s(ung|g)|\blsg\b|_lsg|musterl/i.test(n),istSonst=n=>/checkliste|klassenarbeit|probearbeit|test\b/i.test(n);
 const stufe=n=>/flum/i.test(n)?'FLuM':/gr[\s_-]*er/i.test(n)?'GR-ER':/(^|[^a-z])fl([^a-z]|$)/i.test(n)?'FL':'';
-const kern=n=>n.toLowerCase().replace(/\.[a-z]+$/,'').replace(/muster|l(ö|oe|o)s(ungen|ung|g)|lsg|flum|gr[\s_-]*er|(^|[^a-z])fl(?=[^a-z]|$)|arbeitsblatt|(^|[^a-z])ab(?=[^a-z]|$)/g,' ').replace(/[^a-z0-9äöüß]+/g,'');
-const titelAus=n=>n.replace(/\.[a-z]+$/i,'').replace(/_/g,' ').replace(/\b(flum|gr[\s-]*er|fl|ma[\s-]*\d+|arbeitsblatt|ab)\b/gi,' ').replace(/^[\s\d.,-]+/,'').replace(/\s+/g,' ').replace(/[\s-]+$/,'').trim();
+/* „AB01“, „AB 1“, „AB_01“: die Nummer allein entscheidet, was zusammengehört */
+const abNr=n=>n.replace(/\.[a-z]+$/i,'').match(/(?:^|[^a-zäöüß])ab[\s_-]*0*(\d+(?:[.,]\d+)?)/i)?.[1]||'';
+const kern=n=>abNr(n)?'ab'+abNr(n):n.toLowerCase().replace(/\.[a-z]+$/,'').replace(/muster|l(ö|oe|o)s(ungen|ung|g)|lsg|flum|gr[\s_-]*er|(^|[^a-z])fl(?=[^a-z]|$)|arbeitsblatt|(^|[^a-z])ab(?=[^a-z]|$)/g,' ').replace(/[^a-z0-9äöüß]+/g,'');
+const titelAus=n=>n.replace(/\.[a-z]+$/i,'').replace(/_/g,' ').replace(/(?<![a-zäöüß])(flum|gr[\s-]*er|fl|ma[\s-]*\d+|arbeitsblatt|ab[\s-]*\d*(?:[.,]\d+)?|(?:muster)?l(?:ö|oe)sung(?:en)?)(?![a-zäöüß])/gi,' ').replace(/^[\s\d.,-]+/,'').replace(/\s+/g,' ').replace(/[\s-]+$/,'').trim();
 const nummer=n=>n.match(/\d+/)?.[0]?.replace(/^0+/,'')||'';
 const kurzName=d=>stufe(d.n)||d.n.replace(/\.[a-z]+$/i,'').replace(/_/g,' ');
 async function hochladen(files,ziel){
@@ -137,8 +139,8 @@ async function wocheFuellen(files,{k,th,mo}){
   for(const d of rest.filter(d=>!istLoe(d.n))){const q=kern(d.n)||d.n;gr.set(q,[...(gr.get(q)||[]),d])}
   const hat=(s,q)=>s.ab.some(i=>kern(D_(i)?.n||'')===q);
   for(const[q,l]of gr){const s=st.find(s=>q&&hat(s,q))||st.find(s=>!s.ab.length);if(!s)continue;s.ab=[...s.ab,...l.map(d=>d.id)];geaendert.add(s);verteilt+=l.length}
-  for(const d of rest.filter(d=>istLoe(d.n))){const q=kern(d.n),nr=nummer(d.n),s=st.find(s=>q&&hat(s,q))||st.find(s=>nr&&s.ab.some(i=>nummer(D_(i)?.n||'')===nr))||st.find(s=>s.ab.length&&!s.loe.length);if(!s)continue;s.loe=[...s.loe,d.id];geaendert.add(s);verteilt++}
-  for(const s of geaendert)if(/^Stunde \d+$/.test(s.st)&&s.ab.length){const n=titelAus(D_(s.ab.find(i=>!stufe(D_(i).n))||s.ab[0]).n);if(n.length>3)s.st=n}
+  for(const d of rest.filter(d=>istLoe(d.n))){const q=kern(d.n),nr=nummer(d.n),s=st.find(s=>q&&hat(s,q))||st.find(s=>nr&&s.ab.some(i=>nummer(D_(i)?.n||'')===nr))||(abNr(d.n)?null:st.find(s=>s.ab.length&&!s.loe.length));if(!s)continue;s.loe=[...s.loe,d.id];geaendert.add(s);verteilt++}
+  for(const s of geaendert)if(/^Stunde \d+$/.test(s.st)&&s.ab.length){const q=D_(s.ab.find(i=>!stufe(D_(i).n))||s.ab[0]).n,n=titelAus(q);if(n.length>3)s.st=n;else if(abNr(q))s.st='Arbeitsblatt '+abNr(q)}
   if(geaendert.size)await speicher.sichern([...geaendert].map(s=>({art:'stunden',id:s.id,daten:pur(s)})));
   view();say(`${neu.length===1?'1 Datei':neu.length+' Dateien'} gespeichert`+(verteilt<neu.length?`, ${neu.length-verteilt} davon unter „Weitere Dateien“.`:' und verteilt.')+(neu.raus.length?` Nicht möglich: ${neu.raus.slice(0,2).join(', ')}. Word bitte als PDF speichern.`:''));
 }
