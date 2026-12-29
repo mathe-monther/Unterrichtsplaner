@@ -1,5 +1,5 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=e93f96bc';
+import{speicher}from'./speicher.js?v=84977818';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -48,7 +48,7 @@ const svg=b=>`<svg class="geo" viewBox="60 40 420 320" aria-hidden="true"><path 
 const tdoc=(k,n)=>TH.find(q=>q.k===k&&q.n===n);
 const bild=(k,th,st)=>svg(tdoc(k,th)?.b||rate(th,st,K(k)?.f));
 const heute=()=>iso(new Date()),tag=d=>{const m=new Date();m.setDate(m.getDate()+1);return d===heute()?'Heute':d===iso(m)?'Morgen':fmt(d,long)};
-const sortK=()=>[...KL].sort((a,b)=>kz(a.n).localeCompare(kz(b.n),'de',{numeric:true}));
+const stufeK=k=>+(k.n.match(/\d+/)?.[0]??99),sortK=()=>[...KL].sort((a,b)=>stufeK(a)-stufeK(b)||/^\d/.test(kz(b.n))-/^\d/.test(kz(a.n))||kz(a.n).localeCompare(kz(b.n),'de',{numeric:true}));
 /* Ordner einer Klasse: aus den Stunden und aus leeren, selbst angelegten Themen */
 const spanne=(a,b)=>{const f=d=>{const x=DD(d);return`${x.getDate()}.${x.getMonth()+1}.`};return a===b?f(a):f(a)+' bis '+f(b)};
 /* Jahresplan: gehört zur Klasse, wenn das Fach Mathematik ist und der Name mit dem Jahrgang beginnt */
@@ -56,7 +56,9 @@ const plan=k=>{const j=k&&/mathe/i.test(k.f)&&kz(k.n).match(/^\d+/)?.[0];return 
 const eintr=k=>{const p=plan(k),v=k?.niv??1;return p?p.e.filter(q=>q.niv==null||v===2||q.niv===v):[]};
 const amTag=(k,d)=>eintr(k).filter(q=>q.von<=d&&d<=q.bis);
 const nameVon=(k,q)=>TH.find(t=>t.k===k&&t.p===q.id)?.n??ordner(k).map(o=>o[0]).find(n=>!tdoc(k,n)?.p&&(n.toLowerCase()===q.n.toLowerCase()||q.s&&n.toLowerCase().includes(q.s)));
-const dran=k=>{const t=heute(),l=eintr(k).filter(q=>q.a==='th');const a=l.filter(q=>q.von<=t&&t<=q.bis);if(a.length)return{jetzt:true,q:a};const n=l.find(q=>q.von>t);return n&&{jetzt:false,q:l.filter(q=>q.von===n.von)}};
+const eigene=k=>k?TH.filter(x=>x.k===k.id&&x.von).sort((a,b)=>a.von.localeCompare(b.von)).map(x=>({id:'t:'+x.id,n:x.n,von:x.von,bis:x.bis||x.von,lek:x.lek||''})):[];
+const passt=(t,q)=>!!t&&(q.id===t.p||q.id==='t:'+t.id);
+const dran=k=>{const t=heute(),l=plan(k)?eintr(k).filter(q=>q.a==='th'):eigene(k);const a=l.filter(q=>q.von<=t&&t<=q.bis);if(a.length)return{jetzt:true,q:a};const n=l.find(q=>q.von>t);return n&&{jetzt:false,q:l.filter(q=>q.von===n.von)}};
 const schultag=(k,d)=>{for(let i=0;i<60;i++){const w=DD(d).getDay();if(w%6&&!amTag(k,d).some(q=>q.a==='f'))break;const x=DD(d);x.setDate(x.getDate()+1);d=iso(x)}return d};
 const lekT=q=>q.lek?`, LEK: ${e(q.lek)}`:'',ueb=t=>`<h1 ${t.split(/[\s-]/).some(w=>w.length>13)?'class="lw"':''}>${e(t)}</h1>`;
 const frueher=(k,[n,l])=>{const b=tdoc(k,n)?.bis;return!!b&&b<heute()&&!naechste(l)};
@@ -202,8 +204,10 @@ const TM={day:'numeric',month:'long'};
 const kopfStart=h=>`<div id="hero" class="start"><h1 aria-label="Mathematik">${$('#wort').innerHTML}</h1><div class="jz">${h}</div></div>`;
 const heuteText=()=>{const t=heute(),f=PL.flatMap(p=>p.e||[]).find(q=>q.a==='f'&&q.von<=t&&t<=q.bis);
   return f?`<div><p>${fmt(t,long)}</p><h2>${e(f.n)}</h2><p>Noch bis ${fmt(f.bis,long)}. Für die Zeit danach ist noch keine Stunde eingetragen.</p></div>`:`<div><p>${fmt(t,long)}</p><h2>Was steht an?</h2><p>Es ist noch keine Stunde eingetragen. Wähle unten eine Klasse und lege die Wochen an.</p></div>`};
+/* Bild für eine Klasse, die noch kein Thema hat */
+const leerBild=k=>/info/i.test(k.f)?'info':/q4/i.test(k.n)?'baum':/q3/i.test(k.n)?'vektor':/q2/i.test(k.n)?'exp':/q1/i.test(k.n)?'para':/11/.test(k.n)?'funk':rate(k.f);
 const klassenKarten=()=>`<section class="ganz"><h2>Deine Klassen</h2><div class="ofs">${sortK().map(k=>{const w=dran(k),n=naechste(ST.filter(s=>s.k===k.id).sort(by)),th=w?w.q.map(q=>q.n).join(' oder '):n?n.th||n.st:'Noch kein Thema';
-  return`<button class="of kk" style="${tn(k)}" data-pk="${e(k.id)}"><b class="rt">${e(kz(k.n))}</b><span>${w?svg(rate(w.q[0].n)):n?bild(k.id,n.th,n.st):svg(rate(k.f))}</span><strong>${e(th)}</strong><small>${w?(w.jetzt?'Bis '+fmt(w.q[0].bis,TM):'Ab '+fmt(w.q[0].von,TM))+lekT(w.q[0]).replace('LEK: ','LEK:\u00a0'):n?kurz(n.d)+', '+e(n.z)+' Uhr':e(k.f)}</small></button>`}).join('')}</div></section>`;
+  return`<button class="of kk" style="${tn(k)}" data-pk="${e(k.id)}"><b class="rt">${e(kz(k.n))}</b><span>${w?svg(rate(w.q[0].n)):n?bild(k.id,n.th,n.st):svg(leerBild(k))}</span><strong>${e(th)}</strong><small>${w?(w.jetzt?'Bis '+fmt(w.q[0].bis,TM):'Ab '+fmt(w.q[0].von,TM))+lekT(w.q[0]).replace('LEK: ','LEK:\u00a0'):n?kurz(n.d)+', '+e(n.z)+' Uhr':e(k.f)}</small></button>`}).join('')}</div></section>`;
 const zeile=(s,mitK)=>`<button class="ln ${vb(s)?'vor':''}" data-sel="${e(s.id)}">${dt(s,K(s.k))}<div><strong>${mitK?e(kz(K(s.k).n))+': ':''}${e(s.st)}</strong><span>${e(s.z)} Uhr${vb(s)?', vorbei':''}</span></div>${ic('right')}</button>`;
 const logo=()=>STAND.get('logo')?.b,logoB=()=>logo()?`<img class="logo" src="${e(logo())}" alt="Logo der Schule">`:'';
 async function logoNeu(f){try{const q=await createImageBitmap(f),z=Math.min(1,480/Math.max(q.width,q.height)),c=document.createElement('canvas');c.width=Math.round(q.width*z);c.height=Math.round(q.height*z);c.getContext('2d').drawImage(q,0,0,c.width,c.height);
@@ -240,7 +244,7 @@ function pre(){
     u=`<section>${zeiten(kk).length?'':`<div class="tipp"><span>Trage einmal ein, wann du die ${e(kl(kk.n))} hast. Dann legt der Planer alle Stunden einer Woche auf einmal an.</span><button class="btn" data-ek>Zeiten eintragen</button></div>`}<h2>Wochen</h2>${wo.length?`<p class="empty">Zieh alle Dateien einer Woche auf einmal auf die Woche oder tippe auf „Dateien“. HTML-Seite, Arbeitsblätter und Lösungen werden automatisch verteilt.</p><div class="wos">${wo.map(wocheHtml).join('')}</div>`:'<p class="empty">Gib dem Thema mit „Thema ändern“ einen Zeitraum oder lege eine Stunde an. Dann erscheinen hier die Wochen.</p>'}</section>`}
   else if(kk){const o=ordner(S.k),fr=ST.filter(s=>s.k===S.k&&!s.th).sort(by),w=naechste(ST.filter(s=>s.k===S.k).sort(by)),wd=dran(kk);b=w?bild(S.k,w.th,w.st):wd?svg(rate(wd.q[0].n)):o.length?bild(S.k,o.at(-1)[0]):svg(rate(kk.f));
     h=`<p>${e(kk.f)}</p><h1>${e(kl(kk.n))}</h1><p>${w?`Nächste Stunde: ${kurz(w.d)}, ${e(w.st)}`:wd?`${wd.jetzt?'Jetzt dran':'Ab '+fmt(wd.q[0].von,{day:'numeric',month:'long'})}: ${wd.q.map(q=>e(q.n)).join(' oder ')}`:o.length?'Keine kommende Stunde geplant':'Lege zuerst ein Thema an. Darin planst du dann die Stunden.'}</p><div class="bs">${w?`<button class="btn go" data-run="${e(w.id)}">${ic('play')}Nächste Stunde starten</button>`:o.length?`<button class="btn go" data-ns>${ic('plus')}Neue Stunde</button>`:plan(kk)?`<button class="btn go" data-pn>${ic('cal')}Jahresplan öffnen</button>`:`<button class="btn go" data-nt>${ic('plus')}Neues Thema</button>`}${plan(kk)&&(w||o.length)?'<button class="btn lite" data-pn>Jahresplan</button>':''}<button class="btn lite" data-ek>Klasse ändern</button></div>`;
-    one=' one';const wq=n=>{const p=tdoc(S.k,n)?.p;return p&&wd?.q.some(q=>q.id===p)};
+    one=' one';const wq=n=>!!wd?.q.some(q=>passt(tdoc(S.k,n),q));
     u=`<section><h2>Themen</h2><div class="ofs">${o.map(([f,l])=>{const x=naechste(l);return`<button class="of" data-of="${e(f)}"><span>${bild(S.k,f)}${wq(f)?`<b class="bdg">${wd.jetzt?'Jetzt dran':'Als Nächstes'}</b>`:frueher(S.k,[f,l])?'<b class="bdg d">Vorbei</b>':''}</span><strong>${e(f)}</strong><small>${tdoc(S.k,f)?.von?spanne(tdoc(S.k,f).von,tdoc(S.k,f).bis||tdoc(S.k,f).von)+'<br>':''}${l.length?anz(l.length)+(x?', '+kurz(x.d):', vorbei'):'Noch leer'}</small></button>`}).join('')}<button class="of ne" data-nt><span>${ic('plus')}</span><strong>Neues Thema</strong></button></div>${fr.length?`<h2 style="margin-top:36px">Ohne Thema</h2>${fr.map(s=>zeile(s)).join('')}`:''}</section>`}
   else if(KL.length){h=heuteText();start=true}
   else{start=true;h='<div><h2>Fang mit einer Klasse an</h2><p>In der Klasse legst du Themen an und darin deine Stunden.</p><div class="bs"><button class="btn go" data-nk>Klasse anlegen</button></div></div>'}
@@ -260,7 +264,7 @@ function planSlim(){return bM+`<button data-home aria-label="Übersicht" ${S.k?'
 function planVoll(){
   const z=s=>`<button data-sel="${e(s.id)}" ${S.sel===s.id?'aria-current="true"':''}><small>${vb(s)?ic('ok'):''}${kurz(s.d)}, ${e(s.z)}</small>${e(s.st)}</button>`;
   return`${logoB()}<header><b>Unterrichtsplaner</b>${bZ}</header><button class="nv" data-home ${S.k?'':'aria-current="page"'}>${ic('house')}Übersicht</button><h2>Klassen</h2>`+sortK().map(k=>{const o=S.k===k.id;let q=`<button class="nv kb" data-kl="${e(k.id)}" aria-expanded="${o}" ${o&&S.f==null&&!S.sel&&!S.p?'aria-current="true"':''}><i class="chip tl" style="${tn(k)}">${e(kz(k.n))}</i>${e(k.f)}${k.bsp?' (Beispiel)':''}${ic('right')}</button>`;
-    if(o)q+=`<div class="sub">${plan(k)?`<button class="a" data-pn ${S.p?'aria-current="page" style="color:#fff"':''}>${ic('cal')}Jahresplan</button>`:''}${((o,w)=>o.map(([f,l])=>{const a=S.f===f&&!S.p;return`<div class="fo"><button data-of="${e(f)}" aria-expanded="${a}" ${a&&!S.sel?'aria-current="true"':''}>${ic(frueher(k.id,[f,l])?'ok':'fold')}<span>${e(f)}${w?.q.some(q=>q.id===tdoc(k.id,f)?.p)?'<b class="pt" title="'+(w.jetzt?'Jetzt dran':'Als Nächstes')+'"></b>':''}</span></button><button class="pe" data-et="${e(f)}" aria-label="Thema ${e(f)} ändern">${ic('pen')}</button></div>${a?`<div class="in">${wochen(k.id,f).filter(w=>w.st.length).map(w=>`<p>Woche ${w.n}</p>`+w.st.map(z).join('')).join('')}<button class="a" data-ns>${ic('plus')}Neue Stunde</button></div>`:''}`}).join(''))(ordner(k.id),dran(k))}${ST.filter(s=>s.k===k.id&&!s.th).sort(by).map(z).join('')}<button class="a" data-nt>${ic('plus')}Neues Thema</button></div>`;
+    if(o)q+=`<div class="sub">${plan(k)?`<button class="a" data-pn ${S.p?'aria-current="page" style="color:#fff"':''}>${ic('cal')}Jahresplan</button>`:''}${((o,w)=>o.map(([f,l])=>{const a=S.f===f&&!S.p;return`<div class="fo"><button data-of="${e(f)}" aria-expanded="${a}" ${a&&!S.sel?'aria-current="true"':''}>${ic(frueher(k.id,[f,l])?'ok':'fold')}<span>${e(f)}${w?.q.some(q=>passt(tdoc(k.id,f),q))?'<b class="pt" title="'+(w.jetzt?'Jetzt dran':'Als Nächstes')+'"></b>':''}</span></button><button class="pe" data-et="${e(f)}" aria-label="Thema ${e(f)} ändern">${ic('pen')}</button></div>${a?`<div class="in">${wochen(k.id,f).filter(w=>w.st.length).map(w=>`<p>Woche ${w.n}</p>`+w.st.map(z).join('')).join('')}<button class="a" data-ns>${ic('plus')}Neue Stunde</button></div>`:''}`}).join(''))(ordner(k.id),dran(k))}${ST.filter(s=>s.k===k.id&&!s.th).sort(by).map(z).join('')}<button class="a" data-nt>${ic('plus')}Neues Thema</button></div>`;
     return q}).join('')+`<button class="nv" data-nk style="color:var(--acc)">${ic('plus')}Klasse anlegen</button><footer><button class="nv" data-einst>${ic('rad')}${speicher.cloud?(verb==='ok'?'Einstellungen':'Kein Internet'):'Testbetrieb'}</button></footer>`;
 }
 const PEN=[['#1d2025','Schwarz'],['#0070c0','Blau'],['#d11','Rot']],pens=()=>PEN.map(p=>`<button data-pen="${p[0]}" aria-pressed="${pen===p[0]}" aria-label="${p[1]}"><span class="dot" style="background:${p[0]}"></span></button>`).join('');
@@ -374,7 +378,7 @@ document.addEventListener('click',v=>{
   else if('close' in d)b.closest('dialog').close();
   else if(d.kl){const w=offen(),hier=S.k===d.kl&&S.f==null&&!S.sel&&!S.p;S.k=w&&hier?null:d.kl;S.p=false;S.f=S.sel=null;if(!w)mob.matches?dr=true:S.open=true;view();$('#pre').scrollTop=0}
   else if('pn' in d){S.p=true;S.f=S.sel=null;dr=false;view();$('#pre').scrollTop=0}
-  else if(d.pk){const w=dran(K(d.pk)),t=w&&TH.find(x=>x.k===d.pk&&w.q.some(q=>q.id===x.p));Object.assign(S,{k:d.pk,p:!!w&&!t,f:t?t.n:null,sel:null});view();$('#pre').scrollTop=0}
+  else if(d.pk){const w=dran(K(d.pk)),t=w&&TH.find(x=>x.k===d.pk&&w.q.some(q=>passt(x,q)));Object.assign(S,{k:d.pk,p:!!w&&!t,f:t?t.n:null,sel:null});view();$('#pre').scrollTop=0}
   else if(d.pa)anlegen([d.pa]);
   else if('pall' in d){b.disabled=true;anlegen(eintr(K(S.k)).filter(q=>q.a==='th'&&!TH.some(x=>x.k===S.k&&x.p===q.id)).map(q=>q.id))}
   else if(d.nv){const{id,...k}=K(S.k);k.niv=+d.nv;save('klassen',id,k);view()}
