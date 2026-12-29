@@ -1,5 +1,5 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=5d2cd130';
+import{speicher}from'./speicher.js?v=8f28e8b3';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -52,8 +52,9 @@ const stufeK=k=>+(k.n.match(/\d+/)?.[0]??99),sortK=()=>[...KL].sort((a,b)=>stufe
 /* Ordner einer Klasse: aus den Stunden und aus leeren, selbst angelegten Themen */
 const spanne=(a,b)=>{const f=d=>{const x=DD(d);return`${x.getDate()}.${x.getMonth()+1}.`};return a===b?f(a):f(a)+' bis '+f(b)};
 /* Jahresplan: gehört zur Klasse, wenn das Fach Mathematik ist und der Name mit dem Jahrgang beginnt */
-const plan=k=>{const j=k&&/mathe/i.test(k.f)&&kz(k.n).match(/^\d+/)?.[0];return j&&PL.find(p=>p.id===j)};
-const eintr=k=>{const p=plan(k),v=k?.niv??1;return p?p.e.filter(q=>q.niv==null||v===2||q.niv===v):[]};
+const planId=k=>{const j=/mathe/i.test(k.f)&&kz(k.n).match(/^(\d+)\s*[a-zäöü]?$/i);return j?j[1]:'k:'+k.id};
+const plan=k=>{if(!k)return;const j=/mathe/i.test(k.f)&&!/q\s*[1-4]/i.test(k.n)&&kz(k.n).match(/^\d+/)?.[0];return PL.find(p=>p.id==='k:'+k.id)||j&&PL.find(p=>p.id===j)};
+const eintr=k=>{const p=plan(k),v=k?.niv??1;return p?p.e.filter(q=>q.niv==null||v===2||q.niv===v).map(q=>{const t=q.a==='th'&&TH.find(x=>x.k===k.id&&x.p===q.id);return t?{...q,n:t.n,von:t.von||q.von,bis:t.bis||t.von||q.bis,lek:t.lek??q.lek}:q}).sort((a,b)=>a.von.localeCompare(b.von)):[]};
 const amTag=(k,d)=>eintr(k).filter(q=>q.von<=d&&d<=q.bis);
 const nameVon=(k,q)=>TH.find(t=>t.k===k&&t.p===q.id)?.n??ordner(k).map(o=>o[0]).find(n=>!tdoc(k,n)?.p&&(n.toLowerCase()===q.n.toLowerCase()||q.s&&n.toLowerCase().includes(q.s)));
 const eigene=k=>k?TH.filter(x=>x.k===k.id&&x.von).sort((a,b)=>a.von.localeCompare(b.von)).map(x=>({id:'t:'+x.id,n:x.n,von:x.von,bis:x.bis||x.von,lek:x.lek||''})):[];
@@ -208,7 +209,7 @@ const heuteText=()=>{const t=heute(),f=PL.flatMap(p=>p.e||[]).find(q=>q.a==='f'&
   return f?`<div><p>${fmt(t,long)}</p><h2>${e(f.n)}</h2><p>Noch bis ${fmt(f.bis,long)}. Für die Zeit danach ist noch keine Stunde eingetragen.</p></div>`:`<div><p>${fmt(t,long)}</p><h2>Was steht an?</h2><p>Es ist ${ST.length?'keine weitere':'noch keine'} Stunde eingetragen. Wähle unten eine Klasse und lege die Wochen an.</p></div>`};
 /* Bild für eine Klasse, die noch kein Thema hat */
 const leerBild=k=>/info/i.test(k.f)?'info':/q4/i.test(k.n)?'baum':/q3/i.test(k.n)?'vektor':/q2/i.test(k.n)?'exp':/q1/i.test(k.n)?'para':/11/.test(k.n)?'funk':rate(k.f);
-const klassenKarten=()=>`<section class="ganz"><h2>Deine Klassen</h2><div class="ofs">${sortK().map(k=>{const w=dran(k),n=naechste(ST.filter(s=>s.k===k.id).sort(by)),th=w?w.q.map(q=>q.n).join(' oder '):n?n.th||n.st:'Noch kein Thema';
+const klassenKarten=()=>`<section class="ganz"><h2>Meine Klassen</h2><div class="ofs">${sortK().map(k=>{const w=dran(k),n=naechste(ST.filter(s=>s.k===k.id).sort(by)),th=w?w.q.map(q=>q.n).join(' oder '):n?n.th||n.st:'Noch kein Thema';
   return`<button class="of kk" style="${tn(k)}" data-pk="${e(k.id)}"><b class="rt">${e(kz(k.n))}</b><span>${w?svg(rate(w.q[0].n)):n?bild(k.id,n.th,n.st):svg(leerBild(k))}</span><strong>${e(th)}</strong><small>${w?(w.jetzt?'Bis '+fmt(w.q[0].bis,TM):'Ab '+fmt(w.q[0].von,TM))+lekT(w.q[0]).replace('LEK: ','LEK:\u00a0'):n?kurz(n.d)+', '+e(n.z)+' Uhr':e(k.f)}</small></button>`}).join('')}</div></section>`;
 const zeile=(s,mitK)=>`<button class="ln ${vb(s)?'vor':''}" data-sel="${e(s.id)}">${dt(s,K(s.k))}<div><strong>${mitK?e(kz(K(s.k).n))+': ':''}${e(s.st)}</strong><span>${e(s.z)} Uhr${vb(s)?', vorbei':''}</span></div>${ic('right')}</button>`;
 const logo=()=>STAND.get('logo')?.b,logoB=()=>logo()?`<img class="logo" src="${e(logo())}" alt="Logo der Schule">`:'';
@@ -236,16 +237,16 @@ function pre(){
     u=`<section><h2>Ablauf</h2>${zl('Begrüßung','<span>Datum, Klasse und Thema</span>')}${zl(sch[1],`<span>${e([n.m,n.ha&&'Hausaufgabe: '+n.ha].filter(Boolean).join('. ')||'Nichts eingetragen')}</span>`)}${zl('Einstieg',fach(n,'html','HTML-Seite wählen'))}${zl('Arbeitsblatt',(n.ab.length?`<span>${e(n.min||15)} Minuten</span>`:'')+fach(n,'ab','Arbeitsblatt wählen'))}${zl('Sicherung',(n.loe.length?'':'<span>Tafel oder Lösung</span>')+fach(n,'loe','Lösung wählen'))}</section>`;
     if(!S.k){const l=ST.filter(s=>!vb(s)&&K(s.k)&&s!==n).sort(by).slice(0,6);u+=`<section><h2>Danach</h2>${l.map(s=>zeile(s,1)).join('')||'<p class="empty">Weitere Stunden stehen hier, sobald du sie einträgst.</p>'}</section>`}else one=' one'}
   else if(kk&&S.p){const p=plan(kk),l=eintr(kk),t=heute(),w=dran(kk),fehlt=l.filter(q=>q.a==='th'&&!TH.some(x=>x.k===S.k&&x.p===q.id));b=w?svg(rate(w.q[0].n)):b;one=' one';
-    h=`<p>Jahresplan ${e(p.jahr)}, ${e(kl(kk.n))}</p>${ueb(w?w.q.map(q=>q.n).join(' oder '):'Alle Themen geschafft')}<p>${w?`${w.jetzt?'Jetzt dran, bis '+fmt(w.q[0].bis,{day:'numeric',month:'long'}):'Als Nächstes, ab '+fmt(w.q[0].von,{day:'numeric',month:'long'})}${lekT(w.q[0])}`:''}</p>${fehlt.length?`<div class="bs"><button class="btn go" data-pall>${ic('fold')}${fehlt.length===1?'Fehlenden Ordner':'Alle '+fehlt.length+' Ordner'} anlegen</button></div>`:''}`;
-    const nx=w&&!w.jetzt?w.q[0].von:'';
+    h=`<p>Jahresplan ${e(p.jahr)}, ${e(kl(kk.n))}</p>${ueb(w?w.q.map(q=>q.n).join(' oder '):l.some(q=>q.a==='th')?'Alle Themen geschafft':'Noch keine Themen')}<p>${w?`${w.jetzt?'Jetzt dran, bis '+fmt(w.q[0].bis,{day:'numeric',month:'long'}):'Als Nächstes, ab '+fmt(w.q[0].von,{day:'numeric',month:'long'})}${lekT(w.q[0])}`:''}</p><div class="bs">${fehlt.length?`<button class="btn go" data-pall>${ic('fold')}${fehlt.length===1?'Fehlenden Ordner':'Alle '+fehlt.length+' Ordner'} anlegen</button>`:''}<button class="btn ${fehlt.length?'lite':'go'}" data-pneu>${fehlt.length?'':ic('plus')}Eintrag hinzufügen</button></div>`;
+    const nx=w&&!w.jetzt?w.q[0].von:'',pB=q=>`<button class="ico" data-pe="${e(q.id)}" aria-label="${e(q.n)} ändern" title="Ändern">${ic('pen')}</button>`;
     u=`<section>${p.niv.length?`<div class="nvw"><span>Niveau:</span>${[...p.niv,'Beide'].map((x,i)=>`<button data-nv="${i}" aria-pressed="${(kk.niv??1)===i}">${e(x)}</button>`).join('')}</div>`:''}${l.map(q=>{const nun=q.von<=t&&t<=q.bis,z=`<div>${spanne(q.von,q.bis)}</div>`;
-      if(q.a!=='th')return`<div class="pl kl ${q.a} ${nun?'nun':''}" style="${tn(kk)}">${z}<div>${q.a==='p'?`<strong>${e(q.n)}</strong>`:e(q.n)}${nun?' <b class="bdg">Heute</b>':''}</div><div></div></div>`;
-      const f=TH.find(x=>x.k===S.k&&x.p===q.id)?.n;return`<div class="pl ${nun?'nun':q.bis<t?'alt':''}" style="${tn(kk)}">${z}<div><strong>${e(q.n)}</strong>${nun?' <b class="bdg">Jetzt dran</b>':q.bis<t?' <b class="bdg d">Vorbei</b>':q.von===nx?' <b class="bdg">Als Nächstes</b>':''}<span class="i">${[woch(q.wo),q.lek&&'LEK: '+q.lek,q.info,q.niv!=null&&p.niv[q.niv]].filter(Boolean).map(e).join(', ')}</span></div>${f!=null?`<button class="btn lite" data-of="${e(f)}">Öffnen</button>`:`<button class="btn lite" data-pa="${e(q.id)}" aria-label="Ordner ${e(q.n)} anlegen">Anlegen</button>`}</div>`}).join('')}<p class="empty" style="margin-top:18px">Aus deiner Jahresplanung, Stand ${e(p.stand)}</p></section>`}
+      if(q.a!=='th')return`<div class="pl kl ${q.a} ${nun?'nun':''}" style="${tn(kk)}">${z}<div>${q.a==='p'?`<strong>${e(q.n)}</strong>`:e(q.n)}${nun?' <b class="bdg">Heute</b>':''}</div><div class="re">${pB(q)}</div></div>`;
+      const f=TH.find(x=>x.k===S.k&&x.p===q.id)?.n;return`<div class="pl ${nun?'nun':q.bis<t?'alt':''}" style="${tn(kk)}">${z}<div><strong>${e(q.n)}</strong>${nun?' <b class="bdg">Jetzt dran</b>':q.bis<t?' <b class="bdg d">Vorbei</b>':q.von===nx?' <b class="bdg">Als Nächstes</b>':''}<span class="i">${[woch(q.wo),q.lek&&'LEK: '+q.lek,q.info,q.niv!=null&&p.niv[q.niv]].filter(Boolean).map(e).join(', ')}</span></div><div class="re">${f!=null?`<button class="btn lite" data-of="${e(f)}">Öffnen</button>`:`<button class="btn lite" data-pa="${e(q.id)}" aria-label="Ordner ${e(q.n)} anlegen">Anlegen</button>`}${pB(q)}</div></div>`}).join('')}<p class="empty" style="margin-top:18px">Jahresplan, Stand ${e(p.stand)}</p></section>`}
   else if(kk&&S.f!=null){const l=ordner(S.k).find(o=>o[0]===S.f)[1],w=naechste(l),td=tdoc(S.k,S.f)||{},wo=wochen(S.k,S.f);b=bild(S.k,S.f);one=' one';
     h=`<p>${e(kl(kk.n))}</p>${ueb(S.f)}<p>${[td.von&&spanne(td.von,td.bis||td.von),wo.length&&woch(wo.length),l.length&&anz(l.length)].filter(Boolean).join(', ')}${lekT(td)}${td.info?'<br>'+e(td.info):''}</p><div class="bs">${w?`<button class="btn go" data-run="${e(w.id)}">${ic('play')}Nächste Stunde starten</button>`:`<button class="btn go" data-ns>${ic('plus')}Neue Stunde</button>`}<button class="btn lite" data-et="${e(S.f)}">Thema ändern</button></div>`;
     u=`<section>${zeiten(kk).length?'':`<div class="tipp"><span>Trage einmal ein, wann du die ${e(kl(kk.n))} hast. Dann legt der Planer alle Stunden einer Woche auf einmal an.</span><button class="btn" data-ek>Zeiten eintragen</button></div>`}<h2>Wochen</h2>${wo.length?`<p class="empty">Zieh alle Dateien einer Woche auf einmal auf die Woche oder tippe auf „Dateien“. HTML-Seite, Arbeitsblätter und Lösungen werden automatisch verteilt.</p><div class="wos">${wo.map(wocheHtml).join('')}</div>`:'<p class="empty">Gib dem Thema mit „Thema ändern“ einen Zeitraum oder lege eine Stunde an. Dann erscheinen hier die Wochen.</p>'}</section>`}
   else if(kk){const o=ordner(S.k),fr=ST.filter(s=>s.k===S.k&&!s.th).sort(by),w=naechste(ST.filter(s=>s.k===S.k).sort(by)),wd=dran(kk);b=w?bild(S.k,w.th,w.st):wd?svg(rate(wd.q[0].n)):o.length?bild(S.k,o.at(-1)[0]):svg(rate(kk.f));
-    h=`<p>${e(kk.f)}</p><h1>${e(kl(kk.n))}</h1><p>${w?`Nächste Stunde: ${kurz(w.d)}, ${e(w.st)}`:wd?`${wd.jetzt?'Jetzt dran':'Ab '+fmt(wd.q[0].von,{day:'numeric',month:'long'})}: ${wd.q.map(q=>e(q.n)).join(' oder ')}`:o.length?'Keine kommende Stunde geplant':'Lege zuerst ein Thema an. Darin planst du dann die Stunden.'}</p><div class="bs">${w?`<button class="btn go" data-run="${e(w.id)}">${ic('play')}Nächste Stunde starten</button>`:o.length?`<button class="btn go" data-ns>${ic('plus')}Neue Stunde</button>`:plan(kk)?`<button class="btn go" data-pn>${ic('cal')}Jahresplan öffnen</button>`:`<button class="btn go" data-nt>${ic('plus')}Neues Thema</button>`}${plan(kk)&&(w||o.length)?'<button class="btn lite" data-pn>Jahresplan</button>':''}<button class="btn lite" data-ek>Klasse ändern</button></div>`;
+    h=`<p>${e(kk.f)}</p><h1>${e(kl(kk.n))}</h1><p>${w?`Nächste Stunde: ${kurz(w.d)}, ${e(w.st)}`:wd?`${wd.jetzt?'Jetzt dran':'Ab '+fmt(wd.q[0].von,{day:'numeric',month:'long'})}: ${wd.q.map(q=>e(q.n)).join(' oder ')}`:o.length?'Keine kommende Stunde geplant':'Lege zuerst ein Thema an. Darin planst du dann die Stunden.'}</p><div class="bs">${w?`<button class="btn go" data-run="${e(w.id)}">${ic('play')}Nächste Stunde starten</button>`:o.length?`<button class="btn go" data-ns>${ic('plus')}Neue Stunde</button>`:plan(kk)?`<button class="btn go" data-pn>${ic('cal')}Jahresplan öffnen</button>`:`<button class="btn go" data-nt>${ic('plus')}Neues Thema</button>`}${!plan(kk)?'<button class="btn lite" data-planneu>Jahresplan anlegen</button>':w||o.length?'<button class="btn lite" data-pn>Jahresplan</button>':''}<button class="btn lite" data-ek>Klasse ändern</button></div>`;
     one=' one';const wq=n=>!!wd?.q.some(q=>passt(tdoc(S.k,n),q));
     u=`<section><h2>Themen</h2><div class="ofs">${o.map(([f,l])=>{const x=naechste(l);return`<button class="of" data-of="${e(f)}"><span>${bild(S.k,f)}${wq(f)?`<b class="bdg">${wd.jetzt?'Jetzt dran':'Als Nächstes'}</b>`:frueher(S.k,[f,l])?'<b class="bdg d">Vorbei</b>':''}</span><strong>${e(f)}</strong><small>${tdoc(S.k,f)?.von?spanne(tdoc(S.k,f).von,tdoc(S.k,f).bis||tdoc(S.k,f).von)+'<br>':''}${l.length?anz(l.length)+(x?', '+kurz(x.d):', vorbei'):'Noch leer'}</small></button>`}).join('')}<button class="of ne" data-nt><span>${ic('plus')}</span><strong>Neues Thema</strong></button></div>${fr.length?`<h2 style="margin-top:36px">Ohne Thema</h2>${fr.map(s=>zeile(s)).join('')}`:''}</section>`}
   else if(KL.length){h=heuteText();start=true}
@@ -316,7 +317,7 @@ $('#fm').onsubmit=async()=>{const alt=D.id,doc=alt!=null&&tdoc(S.k,alt),v={p:doc
   const id=doc?.id||tdoc(v.k,v.n)?.id||nid(),l=[{art:'themen',id,daten:v}];
   if(alt!=null&&alt!==v.n)for(const[a,L]of[['stunden',ST],['wochen',WC],['dateien',DT]])for(const s of L)if(s.k===v.k&&s.th===alt)l.push({art:a,id:s.id,daten:{...pur(s),th:v.n}});
   for(const q of l)setze(q.art,q.id,q.daten);S.p=false;S.f=v.n;S.sel=null;view();speicher.sichern(l).catch(()=>say('Das konnte nicht gespeichert werden.'))};
-const raeumen=async(k,th)=>{const l=x=>x.k===k&&(th==null||x.th===th);for(const d of DT.filter(l)){try{await speicher.dateiWeg(d.id)}catch(q){}await del('dateien',d.id)}for(const w of WC.filter(l))await del('wochen',w.id);for(const s of ST.filter(l))await del('stunden',s.id)};
+const raeumen=async(k,th)=>{if(th==null&&PL.some(p=>p.id==='k:'+k))await del('plan','k:'+k);const l=x=>x.k===k&&(th==null||x.th===th);for(const d of DT.filter(l)){try{await speicher.dateiWeg(d.id)}catch(q){}await del('dateien',d.id)}for(const w of WC.filter(l))await del('wochen',w.id);for(const s of ST.filter(l))await del('stunden',s.id)};
 async function anlegen(ids){const k=S.k;for(const i of ids){const q=plan(K(k)).e.find(z=>z.id===i),n=nameVon(k,q)??q.n,o=tdoc(k,n),id=o?.id||nid(),v={k,n,b:o?.b||'',p:q.id,von:q.von,bis:q.bis,wo:q.wo,lek:q.lek,info:q.info||''};
   await save('themen',id,v)}view()}
 $('#m-del').onclick=v=>sure(v.currentTarget,async()=>{const n=D.id,k=S.k,t=tdoc(k,n);$('#dm').close();S.f=S.sel=null;await raeumen(k,n);if(t)await del('themen',t.id);view()});
@@ -328,6 +329,40 @@ $('#k-del').onclick=v=>sure(v.currentTarget,async()=>{const id=D.id;$('#dk').clo
 $('#s-del').onclick=v=>sure(v.currentTarget,()=>{const id=D.id;$('#ds').close();S.sel=null;del('stunden',id);view()});
 
 
+/* ---------- Jahresplan ändern ---------- */
+const mitPlan=p=>KL.filter(k=>plan(k)?.id===p.id),heuteP=()=>fmt(heute(),{day:'2-digit',month:'2-digit',year:'numeric'});
+/* Schulwochen in einem Zeitraum, ohne die Ferien */
+const schulwochen=(p,von,bis)=>{const w=new Set(),f=p.e.filter(q=>q.a==='f');for(let d=von,i=0;d<=bis&&i<400;i++){if(DD(d).getDay()%6&&!f.some(q=>q.von<=d&&d<=q.bis))w.add(montag(d));d=plus(d,1)}return w.size};
+let PE=null;
+const planArt=()=>{const th=$('#p-a').value==='th';$('#p-th').hidden=!th;$('#p-nv').hidden=!th||!plan(K(S.k)).niv.length};
+$('#p-a').onchange=planArt;
+function planDlg(id){const k=K(S.k),p=plan(k),q=id&&eintr({...k,niv:2}).find(x=>x.id===id),n=mitPlan(p).length;PE={id:q?.id,p:p.id};
+  $('#dpt').textContent=q?'Eintrag ändern':'Neuer Eintrag im Jahresplan';$('#p-a').value=q?.a||'th';$('#p-n').value=q?.n||'';$('#p-v').value=q?.von||'';$('#p-b').value=q?.bis||'';$('#p-l').value=q?.lek||'';$('#p-i').value=q?.info||'';
+  $('#p-w').innerHTML=['Alle',...p.niv].map((x,i)=>`<option value="${i-1}">${e(x)}</option>`).join('');$('#p-w').value=String(q?.niv??-1);
+  $('#p-hi').className='';$('#p-hi').textContent=p.id.startsWith('k:')?'':`Gilt für alle Klassen im Jahrgang ${p.id}${n>1?': '+mitPlan(p).map(x=>kz(x.n)).join(', '):''}.`;
+  $('#p-del').hidden=!q;arm($('#p-del'),'Ja, aus dem Plan löschen');planArt();$('#dp').showModal()}
+/* Ein Thema umbenennen heißt: Stunden, Wochen und Dateien ziehen mit */
+const zieheUm=(k,alt,neu)=>[['stunden',ST],['wochen',WC],['dateien',DT]].flatMap(([a,L])=>L.filter(x=>x.k===k&&x.th===alt).map(x=>({art:a,id:x.id,daten:{...pur(x),th:neu}})));
+const planSichern=l=>{for(const q of l)setze(q.art,q.id,q.daten);const y=$('#pre').scrollTop;view();$('#pre').scrollTop=y;speicher.sichern(l).catch(()=>say('Das konnte nicht gespeichert werden.'))};
+$('#fp').onsubmit=v=>{
+  const p=PL.find(x=>x.id===PE.p),alt=p.e.find(x=>x.id===PE.id),a=$('#p-a').value,n=$('#p-n').value.trim();let von=$('#p-v').value,bis=$('#p-b').value||von;if(!n||!von)return;if(bis<von)[von,bis]=[bis,von];
+  const id=alt?.id||'n'+nid(),kl0=S.k,da=tdoc(kl0,n);
+  if(a==='th'&&da&&da.p!==id&&(alt?TH.some(t=>t.k===kl0&&t.p===id):da.p)){v.preventDefault();const h=$('#p-hi');h.className='rot';h.textContent='Ein Thema mit diesem Namen gibt es in der Klasse schon.';return $('#p-n').focus()}
+  const neu={id,a,von,bis,n};if(alt?.s)neu.s=alt.s;
+  if(a==='th'){Object.assign(neu,{wo:alt&&alt.von===von&&alt.bis===bis&&alt.wo?alt.wo:schulwochen(p,von,bis),lek:$('#p-l').value.trim(),info:$('#p-i').value.trim()});const w=+$('#p-w').value;if(p.niv.length&&w>=0)neu.niv=w}
+  const e1=[...p.e.filter(x=>x.id!==id),neu].sort((x,y)=>x.von.localeCompare(y.von)),l=[{art:'plan',id:p.id,daten:{...pur(p),stand:heuteP(),e:e1}}];
+  /* Ordner, die zu diesem Eintrag gehören: hier immer, in anderen Klassen nur, was dort nicht eigens geändert wurde */
+  if(alt)for(const k of mitPlan(p))for(const t of TH.filter(t=>t.k===k.id&&t.p===id)){const d={...pur(t)},hier=k.id===kl0;
+    if(a!=='th')d.p='';else for(const f of['von','bis','lek','info','wo','n'])if(hier||(d[f]??'')===(alt[f]??''))if(f!=='n'||hier||!tdoc(k.id,n))d[f]=neu[f];
+    l.push({art:'themen',id:t.id,daten:d});if(d.n!==t.n)l.push(...zieheUm(k.id,t.n,d.n))}
+  planSichern(l);say(alt?'Der Jahresplan ist geändert.':'Der Eintrag steht im Jahresplan.')};
+$('#p-del').onclick=v=>sure(v.currentTarget,()=>{const p=PL.find(x=>x.id===PE.p),id=PE.id;$('#dp').close();
+  planSichern([{art:'plan',id:p.id,daten:{...pur(p),stand:heuteP(),e:p.e.filter(x=>x.id!==id)}},...mitPlan(p).flatMap(k=>TH.filter(t=>t.k===k.id&&t.p===id).map(t=>({art:'themen',id:t.id,daten:{...pur(t),p:''}})))]);say('Aus dem Jahresplan gelöscht.')});
+/* Neuer Jahresplan für eine Klasse: die Ferien stehen schon drin, eigene Themen kommen dazu */
+function planNeu(){const k=K(S.k),id=planId(k),v=PL.find(p=>p.e?.some(q=>q.a==='f')),j=new Date(),y=j.getFullYear()-(j.getMonth()<7),th=eigene(k);
+  const e1=[...(v?v.e.filter(q=>q.a==='f').map((q,i)=>({...q,id:'f'+i+nid()})):[]),...th.map(q=>{const t=TH.find(t=>'t:'+t.id===q.id);return{id:'n'+t.id,a:'th',von:q.von,bis:q.bis,n:q.n,wo:t.wo||0,lek:q.lek,info:t.info||''}})].sort((a,b)=>a.von.localeCompare(b.von));
+  const d={j:+(kz(k.n).match(/\d+/)?.[0]||0),jahr:v?.jahr||y+'/'+String(y+1).slice(2),stand:heuteP(),niv:[],e:e1};for(const q of e1)if(q.a==='th'&&!q.wo)q.wo=schulwochen(d,q.von,q.bis);
+  S.p=true;S.f=S.sel=null;dr=false;planSichern([{art:'plan',id,daten:d},...th.map(q=>{const t=TH.find(t=>'t:'+t.id===q.id);return{art:'themen',id:t.id,daten:{...pur(t),p:'n'+t.id}}})]);$('#pre').scrollTop=0}
 let wahlS=null;
 function dateiWahl(sid,feld){const s=ST.find(q=>q.id===sid),da=feld==='html'?[s.html]:s[feld],l=DT.filter(d=>d.k===s.k&&!da.includes(d.id)&&(feld==='html'?d.t==='html':true)).sort((a,b)=>(b.th===s.th)-(a.th===s.th)||a.n.localeCompare(b.n,'de',{numeric:true}));wahlS={s:sid,feld};
   if(!l.length)return waehle(wahlS);
@@ -396,6 +431,9 @@ document.addEventListener('click',v=>{
   else if('nt' in d)dlg('m',null);
   else if('et' in d)dlg('m',d.et);
   else if(d.co){const{id,...s}=ST.find(q=>q.id===d.co);dlg('s',null,{...s,kopie:1})}
+  else if(d.pe)planDlg(d.pe);
+  else if('pneu' in d)planDlg();
+  else if('planneu' in d)planNeu();
   else if('logo' in d){wahlZiel={logo:1};const i=$('#datei');i.multiple=false;i.accept='image/*';i.value='';i.click()}
   else if('logoweg' in d){STAND.delete('logo');speicher.loeschen('stand','logo').catch(()=>{});$('#de').close();view()}
   else if(d.wup)waehle({k:S.k,th:S.f,mo:d.wup});
