@@ -1,5 +1,5 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=fb607562';
+import{speicher}from'./speicher.js?v=0359b4ff';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -131,18 +131,20 @@ const schultag=(k,d)=>{for(let i=0;i<60;i++){const w=DD(d).getDay();if(w%6&&!amT
 const lekT=q=>q.lek?`, LEK: ${e(q.lek)}`:'',ueb=t=>`<h1 ${t.split(/[\s-]/).some(w=>w.length>13)?'class="lw"':''}>${e(t)}</h1>`;
 const frueher=(k,[n,l])=>{const b=tdoc(k,n)?.bis;return!!b&&b<heute()&&!naechste(l)};
 const ordner=k=>{const l=ST.filter(s=>s.k===k).sort(by),m=new Map();for(const s of l)if(s.th)m.set(s.th,[...(m.get(s.th)||[]),s]);for(const q of TH)if(q.k===k&&!m.has(q.n))m.set(q.n,[]);const z=([n,l])=>tdoc(k,n)?.von||l[0]?.d||'9';return[...m].sort((a,b)=>z(a).localeCompare(z(b)))};
-const naechste=l=>l.find(s=>!vb(s)),vb=s=>{const[h,m]=(s.z||'23:59').split(':');const j=Date.now(),b=DD(s.d).setHours(+h,+m);return b+(takt()+10)*6e4<j||b<=j&&ST.some(q=>q.d===s.d&&q.z>s.z&&K(q.k)&&DD(q.d).setHours(...q.z.split(':').map(Number))<=j)},kz=n=>n.replace(/^klasse\s+/i,''),kl=n=>/^\d/.test(n)?'Klasse '+n:n,woch=n=>n===1?'1 Woche':n+' Wochen',anz=n=>n===1?'1 Stunde':n+' Stunden',kurz=d=>fmt(d,{weekday:'short',day:'numeric',month:'short'});
+const naechste=l=>l.find(s=>!vb(s)),vb=s=>{const[h,m]=(s.z||'23:59').split(':');const j=Date.now(),b=DD(s.d).setHours(+h,+m);return DD(s.d).setHours(0,ende({...s,z:s.z||'23:59'})+10)<j||b<=j&&ST.some(q=>q.d===s.d&&q.z>s.z&&K(q.k)&&DD(q.d).setHours(...q.z.split(':').map(Number))<=j)},kz=n=>n.replace(/^klasse\s+/i,''),kl=n=>/klasse|kurs/i.test(n)?n:'Klasse '+n,woch=n=>n===1?'1 Woche':n+' Wochen',anz=n=>n===1?'1 Stunde':n+' Stunden',kurz=d=>fmt(d,{weekday:'short',day:'numeric',month:'short'});
 const wahl=()=>S.sel?ST.find(s=>s.id===S.sel):S.k?null:naechste(ST.filter(s=>K(s.k)).sort(by));
 
 
-/* Länge einer Stunde: kleinster Abstand im eigenen Stundenplan, sonst 45 Minuten */
+/* Länge einer Stunde, wenn kein Ende eingetragen ist */
 const inMin=z=>{const[h,m]=z.split(':');return+h*60+ +m};
-function takt(){let m=99;for(const k of KL)for(const l of Object.values(k.zt||{}))for(let i=1;i<l.length;i++){const d=inMin(l[i])-inMin(l[i-1]);if(d>=30&&d<m)m=d}return m>90?45:m}
+function takt(){let m=99;for(const k of KL)for(const p of zpVon(k))for(const l of Object.values(p.t))for(const[a,b]of l)if(b){const d=inMin(b)-inMin(a);if(d>=35&&d<m)m=d}return m>90?45:m}
+/* Ende einer Stunde in Minuten */
+const ende=s=>inMin(s.bis||slots(K(s.k),s.d).find(q=>q[0]===s.z)?.[1]||'')||inMin(s.z)+takt();
 /* Klassen, die gerade laufen oder heute als Nächstes kommen; null heißt: heute kommt nichts mehr */
-function jetztS(){const t=heute(),w=DD(t).getDay(),x=new Date(),j=x.getHours()*60+x.getMinutes(),D=takt()+10,c=[];
-  for(const s of ST)if(s.d===t&&s.z&&K(s.k)&&inMin(s.z)+D>j)c.push([inMin(s.z),s.k,s]);
-  for(const k of KL)for(const z of k.zt?.[w]||[])if(inMin(z)+D>j&&!amTag(k,t).some(q=>q.a==='f'))c.push([inMin(z),k.id]);
-  if(!c.length)return null;const da=c.filter(q=>q[0]<=j),z=da.length?Math.max(...da.map(q=>q[0])):Math.min(...c.map(q=>q[0]));const l=c.filter(q=>q[0]===z);return{z,k:new Set(l.map(q=>q[1])),st:l.find(q=>q[2])?.[2]}}
+function jetztS(){const t=heute(),x=new Date(),j=x.getHours()*60+x.getMinutes(),c=[];
+  for(const s of ST)if(s.d===t&&s.z&&K(s.k)&&ende(s)+10>j)c.push([inMin(s.z),s.k,s]);
+  for(const k of KL)if(!amTag(k,t).some(q=>q.a==='f'))for(const[z,b]of slots(k,t))if((inMin(b)||inMin(z)+takt())+10>j)c.push([inMin(z),k.id]);
+  if(!c.length)return null;const da=c.filter(q=>q[0]<=j),z=da.length?Math.max(...da.map(q=>q[0])):Math.min(...c.map(q=>q[0])),l=c.filter(q=>q[0]===z);return{z,k:new Set(l.map(q=>q[1])),st:l.find(q=>q[2])?.[2]}}
 const jetztK=()=>jetztS()?.k||null;
 const zeigK=()=>{const j=S.alle?null:jetztK();return j?sortK().filter(k=>j.has(k.id)||k.id===S.k):sortK()};
 const nurK=()=>{const j=jetztK();return j&&KL.length>j.size?sortK().filter(k=>j.has(k.id)):null};
@@ -179,8 +181,14 @@ const wocheVon=s=>s.th&&wdoc(s.k,s.th,montag(s.d));
 const htmlVon=s=>D_(s.html)||D_(wocheVon(s)?.html);
 async function wocheSetzen(k,th,mo,neu){const w=wdoc(k,th,mo);await save('wochen',w?.id||nid(),{k,th,mo,html:'',...(w?pur(w):{}),...neu})}
 const benutzt=id=>ST.some(s=>s.html===id||s.ab.includes(id)||s.loe.includes(id))||WC.some(w=>w.html===id);
-const zeiten=k=>Object.entries(k?.zt||{}).flatMap(([w,l])=>l.filter(Boolean).map(z=>({w:+w,z}))).sort((a,b)=>a.w-b.w||a.z.localeCompare(b.z));
-const offeneZeiten=(k,mo)=>zeiten(K(k)).map(q=>({d:plus(mo,q.w-1),z:q.z})).filter(q=>!frei(k,q.d)&&!ST.some(s=>s.k===k&&s.d===q.d&&s.z===q.z));
+/* Stundenplan einer Klasse: zp = [{ab:'2026-08-24',t:{1:[['08:00','08:40']]}}]. Es gilt der jüngste Eintrag, der schon begonnen hat. */
+const altZt=zt=>Object.fromEntries(Object.entries(zt).map(([w,q])=>{const l=q.filter(Boolean);return[w,l.length===2&&inMin(l[1])-inMin(l[0])<=60?[l]:l.map(z=>[z,''])]}));
+const zpVon=k=>k?.zp?.length?k.zp:k?.zt?[{ab:'',t:altZt(k.zt)}]:[];
+const zpAm=(k,d)=>[...zpVon(k)].sort((a,b)=>a.ab.localeCompare(b.ab)).filter(p=>p.ab<=d).at(-1);
+const slots=(k,d)=>zpAm(k,d)?.t[DD(d).getDay()]||[];
+const hatZeiten=k=>zpVon(k).some(p=>Object.values(p.t).some(l=>l.length));
+const zeitenW=(k,mo)=>k?[0,1,2,3,4,5].flatMap(i=>{const d=plus(mo,i);return frei(k.id,d)?[]:slots(k,d).map(([z,bis])=>({d,z,bis}))}):[];
+const offeneZeiten=(k,mo)=>zeitenW(K(k),mo).filter(q=>!ST.some(s=>s.k===k&&s.d===q.d&&s.z===q.z));
 async function stundenAnlegen(k,th,mo){
   const da=ST.filter(s=>s.k===k&&s.th===th&&montag(s.d)===mo).length,neu=offeneZeiten(k,mo).map((q,i)=>({art:'stunden',id:nid()+i,daten:{k,th,...q,st:'Stunde '+(da+i+1),m:K(k).m||'',ha:'',html:'',ab:[],loe:[],min:'15'}}));
   for(const n of neu)setze(n.art,n.id,n.daten);if(neu.length)await speicher.sichern(neu);return neu.length;
@@ -238,7 +246,7 @@ async function fachFuellen(files,s,feld){
 let wahlZiel=null;
 const waehle=z=>{wahlZiel=z;const i=$('#datei');i.multiple=z.feld!=='html'&&z.feld!=='whtml';i.accept=/html/.test(z.feld||'')?'.html,.htm':z.feld?'.pdf,image/*,.html,.htm':'.html,.htm,.pdf,image/*';i.value='';i.click()};
 $('#datei').onchange=v=>{const f=[...v.target.files],z=wahlZiel;if(f.length&&z)ab_(f,z)};
-function ab_(f,z){if(z.import)return einlesen(f[0]);if(z.logo)return logoNeu(f[0]);if(z.feld==='whtml'||!z.feld)return wocheFuellen(f,z);const s=ST.find(q=>q.id===z.s);if(s)return fachFuellen(f,s,z.feld)}
+function ab_(f,z){if(z.import)return einlesen(f[0]);if(z.logo)return logoNeu(f[0]);if(z.plan)return planLesen(f[0]);if(z.feld==='whtml'||!z.feld)return wocheFuellen(f,z);const s=ST.find(q=>q.id===z.s);if(s)return fachFuellen(f,s,z.feld)}
 const zielVon=el=>{const w=el.closest('[data-woche]');if(w)return{k:S.k,th:S.f,mo:w.dataset.woche};const s=el.closest('[data-fach]');return s&&{s:s.dataset.st,feld:s.dataset.fach}};
 let gezogen=null;const markiere=el=>{if(gezogen!==el){gezogen?.classList.remove('zieh');gezogen=el;el?.classList.add('zieh')}};
 addEventListener('dragover',v=>{if(!v.dataTransfer?.types?.includes('Files'))return;v.preventDefault();markiere(v.target.closest?.('[data-woche],[data-fach]')||null)});
@@ -303,7 +311,7 @@ function wocheHtml(w,akt){
   return`<section class="wo ${nun?'nun':''}" data-woche="${w.mo}"><header><h3>Woche ${w.n}</h3><span>${spanne(w.mo,plus(w.mo,4))}</span>${nun?'<b class="bdg">Diese Woche</b>':''}<button class="btn lite" data-wup="${w.mo}">${ic('hoch')}Dateien</button></header>
   <div class="wh">${h?dchip(h,{weg:'whtml'}):`<button class="leerf" data-whtml="${w.mo}">${ic('web')}HTML-Seite für die ganze Woche hinzufügen</button>`}</div>
   ${w.st.map(s=>`<button class="ln ${vb(s)?'vor':''}" data-sel="${e(s.id)}">${dt(s,K(s.k))}<div><strong>${e(s.st)}</strong><span>${e(s.z)} Uhr${s.ab.length?', '+(s.ab.length===1?'Arbeitsblatt':s.ab.length+' Arbeitsblätter'):''}${s.loe.length?', Lösung':''}</span></div>${ic('right')}</button>`).join('')}
-  <div class="wf">${off&&w.st.length<zeiten(K(k)).length?`<button class="txt" data-wst="${w.mo}">${ic('plus')}${off===1?'1 Stunde':off+' Stunden'} anlegen</button>`:''}<button class="txt" data-ns="${w.mo}">${ic('plus')}${off?'Einzelne Stunde':'Neue Stunde'}</button></div>
+  <div class="wf">${off&&w.st.length<zeitenW(K(k),w.mo).length?`<button class="txt" data-wst="${w.mo}">${ic('plus')}${off===1?'1 Stunde':off+' Stunden'} anlegen</button>`:''}<button class="txt" data-ns="${w.mo}">${ic('plus')}${off?'Einzelne Stunde':'Neue Stunde'}</button></div>
   ${rest.length?`<div class="wr"><span>Weitere Dateien</span>${rest.map(d=>dchip(d.id,{weg:'datei',loeschen:1})).join('')}</div>`:''}</section>`}
 function fach(s,feld,leerT){const l=feld==='html'?(D_(s.html)?[s.html]:[]):vorn(s[feld]);
   return`<div class="fa" data-fach="${feld}" data-st="${e(s.id)}">${l.map(i=>dchip(i,{weg:feld})).join('')}${feld==='html'&&!l.length&&htmlVon(s)?dchip(htmlVon(s).id)+'<span class="hi">gilt für die ganze Woche</span>':''}<button class="plus" data-dw="${feld}" data-st="${e(s.id)}">${ic('plus')}${l.length||feld==='html'&&htmlVon(s)?(feld==='html'?'Andere nur für diese Stunde':'Weitere'):leerT}</button></div>`}
@@ -326,7 +334,7 @@ function pre(){
       const f=TH.find(x=>x.k===S.k&&x.p===q.id)?.n;return`<div class="pl ${nun?'nun':q.bis<t?'alt':''}" style="${tn(kk)}">${z}<div><strong>${e(q.n)}</strong>${nun?' <b class="bdg">Jetzt dran</b>':q.bis<t?' <b class="bdg d">Vorbei</b>':q.von===nx?' <b class="bdg">Als Nächstes</b>':''}<span class="i">${[woch(q.wo),q.lek&&'LEK: '+q.lek,q.info,q.niv!=null&&p.niv[q.niv]].filter(Boolean).map(e).join(', ')}</span></div><div class="re">${f!=null?`<button class="btn lite" data-of="${e(f)}">Öffnen</button>`:`<button class="btn lite" data-pa="${e(q.id)}" aria-label="Ordner ${e(q.n)} anlegen">Anlegen</button>`}${pB(q)}</div></div>`}).join('')}<p class="empty" style="margin-top:18px">Jahresplan, Stand ${e(p.stand)}</p></section>`}
   else if(kk&&S.f!=null){const l=ordner(S.k).find(o=>o[0]===S.f)[1],w=naechste(l),td=tdoc(S.k,S.f)||{},wo=wochen(S.k,S.f);b=bild(S.k,S.f);one=' one';
     h=`<p>${e(kl(kk.n))}</p>${ueb(S.f)}<p>${[td.von&&spanne(td.von,td.bis||td.von),wo.length&&woch(wo.length),l.length&&anz(l.length)].filter(Boolean).join(', ')}${lekT(td)}${td.info?'<br>'+e(td.info):''}</p><div class="bs">${w?`<button class="btn go" data-run="${e(w.id)}">${ic('play')}Nächste Stunde starten</button>`:`<button class="btn go" data-ns>${ic('plus')}Neue Stunde</button>`}<button class="btn lite" data-et="${e(S.f)}">Thema ändern</button></div>`;
-    u=`<section>${zeiten(kk).length?'':`<div class="tipp"><span>Trage einmal ein, wann du die ${e(kl(kk.n))} hast. Dann legt der Planer alle Stunden einer Woche auf einmal an.</span><button class="btn" data-ek>Zeiten eintragen</button></div>`}<h2>Wochen</h2>${wo.length?`<p class="empty">Zieh alle Dateien einer Woche auf einmal auf die Woche oder tippe auf „Dateien“. HTML-Seite, Arbeitsblätter und Lösungen werden automatisch verteilt.</p><div class="wos">${wo.map(wocheHtml).join('')}</div>`:'<p class="empty">Gib dem Thema mit „Thema ändern“ einen Zeitraum oder lege eine Stunde an. Dann erscheinen hier die Wochen.</p>'}</section>`}
+    u=`<section>${hatZeiten(kk)?'':`<div class="tipp"><span>Trage einmal ein, wann du die ${e(kl(kk.n))} hast. Dann legt der Planer alle Stunden einer Woche auf einmal an.</span><div class="bs"><button class="btn" data-sp>Stundenplan einlesen</button><button class="btn lite" data-ek>Zeiten eintragen</button></div></div>`}<h2>Wochen</h2>${wo.length?`<p class="empty">Zieh alle Dateien einer Woche auf einmal auf die Woche oder tippe auf „Dateien“. HTML-Seite, Arbeitsblätter und Lösungen werden automatisch verteilt.</p><div class="wos">${wo.map(wocheHtml).join('')}</div>`:'<p class="empty">Gib dem Thema mit „Thema ändern“ einen Zeitraum oder lege eine Stunde an. Dann erscheinen hier die Wochen.</p>'}</section>`}
   else if(kk){const o=ordner(S.k),fr=ST.filter(s=>s.k===S.k&&!s.th).sort(by),w=naechste(ST.filter(s=>s.k===S.k).sort(by)),wd=dran(kk);b=w?bild(S.k,w.th,w.st):wd?svg(rate(wd.q[0].n)):o.length?bild(S.k,o.at(-1)[0]):svg(rate(kk.f));
     h=`<p>${e(kk.f)}</p><h1>${e(kl(kk.n))}</h1><p>${w?`Nächste Stunde: ${kurz(w.d)}, ${e(w.st)}`:wd?`${wd.jetzt?'Jetzt dran':'Ab '+fmt(wd.q[0].von,{day:'numeric',month:'long'})}: ${wd.q.map(q=>e(q.n)).join(' oder ')}`:o.length?'Keine kommende Stunde geplant':'Lege zuerst ein Thema an. Darin planst du dann die Stunden.'}</p><div class="bs">${w?`<button class="btn go" data-run="${e(w.id)}">${ic('play')}Nächste Stunde starten</button>`:o.length?`<button class="btn go" data-ns>${ic('plus')}Neue Stunde</button>`:plan(kk)?`<button class="btn go" data-pn>${ic('cal')}Jahresplan öffnen</button>`:`<button class="btn go" data-nt>${ic('plus')}Neues Thema</button>`}${!plan(kk)?'<button class="btn lite" data-planneu>Jahresplan anlegen</button>':w||o.length?'<button class="btn lite" data-pn>Jahresplan</button>':''}<button class="btn lite" data-ek>Klasse ändern</button></div>`;
     one=' one';const wq=n=>!!wd?.q.some(q=>passt(tdoc(S.k,n),q));
@@ -377,15 +385,15 @@ const arm=(b,t)=>{b.textContent='Löschen';b.dataset.t=t;delete b.dataset.sure};
 function dlg(typ,id,vals){
   const mo=vals?.nurMo;if(mo)vals=null;D={typ,id,kopie:vals?.kopie&&vals};
   if(typ==='k'){const k=K(id);$('#dkt').textContent=k?'Klasse ändern':'Klasse anlegen';put(FK,vals||k||{f:'Mathematik',m:'Heft und Hefter, Stifte, Taschenrechner'});
-    const w=vals?.c??(k?TN.findIndex(q=>tn(k).endsWith(q)):[0,1,2,3,4,5].find(i=>!KL.some(q=>tn(q).endsWith(TN[i])))??KL.length%6);$('#k-z').innerHTML=['Mo','Di','Mi','Do','Fr'].map((t,i)=>{const z=(vals||k)?.zt?.[i+1]||[];return`<div><b>${t}</b>${[0,1].map(j=>`<input type="time" id="k-z${i+1}${j}" value="${e(z[j]||'')}" aria-label="${t}, ${j?'zweite':'erste'} Stunde">`).join('')}</div>`}).join('');$('#k-c').innerHTML=TN.map((q,i)=>`<label><input type="radio" name="farbe" id="k-c${i}" value="${i}" aria-label="${FN[i]}" ${i===w?'checked':''}><span style="--t:${q}"></span></label>`).join('');
+    const w=vals?.c??(k?TN.findIndex(q=>tn(k).endsWith(q)):[0,1,2,3,4,5].find(i=>!KL.some(q=>tn(q).endsWith(TN[i])))??KL.length%6);zeitFelder(vals||k);$('#k-c').innerHTML=TN.map((q,i)=>`<label><input type="radio" name="farbe" id="k-c${i}" value="${i}" aria-label="${FN[i]}" ${i===w?'checked':''}><span style="--t:${q}"></span></label>`).join('');
     const n=ST.filter(s=>s.k===id).length;$('#k-del').hidden=!k;arm($('#k-del'),n||DT.some(d=>d.k===id)?`Mit ${anz(n)} und allen Dateien löschen`:'Ja, löschen');$('#dk').showModal()}
-  else if(typ==='m'){const t=id!=null,b=vals?.b??tdoc(S.k,id)?.b??'',n=ST.filter(s=>s.k===S.k&&s.th===id).length;$('#dmt').textContent=t?'Thema ändern':'Neues Thema in der '+K(S.k).n;$('#m-n').value=vals?.n??id??'';{const q=vals||tdoc(S.k,id)||{};$('#m-v').value=q.von||'';$('#m-e').value=q.bis||'';$('#m-l').value=q.lek||''}
+  else if(typ==='m'){const t=id!=null,b=vals?.b??tdoc(S.k,id)?.b??'',n=ST.filter(s=>s.k===S.k&&s.th===id).length;$('#dmt').textContent=t?'Thema ändern':'Neues Thema in der '+kl(K(S.k).n);$('#m-n').value=vals?.n??id??'';{const q=vals||tdoc(S.k,id)||{};$('#m-v').value=q.von||'';$('#m-e').value=q.bis||'';$('#m-l').value=q.lek||''}
     $('#m-b').innerHTML=[['','Passend zum Namen']].concat(Object.entries(BI).map(([a,q])=>[a,q[0]])).map(([a,q],i)=>`<label><input type="radio" name="bild" id="m-b${i}" value="${a}" ${a===b?'checked':''}><span>${a?svg(a):'<b>Auto</b>'}</span>${q}</label>`).join('');
     $('#m-del').hidden=!t;arm($('#m-del'),n||DT.some(d=>d.k===S.k&&d.th===id)?`Mit ${anz(n)} und allen Dateien löschen`:'Ja, löschen');$('#dm').showModal()}
   else{const s=ST.find(q=>q.id===id),k=vals?.k||s?.k||S.k,l=ST.filter(q=>q.k===k).sort(by),p=l.at(-1);$('#dst').textContent=s?'Stunde ändern':vals?.kopie?'Stunde kopieren':'Neue Stunde';
     $('#s-k').innerHTML=sortK().map(q=>`<option value="${e(q.id)}" ${q.id===k?'selected':''}>${e(q.n)}</option>`).join('');
     const td=tdoc(k,S.f),lf=l.filter(q=>q.th===S.f).at(-1),d0=mo?schultag(K(k),mo):schultag(K(k),td?.von&&td.bis&&td.bis<heute()?lf?.d||td.von:td?.von>heute()?td.von:heute());thFrei=!vals&&!s&&S.f==null;fuell(k,vals?vals.th:s?s.th:S.f??themaAm(k,d0));if(vals?.tn){$('#s-th').value='+';$('#s-tn').value=vals.tn;$('#s-nb').hidden=false}
-    put(FS,vals||s||{d:d0,z:p?.z||'08:00',m:K(k).m});hinweis();if(!$('#s-min').value)$('#s-min').value=15;$('#s-del').hidden=!s;arm($('#s-del'),'Ja, löschen');$('#ds').showModal()}
+    put(FS,vals||s||{d:d0,z:slots(K(k),d0).find(x=>!ST.some(q=>q.k===k&&q.d===d0&&q.z===x[0]))?.[0]||p?.z||'08:00',m:K(k).m});hinweis();if(!$('#s-min').value)$('#s-min').value=15;$('#s-del').hidden=!s;arm($('#s-del'),'Ja, löschen');$('#ds').showModal()}
 }
 let thFrei=false;
 const themaAm=(k,d)=>TH.find(t=>t.k===k&&t.von&&t.von<=d&&d<=(t.bis||t.von))?.n??'';
@@ -394,8 +402,7 @@ $('#s-d').onchange=()=>{if(thFrei)fuell($('#s-k').value,themaAm($('#s-k').value,
 function fuell(k,th){const o=ordner(k).map(q=>q[0]);if(th&&!o.includes(th))o.push(th);$('#s-th').innerHTML=o.map(q=>`<option value="=${e(q)}" ${q===th?'selected':''}>${e(q)}</option>`).join('')+`<option value="" ${th?'':'selected'}>Ohne Thema</option><option value="+">Neues Thema …</option>`;$('#s-tn').value='';$('#s-nb').hidden=true}
 $('#s-k').onchange=()=>{const k=$('#s-k').value;fuell(k,themaAm(k,$('#s-d').value));thFrei=true;hinweis()};
 $('#s-th').onchange=()=>{thFrei=false;const n=$('#s-th').value==='+';$('#s-nb').hidden=!n;if(n)$('#s-tn').focus()};
-const ztAus=()=>{const o={};for(let i=1;i<6;i++){const l=[0,1].map(j=>$(`#k-z${i}${j}`)?.value).filter(Boolean).sort();if(l.length)o[i]=l}return o};
-const nimmS=()=>{const w=$('#s-th').value;return{k:$('#s-k').value,th:w==='+'?$('#s-tn').value.trim():w.slice(1),...take(FS)}},nimm=()=>D.typ==='k'?{...take(FK),c:col(),zt:ztAus()}:D.typ==='m'?{n:$('#m-n').value.trim(),b:$('#m-b input:checked')?.value??'',von:$('#m-v').value,bis:$('#m-e').value,lek:$('#m-l').value.trim()}:{...nimmS(),tn:$('#s-th').value==='+'?$('#s-tn').value:''};
+const nimmS=()=>{const w=$('#s-th').value;return{k:$('#s-k').value,th:w==='+'?$('#s-tn').value.trim():w.slice(1),...take(FS)}},nimm=()=>D.typ==='k'?{...take(FK),c:col(),zp:zpNeu(K(D.id),ztAus())}:D.typ==='m'?{n:$('#m-n').value.trim(),b:$('#m-b input:checked')?.value??'',von:$('#m-v').value,bis:$('#m-e').value,lek:$('#m-l').value.trim()}:{...nimmS(),tn:$('#s-th').value==='+'?$('#s-tn').value:''};
 $('#fm').onsubmit=async()=>{const alt=D.id,doc=alt!=null&&tdoc(S.k,alt),v={p:doc?.p||'',wo:doc?.wo||0,info:doc?.info||'',k:S.k,...nimm()};D=null;if(!v.n)return;
   const id=doc?.id||tdoc(v.k,v.n)?.id||nid(),l=[{art:'themen',id,daten:v}];
   if(alt!=null&&alt!==v.n)for(const[a,L]of[['stunden',ST],['wochen',WC],['dateien',DT]])for(const s of L)if(s.k===v.k&&s.th===alt)l.push({art:a,id:s.id,daten:{...pur(s),th:v.n}});
@@ -404,14 +411,70 @@ const raeumen=async(k,th)=>{if(th==null&&PL.some(p=>p.id==='k:'+k))await del('pl
 async function anlegen(ids){const k=S.k;for(const i of ids){const q=plan(K(k)).e.find(z=>z.id===i),n=nameVon(k,q)??q.n,o=tdoc(k,n),id=o?.id||nid(),v={k,n,b:o?.b||'',p:q.id,von:q.von,bis:q.bis,wo:q.wo,lek:q.lek,info:q.info||''};
   await save('themen',id,v)}view()}
 $('#m-del').onclick=v=>sure(v.currentTarget,async()=>{const n=D.id,k=S.k,t=tdoc(k,n);$('#dm').close();S.f=S.sel=null;await raeumen(k,n);if(t)await del('themen',t.id);view()});
-$('#fk').onsubmit=()=>{const id=D.id||nid(),v={...(K(D.id)?.niv!=null?{niv:K(D.id).niv}:{}),...take(FK),c:col(),zt:ztAus()};if(!D.id){S.k=id;S.p=false;S.f=S.sel=null}D=null;save('klassen',id,v);view()};
-$('#fs').onsubmit=()=>{const id=D.id||nid(),o=ST.find(s=>s.id===id),q=D.kopie,v={html:'',ab:[],loe:[],...(o?pur(o):q?{html:q.html||htmlVon(q)?.id||'',ab:[...q.ab],loe:[...q.loe]}:{}),...nimmS()};D=null;S.p=false;S.k=v.k;S.f=v.th||null;S.sel=id;save('stunden',id,v);view();$('#pre').scrollTop=0};
+$('#fk').onsubmit=()=>{const id=D.id||nid(),v={...(K(D.id)?.niv!=null?{niv:K(D.id).niv}:{}),...take(FK),c:col(),zp:zpNeu(K(D.id),ztAus())},da=D.id&&hatZeiten(K(D.id));if(!D.id){S.k=id;S.p=false;S.f=S.sel=null}D=null;save('klassen',id,v);view();if(da)legUm(K(id),heute()).then(n=>{if(n){view();say(n===1?'1 geplante Stunde wurde angepasst.':n+' geplante Stunden wurden angepasst.')}})};
+$('#fs').onsubmit=()=>{const id=D.id||nid(),o=ST.find(s=>s.id===id),q=D.kopie,v={html:'',ab:[],loe:[],...(o?pur(o):q?{html:q.html||htmlVon(q)?.id||'',ab:[...q.ab],loe:[...q.loe]}:{}),...nimmS()};D=null;S.p=false;S.k=v.k;S.f=v.th||null;S.sel=id;v.bis=slots(K(v.k),v.d).find(x=>x[0]===v.z)?.[1]||'';save('stunden',id,v);view();$('#pre').scrollTop=0};
 for(const q of['#dk','#ds','#dm'])$(q).addEventListener('close',()=>{D=null});
 const sure=(b,f)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=b.dataset.t;return}f()};
 $('#k-del').onclick=v=>sure(v.currentTarget,async()=>{const id=D.id;$('#dk').close();S.k=S.f=S.sel=null;await raeumen(id);for(const s of TH.filter(q=>q.k===id))await del('themen',s.id);await del('klassen',id);view()});
 $('#s-del').onclick=v=>sure(v.currentTarget,()=>{const id=D.id;$('#ds').close();S.sel=null;del('stunden',id);view()});
 
 
+/* ---------- Stundenplan ---------- */
+const TG=['Mo','Di','Mi','Do','Fr','Sa'],uhrK=z=>z.replace(/^0/,'');
+const zeitF=(w,n,[a,b])=>`<i><input type="time" class="zv" id="k-z${w}${2*n}" value="${e(a||'')}" aria-label="${TG[w-1]}, von"><small>bis</small><input type="time" class="zb" id="k-z${w}${2*n+1}" value="${e(b||'')}" aria-label="${TG[w-1]}, bis"></i>`;
+const zeitFelder=k=>{const t=(zpAm(k,heute())||zpVon(k)[0])?.t||{};$('#k-z').innerHTML=TG.slice(0,5).map((n,i)=>`<div data-tag="${i+1}"><b>${n}</b><span>${(t[i+1]?.length?t[i+1]:[['','']]).map((q,m)=>zeitF(i+1,m,q)).join('')}</span><button type="button" class="ico" data-zplus aria-label="Weitere Stunde am ${n}" title="Weitere Stunde">${ic('plus')}</button></div>`).join('')};
+const ztAus=()=>{const o={};document.querySelectorAll('#k-z [data-tag]').forEach(q=>{const l=[...q.querySelectorAll('i')].map(i=>[i.querySelector('.zv').value,i.querySelector('.zb').value]).filter(z=>z[0]).sort((a,b)=>a[0].localeCompare(b[0]));if(l.length)o[q.dataset.tag]=l});return o};
+const schuljahrAb=()=>{const j=new Date(),y=j.getFullYear()-(j.getMonth()<7),l=PL.flatMap(p=>p.e||[]).map(q=>q.von).filter(d=>d>=y+'-08-01'&&d<=heute()).sort();return l[0]||y+'-08-01'};
+/* Zeiten aus dem Klassenfenster: sie gelten für den Plan, der heute läuft */
+const zpNeu=(k,t)=>{const l=zpVon(k),a=k&&(zpAm(k,heute())||l[0]);if(a)return l.map(p=>({ab:p.ab||schuljahrAb(),t:p===a?t:p.t}));return Object.keys(t).length?[{ab:schuljahrAb(),t}]:[]};
+/* Geplante Stunden auf die neuen Zeiten legen. Die Reihenfolge bleibt; was nicht mehr in die Woche passt, rückt in die nächste. */
+function umlegen(k,ab){
+  const von=ab>heute()?ab:heute(),l=[],weg=[],wo=new Map(),leer=s=>/^Stunde \d+$/.test(s.st)&&!s.ab.length&&!s.loe.length&&!s.html&&!s.ha;
+  for(const s of ST.filter(s=>s.k===k.id&&s.d>=von).sort(by)){const m=montag(s.d);wo.set(m,[...(wo.get(m)||[]),s])}
+  let mo=[...wo.keys()].sort()[0],rest=[];const setz=(s,q)=>{if(s.d!==q.d||s.z!==q.z||(s.bis||'')!==(q.bis||''))l.push({art:'stunden',id:s.id,daten:{...pur(s),...q},ort:s.d!==q.d||s.z!==q.z})};
+  for(let i=0;mo&&i<60;i++,mo=plus(mo,7)){
+    let L=[...rest,...(wo.get(mo)||[])];const Z=zeitenW(k,mo).filter(q=>q.d>=von);wo.delete(mo);if(!L.length){if(!wo.size)break;continue}
+    if(!Z.length){if(!rest.length)rest=[];continue}
+    if(!rest.length&&L.every(s=>Z.some(q=>q.d===s.d&&q.z===s.z))){for(const s of L)setz(s,Z.find(q=>q.d===s.d&&q.z===s.z));continue}
+    for(let n=L.length-1;n>=0&&L.length>Z.length;n--)if(leer(L[n]))weg.push(L.splice(n,1)[0].id);
+    L.slice(0,Z.length).forEach((s,n)=>setz(s,Z[n]));rest=L.slice(Z.length);if(!rest.length&&!wo.size)break}
+  return{l,weg}}
+const legUm=async(k,ab)=>{const{l,weg}=umlegen(k,ab);for(const q of l)setze(q.art,q.id,q.daten);if(l.length)await speicher.sichern(l.map(({ort,...q})=>q));for(const i of weg)await del('stunden',i);return l.filter(q=>q.ort).length+weg.length};
+
+/* Aus der Datei: welche Klasse ist gemeint? */
+const istMa=f=>/(^|[^a-zäöü])ma([^a-zäöü]|$)/i.test(f)||/^mathe/i.test(f),istInf=f=>/^(itg|inf|info|informatik)\b/i.test(f),istBand=f=>/^maba/i.test(f);
+const nor=n=>kz(n).toLowerCase().replace(/[^a-z0-9äöü]/g,''),findeK=z=>KL.find(k=>nor(k.n)===nor(z.n)&&(!z.ma||/mathe/i.test(k.f)));
+function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand(q.fa),Q=q.kl.match(/^(Q[1-4])(?:\/(Q[1-4]))?$/);
+  if(Q){const j=/[12]/.test(Q[1])?12:13;return Q[2]?[{n:`${j} ${Q[1]}`,hj:1,ma},{n:`${j} ${Q[2]}`,hj:2,ma}]:[{n:`${j} ${Q[1]}`,ma}]}
+  if(/wpk/i.test(q.fa)&&istMa(q.fa))return[{n:'WPK-'+z,ma}];
+  return[{n:ma?q.kl:(q.kl+' '+q.fa).trim(),ma}]}
+let SP=null;
+async function planLesen(f){
+  const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
+  let r=null;try{const m=await import('./stundenplan.js?v=0359b4ff');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  if(!d.open)return;
+  if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
+  const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
+  for(const q of l)if(q.ma)for(const z of q.z)if(l.some(p=>p!==q&&p.ma&&p.z.some(y=>y.n===z.n)))z.n+=' '+q.fa;
+  const wf=PL.flatMap(p=>p.e||[]).find(q=>q.a==='f'&&/winter/i.test(q.n))?.bis,Qh=l.some(q=>q.z.length>1),neu=!KL.some(hatZeiten);SP=l;
+  const zeit=q=>Object.entries(q.t).flatMap(([w,s])=>s.map(([a,b])=>`${TG[w-1]} ${uhrK(a)} bis ${uhrK(b)}`)).join(', ');
+  const reihe=(q,i)=>{const a=q.z.filter(findeK),n=q.z.filter(z=>!findeK(z));return`<label class="sp"><input type="checkbox" data-ki="${i}" ${q.ma?'checked':''}><span><b>${e((q.kl+' '+q.fa).trim())}</b><small>${zeit(q)}</small></span><em>${[a.length&&'für '+a.map(z=>e(kl(kz(z.n)))).join(' und '),n.length&&'neu: '+n.map(z=>e(z.n)).join(' und ')].filter(Boolean).join(', ')}</em></label>`};
+  const x=l.findIndex(q=>!q.ma);box.innerHTML=`<p>Angehakt ist dein Mathematikunterricht. Schau bitte kurz, ob die Zeiten stimmen.</p>${l.slice(0,x<0?undefined:x).map(reihe).join('')}${x<0?'':`<details><summary>${l.length-x} weitere Einträge</summary>${l.slice(x).map((q,i)=>reihe(q,i+x)).join('')}</details>`}
+    <div class="two"><div><label for="t-ab">Der Plan gilt ab</label><input type="date" id="t-ab" value="${neu?schuljahrAb():plus(montag(heute()),7)}" required></div><div ${Qh?'':'hidden'}><label for="t-hj">Q2 und Q4 beginnen am</label><input type="date" id="t-hj" value="${wf?plus(montag(wf),7):plus(schuljahrAb().slice(0,4)*1+1+'-02-01',0)}"></div></div>`;
+  $('#t-ok').hidden=false}
+async function planUebernehmen(){
+  const ab=$('#t-ab').value||heute(),hj=$('#t-hj').value||ab,an=[...document.querySelectorAll('#t-b [data-ki]:checked')].map(i=>SP[i.dataset.ki]),neu=new Map();if(!an.length)return $('#dt').close();
+  const dazu=(z,a,t)=>{const id=findeK(z)?.id||'+'+z.n;if(!neu.has(id))neu.set(id,{z,e:new Map()});const m=neu.get(id).e,o=m.get(a)||{};for(const w in t)o[w]=[...(o[w]||[]),...t[w]].sort((x,y)=>x[0].localeCompare(y[0]));m.set(a,o)};
+  for(const q of an)for(const z of q.z){z.f=q.ma||istBand(q.fa)?'Mathematik':istInf(q.fa)?'Informatik':q.fa;
+    if(!z.hj)dazu(z,ab,q.t);else if(ab>=hj)dazu(z,ab,z.hj===2?q.t:{});else{dazu(z,ab,z.hj===1?q.t:{});dazu(z,hj,z.hj===2?q.t:{})}}
+  const l=[],alle=new Set(SP.flatMap(q=>q.z.map(z=>findeK(z)?.id)));let farbe=KL.length;
+  for(const[id,{z,e:m}]of neu){const alt=K(id),zp=[...zpVon(alt).filter(p=>p.ab<ab).map(p=>({ab:p.ab||schuljahrAb(),t:p.t})),...[...m].map(([a,t])=>({ab:a,t}))].filter((p,i,q)=>q.findIndex(x=>x.ab===p.ab)===i||p.ab>=ab);
+    const{zt,...basis}=alt?pur(alt):{n:/^\d/.test(z.n)?'Klasse '+z.n:z.n,f:z.f,m:z.f==='Mathematik'?'Heft und Hefter, Stifte, Taschenrechner':'Heft und Hefter, Stifte',c:farbe++%6};l.push({art:'klassen',id:alt?id:nid()+l.length,daten:{...basis,zp}})}
+  // Klassen, die im neuen Plan nicht mehr stehen, haben ab dann keine Zeiten
+  for(const k of KL)if(hatZeiten(k)&&!alle.has(k.id)&&Object.values(zpAm(k,ab)?.t||{}).some(q=>q.length)){const{zt,...b}=pur(k);l.push({art:'klassen',id:k.id,daten:{...b,zp:[...zpVon(k).filter(p=>p.ab<ab).map(p=>({ab:p.ab||schuljahrAb(),t:p.t})),{ab,t:{}}]}})}
+  for(const q of l)setze(q.art,q.id,q.daten);$('#dt').close();view();
+  try{await speicher.sichern(l);let n=0;for(const q of l)n+=await legUm(K(q.id),ab);view();say(`Stundenplan übernommen: ${neu.size===1?'1 Klasse':neu.size+' Klassen'}.${n?` ${n===1?'1 geplante Stunde wurde':n+' geplante Stunden wurden'} angepasst.`:''}`)}catch(q){say('Der Stundenplan konnte nicht gespeichert werden.')}}
+$('#t-ok').onclick=planUebernehmen;
 /* ---------- Jahresplan ändern ---------- */
 const mitPlan=p=>KL.filter(k=>plan(k)?.id===p.id),heuteP=()=>fmt(heute(),{day:'2-digit',month:'2-digit',year:'numeric'});
 /* Schulwochen in einem Zeitraum, ohne die Ferien */
@@ -456,7 +519,7 @@ const einstell=()=>{const g=DT.reduce((a,d)=>a+(d.g||0),0);return`<p>${speicher.
 /* ---------- Unterricht ---------- */
 const steps=x=>[['Begrüßung',gr],[x.ha?'Materialien und HA':'Materialien',mat],htmlVon(x)&&['Einstieg',ein],x.ab.length&&['Arbeitsblatt',ab],['Sicherung',sich]].filter(Boolean);
 const leer=(f,t)=>`<div class="fill leer"><h2>${e(f)}</h2><p>${t}</p></div>`;
-function gr(x){const h=+x.z.slice(0,2);return`<div class="fill gr">${bild(x.k,x.th,x.st).replace('<svg','<svg preserveAspectRatio="xMaxYMid meet"')}<p class="sw"><i>1</i>Begrüßung</p><p class="wh">${fmt(x.d,long)}</p><h1>Guten ${h<11?'Morgen':'Tag'}, ${e(x.kn)}!</h1><p class="th">Heute: <b>${e(x.st)}</b></p></div>`}
+function gr(x){const h=+x.z.slice(0,2);return`<div class="fill gr">${bild(x.k,x.th,x.st).replace('<svg','<svg preserveAspectRatio="xMaxYMid meet"')}<p class="sw"><i>1</i>Begrüßung</p><p class="wh">${fmt(x.d,long)}</p><h1>Guten ${h<12?'Morgen':'Tag'}, ${e(x.kn)}!</h1><p class="th">Heute: <b>${e(x.st)}</b></p></div>`}
 function mat(x){return`<div class="fill oben"><p class="sw"><i>2</i>${x.ha?'Materialien und Hausaufgabe':'Materialien'}</p><div class="mt"><div><h2>Das liegt auf dem Tisch</h2><ul>${(x.m||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<li><button aria-pressed="false" data-chk>${e(s)}</button></li>`).join('')||'<li>Heft und Stifte</li>'}</ul></div>${x.ha?`<div class="ha tl" style="${x.t}"><h2>Hausaufgabe</h2><p>${e(x.ha)}</p></div>`:''}</div></div>`}
 
 let BL={};
@@ -514,6 +577,8 @@ document.addEventListener('click',v=>{
   else if('nt' in d)dlg('m',null);
   else if('et' in d)dlg('m',d.et);
   else if(d.co){const{id,...s}=ST.find(q=>q.id===d.co);dlg('s',null,{...s,kopie:1})}
+  else if('sp' in d){document.querySelectorAll('dialog[open]').forEach(q=>q.close());wahlZiel={plan:1};const i=$('#datei');i.multiple=false;i.accept='.pdf,application/pdf,image/*';i.value='';i.click()}
+  else if('zplus' in d){const q=b.closest('[data-tag]');q.querySelector('span').insertAdjacentHTML('beforeend',zeitF(q.dataset.tag,q.querySelectorAll('i').length,['','']));q.querySelector('i:last-child input').focus()}
   else if('alle' in d){S.alle=!S.alle;view()}
   else if(d.pe)planDlg(d.pe);
   else if('pneu' in d)planDlg();

@@ -7,3 +7,5 @@ Hier liegt nur das Programm. Arbeitsblätter, Lösungen und Planung sind nicht i
 - `index.html`, `app.js`, `speicher.js`: das Programm
 - `config.js`: Adresse und öffentlicher Schlüssel des Speichers (nie den geheimen Schlüssel eintragen)
 - `lib/`: benutzte Bausteine (PDF.js, supabase-js, Schrift Nunito), Lizenzen in `lib/lizenzen/`
+
+Texterkennung für Stundenplan-Bilder: tesseract.js (Apache 2.0), Sprachdaten Deutsch.
