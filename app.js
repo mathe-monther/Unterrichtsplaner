@@ -1,5 +1,5 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=0359b4ff';
+import{speicher}from'./speicher.js?v=6107506f';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -127,7 +127,7 @@ const nameVon=(k,q)=>TH.find(t=>t.k===k&&t.p===q.id)?.n??ordner(k).map(o=>o[0]).
 const eigene=k=>k?TH.filter(x=>x.k===k.id&&x.von).sort((a,b)=>a.von.localeCompare(b.von)).map(x=>({id:'t:'+x.id,n:x.n,von:x.von,bis:x.bis||x.von,lek:x.lek||''})):[];
 const passt=(t,q)=>!!t&&(q.id===t.p||q.id==='t:'+t.id);
 const dran=k=>{const t=heute(),l=plan(k)?eintr(k).filter(q=>q.a==='th'):eigene(k);const a=l.filter(q=>q.von<=t&&t<=q.bis);if(a.length)return{jetzt:true,q:a};const n=l.find(q=>q.von>t);return n&&{jetzt:false,q:l.filter(q=>q.von===n.von)}};
-const schultag=(k,d)=>{for(let i=0;i<60;i++){const w=DD(d).getDay();if(w%6&&!amTag(k,d).some(q=>q.a==='f'))break;const x=DD(d);x.setDate(x.getDate()+1);d=iso(x)}return d};
+const schultag=(k,d)=>{for(let i=0;i<60;i++){const w=DD(d).getDay();if(w%6&&!ferien(d)&&!amTag(k,d).some(q=>q.a==='f'))break;const x=DD(d);x.setDate(x.getDate()+1);d=iso(x)}return d};
 const lekT=q=>q.lek?`, LEK: ${e(q.lek)}`:'',ueb=t=>`<h1 ${t.split(/[\s-]/).some(w=>w.length>13)?'class="lw"':''}>${e(t)}</h1>`;
 const frueher=(k,[n,l])=>{const b=tdoc(k,n)?.bis;return!!b&&b<heute()&&!naechste(l)};
 const ordner=k=>{const l=ST.filter(s=>s.k===k).sort(by),m=new Map();for(const s of l)if(s.th)m.set(s.th,[...(m.get(s.th)||[]),s]);for(const q of TH)if(q.k===k&&!m.has(q.n))m.set(q.n,[]);const z=([n,l])=>tdoc(k,n)?.von||l[0]?.d||'9';return[...m].sort((a,b)=>z(a).localeCompare(z(b)))};
@@ -143,7 +143,7 @@ const ende=s=>inMin(s.bis||slots(K(s.k),s.d).find(q=>q[0]===s.z)?.[1]||'')||inMi
 /* Klassen, die gerade laufen oder heute als Nächstes kommen; null heißt: heute kommt nichts mehr */
 function jetztS(){const t=heute(),x=new Date(),j=x.getHours()*60+x.getMinutes(),c=[];
   for(const s of ST)if(s.d===t&&s.z&&K(s.k)&&ende(s)+10>j)c.push([inMin(s.z),s.k,s]);
-  for(const k of KL)if(!amTag(k,t).some(q=>q.a==='f'))for(const[z,b]of slots(k,t))if((inMin(b)||inMin(z)+takt())+10>j)c.push([inMin(z),k.id]);
+  for(const k of KL)if(!frei(k.id,t))for(const[z,b]of slots(k,t))if((inMin(b)||inMin(z)+takt())+10>j)c.push([inMin(z),k.id]);
   if(!c.length)return null;const da=c.filter(q=>q[0]<=j),z=da.length?Math.max(...da.map(q=>q[0])):Math.min(...c.map(q=>q[0])),l=c.filter(q=>q[0]===z);return{z,k:new Set(l.map(q=>q[1])),st:l.find(q=>q[2])?.[2]}}
 const jetztK=()=>jetztS()?.k||null;
 const zeigK=()=>{const j=S.alle?null:jetztK();return j?sortK().filter(k=>j.has(k.id)||k.id===S.k):sortK()};
@@ -169,7 +169,9 @@ const D_=id=>id&&DT.find(d=>d.id===id);
 /* ---------- Wochen: ein Ordner hat Wochen, eine Woche hat ihre HTML-Datei und die Stunden ---------- */
 const plus=(d,n)=>{const x=DD(d);x.setDate(x.getDate()+n);return iso(x)},montag=d=>plus(d,-((DD(d).getDay()+6)%7));
 const wdoc=(k,th,mo)=>WC.find(w=>w.k===k&&w.th===th&&w.mo===mo);
-const frei=(k,d)=>amTag(K(k),d).some(q=>q.a==='f');
+/* Ferien gelten für alle Klassen, auch wenn eine noch keinen Jahresplan hat */
+const ferien=d=>PL.some(p=>p.e?.some(q=>q.a==='f'&&q.von<=d&&d<=q.bis));
+const frei=(k,d)=>ferien(d)||amTag(K(k),d).some(q=>q.a==='f');
 function wochen(k,th){
   const t=tdoc(k,th),m=new Set();
   if(t?.von)for(let d=montag(t.von),i=0;d<=(t.bis||t.von)&&i<45;d=plus(d,7),i++)if([0,1,2,3,4].some(n=>{const x=plus(d,n);return x>=t.von&&x<=(t.bis||t.von)&&!frei(k,x)}))m.add(d);
@@ -451,7 +453,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=0359b4ff');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=6107506f');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
