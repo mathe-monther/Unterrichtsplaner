@@ -1,5 +1,5 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=34cbcb8e';
+import{speicher}from'./speicher.js?v=9cf0b22c';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -294,10 +294,13 @@ async function ladeHoch(l){
     catch(_){fehl.push(q.n)}
     say(`Datei ${++fertig} von ${l.length} ist gespeichert …`,600000)}};
   try{await Promise.all([1,2,3,4].map(eine))}finally{hoch--}return fehl}
+/* Dateien, die gerade nicht gelöscht werden konnten: vorgemerkt und beim nächsten Start mit Internet entfernt */
+const vormerken=ids=>{const daten={ids:[...new Set([...(STAND.get('muell')?.ids||[]),...ids])]};STAND.set('muell',daten);speicher.sichern([{art:'stand',id:'muell',daten}]).catch(()=>{})};
+async function muellWeg(){if(!STAND.has('muell'))return;const l=(STAND.get('muell').ids||[]).filter(i=>!D_(i)&&!benutzt(i));try{await speicher.dateienWeg(l);STAND.delete('muell');await speicher.loeschen('stand','muell')}catch(q){}}
 /* Eine neue Datei tritt an die Stelle der alten, überall wo sie benutzt wird */
 function tausche(T,alt,neu){for(const s of ST)if(s.html===alt||s.ab.includes(alt)||s.loe.includes(alt)){const w=l=>l.map(i=>i===alt?neu:i);T.setz('stunden',s.id,{...pur(s),html:s.html===alt?neu:s.html,ab:w(s.ab),loe:w(s.loe)})}
   for(const w of WC)if(w.html===alt)T.setz('wochen',w.id,{...pur(w),html:neu});T.weg('dateien',alt);STAND.delete(alt);T.weg0=[...(T.weg0||[]),alt]}
-const satzD=async(T,t)=>{if(T.weg0?.length)speicher.dateienWeg(T.weg0).catch(()=>{});return T.fertig(t)};
+const satzD=async(T,t)=>{if(T.weg0?.length)speicher.dateienWeg(T.weg0).catch(()=>vormerken(T.weg0));return T.fertig(t)};
 const setzW=(T,k,th,mo,html)=>{const w=wdoc(k,th,mo);if((w?.html||'')!==html)T.setz('wochen',w?.id||nid(),{...(w?pur(w):{}),k,th,mo,html})};
 const titelG=g=>{const q=g.ab.find(i=>!i.s)||g.ab[0]||g.loe[0]||g.html;const n=q?titelAus(q.n):'';return n.length>3?n:q?.ab?'Arbeitsblatt '+q.ab:''};
 const vglG=(a,b)=>(a.wo&&b.wo?a.wo-b.wo:0)||(a.nr&&b.nr?a.nr-b.nr:0)||a.key.localeCompare(b.key,'de',{numeric:true});
@@ -726,16 +729,19 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=34cbcb8e');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=9cf0b22c');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
   for(const q of l)if(q.ma)for(const z of q.z)if(l.some(p=>p!==q&&p.ma&&p.z.some(y=>y.n===z.n)))z.n+=' '+q.fa;
-  const wf=BF.find(q=>/Winter/.test(q.n)&&q.bis>=schuljahrAb())?.bis,Qh=l.some(q=>q.z.length>1),neu=!KL.some(hatZeiten);SP=l;
+  /* Q1 und Q3 enden mit den Weihnachtsferien. Der Kurs ist dieselbe Klasse und wird nur umbenannt; getrennt wird nur, wenn es beide Klassen gibt. */
+  const neu=!KL.some(hatZeiten),ab0=neu?schuljahrAb():plus(montag(heute()),7),wn=BF.find(q=>q.n==='Weihnachtsferien'&&q.von>=schuljahrAb())?.bis,q2=wn?schultag(null,plus(wn,1)):+schuljahrAb().slice(0,4)+1+'-01-07';
+  for(const q of l)if(q.z.length>1){const da=q.z.filter(findeK);if(da.length<2){const{hj,...z}=da[0]||q.z[(ab0>heute()?ab0:heute())>=q2?1:0];q.z=[z]}}
+  const Qh=l.some(q=>q.z.length>1);SP=l;
   const zeit=q=>Object.entries(q.t).flatMap(([w,s])=>s.map(([a,b])=>`${TG[w-1]} ${uhrK(a)} bis ${uhrK(b)}`)).join(', ');
   const reihe=(q,i)=>{const a=q.z.filter(findeK),n=q.z.filter(z=>!findeK(z));return`<label class="sp"><input type="checkbox" data-ki="${i}" ${q.ma?'checked':''}><span><b>${e((q.kl+' '+q.fa).trim())}</b><small>${zeit(q)}</small></span><em>${[a.length&&'für '+a.map(z=>e(kl(kz(z.n)))).join(' und '),n.length&&'neu: '+n.map(z=>e(z.n)).join(' und ')].filter(Boolean).join(', ')}</em></label>`};
   const x=l.findIndex(q=>!q.ma);box.innerHTML=`<p>Angehakt ist dein Mathematikunterricht. Schau bitte kurz, ob die Zeiten stimmen.</p>${l.slice(0,x<0?undefined:x).map(reihe).join('')}${x<0?'':`<details><summary>${l.length-x} weitere Einträge</summary>${l.slice(x).map((q,i)=>reihe(q,i+x)).join('')}</details>`}
-    <div class="two"><div><label for="t-ab">Der Plan gilt ab</label><input type="date" id="t-ab" value="${neu?schuljahrAb():plus(montag(heute()),7)}" required></div><div ${Qh?'':'hidden'}><label for="t-hj">Q2 und Q4 beginnen am</label><input type="date" id="t-hj" value="${wf?plus(montag(wf),7):plus(schuljahrAb().slice(0,4)*1+1+'-02-01',0)}"></div></div>`;
+    <div class="two"><div><label for="t-ab">Der Plan gilt ab</label><input type="date" id="t-ab" value="${ab0}" required></div><div ${Qh?'':'hidden'}><label for="t-hj">Q2 und Q4 beginnen am</label><input type="date" id="t-hj" value="${q2}"></div></div>`;
   $('#t-ok').hidden=false}
 async function planUebernehmen(){
   const ab=$('#t-ab').value||heute(),hj=$('#t-hj').value||ab,an=[...document.querySelectorAll('#t-b [data-ki]:checked')].map(i=>SP[i.dataset.ki]),neu=new Map();if(!an.length)return $('#dt').close();
@@ -1062,7 +1068,7 @@ async function hole(){try{const z=await speicher.laden();if(S.v==='run'||documen
 let zuletzt=0;
 async function start(){
   $('#login').hidden=true;$('#app').hidden=false;
-  uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();
+  uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();muellWeg();
 }
 /* Die Startseite geht mit der Uhr: neue Stunde, neuer Tag */
 let zeitS=null;
