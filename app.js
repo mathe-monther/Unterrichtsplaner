@@ -1,7 +1,7 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=c84e02f3';
+import{speicher}from'./speicher.js?v=8ab35a6f';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const P={menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
+const P={menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',schloss:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 
@@ -17,7 +17,7 @@ const K=id=>KL.find(k=>k.id===id)||(id?.startsWith?.('v:')?{id,n:id.slice(2),f:'
 const akt=s=>{const k=K(s.k);return!!k&&!k.arch};
 const TN=['#d5e8e4','#fadfd1','#dde4f3','#f7eab8','#ecdcea','#deeacb'],FN=['Mint','Pfirsich','Hellblau','Gelb','Flieder','Hellgrün'];
 const tn=k=>`--t:${TN[k?.c>=0?k.c%6:Math.max(0,KL.indexOf(k))%6]}`,dt=(s,k)=>`<div class="dt tl" style="${tn(k)}">${fmt(s.d,{weekday:'short'}).replace('.','')}<b>${DD(s.d).getDate()}.</b>${fmt(s.d,{month:'short'}).replace('.','')}</div>`;
-const say=(t,ms)=>{const m=$('#msg');m.textContent=t;m.hidden=!t;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,ms||7000)};
+const say=(t,ms,kid)=>{const m=$('#msg');m.textContent=t;if(kid){const b=document.createElement('button');b.dataset.korbz=kid;b.textContent='Rückgängig';m.append(b)}m.hidden=!t;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,ms||7000)};
 
 /* Zeichnungen: alle selbst gezeichnet, passend zum Thema */
 const BI=(()=>{const R='#f4a582',F='#2f6970',n=x=>+x.toFixed(1),
@@ -197,19 +197,22 @@ const alleT=()=>S.alle?'Nur '+nurK().map(k=>kz(k.n)).join(' und ')+' zeigen':'An
 const alleB=()=>nurK()?`<button class="btn lite" data-alle aria-pressed="${!!S.alle}">${ic(S.alle?'zu':'auge')}${e(alleT())}</button>`:'';
 
 /* ---------- Speichern ---------- */
-const LISTE={klassen:()=>KL,themen:()=>TH,stunden:()=>ST,plan:()=>PL,wochen:()=>WC,dateien:()=>DT};
+let KB=[];
+const LISTE={klassen:()=>KL,themen:()=>TH,stunden:()=>ST,plan:()=>PL,wochen:()=>WC,dateien:()=>DT,korb:()=>KB};
 const setze=(art,id,daten)=>{const a=LISTE[art](),o=a.find(i=>i.id===id);if(o){for(const k in o)if(k!=='id')delete o[k];Object.assign(o,daten)}else a.push({id,...daten})};
 const pur=({id,...d})=>d;
 async function save(art,id,daten){setze(art,id,daten);try{await speicher.sichern([{art,id,daten}])}catch(q){say('Das konnte nicht gespeichert werden. Ist der Speicher auf dem Gerät voll?')}}
 async function del(art,id){const a=LISTE[art](),i=a.findIndex(q=>q.id===id);if(i>=0)a.splice(i,1);try{await speicher.loeschen(art,id)}catch(q){say('Das konnte nicht gelöscht werden. Bitte versuche es noch einmal.')}}
 /* Mehrere Änderungen auf einmal: sofort auf dem Bildschirm, dann in einem Zug gespeichert */
-function satz(){const l=new Map(),w=new Map();return{
+function satz(){const l=new Map(),w=new Map(),alt=new Map();return{
   setz(art,id,daten){setze(art,id,daten);l.set(art+'/'+id,{art,id,daten});w.delete(art+'/'+id)},
-  weg(art,id){const a=LISTE[art]?.()||[],i=a.findIndex(q=>q.id===id);if(i>=0)a.splice(i,1);l.delete(art+'/'+id);w.set(art+'/'+id,{art,id})},
-  async fertig(t){view();try{await speicher.aendern([...l.values()],[...w.values()]);if(t)say(t);return true}catch(q){say('Das konnte nicht gespeichert werden. Ist der Speicher auf dem Gerät voll?');return false}}}}
+  weg(art,id){const a=LISTE[art]?.()||[],i=a.findIndex(q=>q.id===id);if(i>=0){alt.set(art+'/'+id,{art,id,daten:pur(a[i])});a.splice(i,1)}l.delete(art+'/'+id);w.set(art+'/'+id,{art,id})},
+  /* Was in diesem Zug gelöscht wurde, liegt danach 30 Tage im Papierkorb. r: wo die Dateien benutzt waren */
+  korb(t,r=[]){const x=[...alt].filter(([i,q])=>w.has(i)&&q.art!=='korb').map(q=>q[1]);if(!x.length)return;const id=nid();this.setz('korb',id,{am:heute(),t,l:x,r});return id},
+  async fertig(t,kid){if(S.v!=='run')view();try{await speicher.aendern([...l.values()],[...w.values()]);if(t)say(t,kid?12000:0,kid);return true}catch(q){say('Das konnte nicht gespeichert werden. Ist der Speicher auf dem Gerät voll?');return false}}}}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function uebernimm(z){
-  KL=[];ST=[];TH=[];PL=[];WC=[];DT=[];
+  KL=[];ST=[];TH=[];PL=[];WC=[];DT=[];KB=[];
   for(const{art,id,daten}of z){if(art==='stand')STAND.set(id,daten);else if(LISTE[art])LISTE[art]().push({id,...daten})}
   for(const s of ST){s.ab=[].concat(s.ab||[]).filter(i=>D_(i));s.loe=[].concat(s.loe||[]).filter(i=>D_(i));if(!D_(s.html))s.html=''}
   for(const w of WC)if(!D_(w.html))w.html='';
@@ -393,13 +396,14 @@ async function themaKuerzen(){const k=S.k,th=S.f,t=tdoc(k,th),z=letzteVoll(k,th)
 
 /* ---------- Dateien löschen, tauschen und verschieben ---------- */
 async function dateienLoeschen(ids,t){
-  try{await speicher.dateienWeg(ids)}catch(q){return say('Löschen geht nur mit Internet. Bitte versuche es noch einmal.')}
-  const T=satz(),X=new Set(ids),tit=new Set(ids.map(i=>D_(i)).filter(Boolean).flatMap(d=>[titelAus(d.n),'Arbeitsblatt '+abNr(d.n)]));
+  const d1=ids.map(D_).filter(Boolean);if(!d1.length)return;const T=satz(),X=new Set(ids),r=[],tit=new Set(d1.flatMap(d=>[titelAus(d.n),'Arbeitsblatt '+abNr(d.n)]));
   for(const s of[...ST])if(X.has(s.html)||s.ab.some(i=>X.has(i))||s.loe.some(i=>X.has(i))){const ab=s.ab.filter(i=>!X.has(i)),{at,wo,...d}=pur(s),leer=!ab.length&&s.ab.length&&(at||tit.has(s.st));
+    if(X.has(s.html))r.push(['stunden',s.id,'html',s.html]);for(const f of['ab','loe'])for(const i of s[f])if(X.has(i))r.push(['stunden',s.id,f,i]);if(leer)r.push(['stunden',s.id,'st',s.st,at||0,wo||'']);
     T.setz('stunden',s.id,{...d,...(leer?{st:'Stunde '+(ST.filter(x=>x.k===s.k&&x.th===s.th&&montag(x.d)===montag(s.d)).sort(by).indexOf(s)+1)}:{...(at?{at}:{}),...(wo?{wo}:{})}),html:X.has(s.html)?'':s.html,ab,loe:s.loe.filter(i=>!X.has(i))})}
-  for(const w of WC)if(X.has(w.html))T.setz('wochen',w.id,{...pur(w),html:''});
-  for(const i of ids){STAND.delete(i);T.weg('stand',i);T.weg('dateien',i)}
-  T.fertig(t||(ids.length===1?'Die Datei ist gelöscht.':ids.length+' Dateien sind gelöscht.'))}
+  for(const w of WC)if(X.has(w.html)){r.push(['wochen',w.id,'html',w.html]);T.setz('wochen',w.id,{...pur(w),html:''})}
+  for(const i of ids)T.weg('dateien',i);
+  const o=[d1[0].k&&K(d1[0].k)&&kz(K(d1[0].k).n),d1[0].th].filter(Boolean).join(', '),kid=T.korb((d1.length===1?d1[0].n:d1.length+' Dateien')+(o?` (${o})`:''),r);
+  T.fertig(t||(d1.length===1?'Die Datei ist im Papierkorb.':d1.length+' Dateien sind im Papierkorb.'),kid)}
 const restW=(k,th,mo)=>DT.filter(d=>d.k===k&&d.th===th&&d.mo===mo&&!benutzt(d.id));
 const alleW=w=>[...new Set([w.doc?.html,...w.st.flatMap(s=>[s.html,...s.ab,...s.loe]),...restW(S.k,S.f,w.mo).map(d=>d.id)].filter(D_))];
 /* Erst fragen, dann löschen: der zweite Tipp gilt */
@@ -494,10 +498,14 @@ const zeile=(s,mitK)=>`<button class="ln ${vb(s)?'vor':''}" data-sel="${e(s.id)}
 const logo=()=>STAND.get('logo')?.b,logoB=()=>logo()?`<img class="logo" src="${e(logo())}" alt="Logo der Schule">`:'';
 async function logoNeu(f){try{const q=await createImageBitmap(f),z=Math.min(1,480/Math.max(q.width,q.height)),c=document.createElement('canvas');c.width=Math.round(q.width*z);c.height=Math.round(q.height*z);c.getContext('2d').drawImage(q,0,0,c.width,c.height);
   const daten={b:c.toDataURL('image/png')};STAND.set('logo',daten);await speicher.sichern([{art:'stand',id:'logo',daten}]);$('#de').close();view();say('Das Logo ist gespeichert.')}catch(q){say('Dieses Bild konnte ich nicht lesen. Nimm bitte ein PNG oder JPG.')}}
+/* Klassenarbeiten und Tests sind verdeckt, falls der Bildschirm gerade auf dem Beamer ist. Ein Tipp zeigt sie eine Minute lang. */
+const geheim=d=>!!d&&!abNr(d.n)&&/klassenarbeit|klausur|nachschreib|(?:^|[^a-zäöü])(?:test|lek)(?![a-zäöü])/i.test(d.n)&&!/checkliste|probe|übung/i.test(d.n);
+let zeigBis=0;const zuGeheim=d=>geheim(d)&&Date.now()>zeigBis;
+const deckB=`<button class="mi1 ge" data-kaz title="Tippen zum Zeigen">${ic('schloss')}Verdeckt</button>`;
 /* Kurzer Name in der Woche: AB09 GR-ER, Lösung FL */
 const kurzD=(d,loe)=>[abNr(d.n)?'AB'+abNr(d.n).padStart(2,'0'):'',loe||istLoe(d.n)?'Lösung':'',nv(d)].filter(Boolean).join(' ')||d.n.replace(/\.[a-z]+$/i,'').replace(/_/g,' ');
-const dchip=(id,o={})=>{const d=D_(id);return d?`<span class="dc ${d.t}"><button data-schau="${e(id)}" title="Ansehen">${ic(d.t==='html'?'web':'blatt')}<span>${e(d.n)}</span></button><button class="weg" data-dd="${e(id)}" data-in="${e(o.s||'')}" data-feld="${e(o.feld||'')}" data-mo="${e(o.mo||'')}" aria-label="${e(d.n)}: ersetzen, verschieben oder löschen" title="Ersetzen, verschieben, löschen">${ic('mehr')}</button></span>`:''};
-const mini=(id,o)=>{const d=D_(id);return d?`<button class="mi1 ${o.feld==='loe'?'lo':''}" data-dd="${e(id)}" data-in="${e(o.s||'')}" data-feld="${e(o.s?o.feld:'')}" data-mo="${e(o.mo||'')}" title="${e(d.n)}">${ic(d.t==='html'?'web':'blatt')}${e(kurzD(d,o.feld==='loe'))}</button>`:''};
+const dchip=(id,o={})=>{const d=D_(id);return zuGeheim(d)?deckB:d?`<span class="dc ${d.t}"><button data-schau="${e(id)}" title="Ansehen">${ic(d.t==='html'?'web':'blatt')}<span>${e(d.n)}</span></button><button class="weg" data-dd="${e(id)}" data-in="${e(o.s||'')}" data-feld="${e(o.feld||'')}" data-mo="${e(o.mo||'')}" aria-label="${e(d.n)}: ersetzen, verschieben oder löschen" title="Ersetzen, verschieben, löschen">${ic('mehr')}</button></span>`:''};
+const mini=(id,o)=>{const d=D_(id);return zuGeheim(d)?deckB:d?`<button class="mi1 ${o.feld==='loe'?'lo':''}" data-dd="${e(id)}" data-in="${e(o.s||'')}" data-feld="${e(o.s?o.feld:'')}" data-mo="${e(o.mo||'')}" title="${e(d.n)}">${ic(d.t==='html'?'web':'blatt')}${e(kurzD(d,o.feld==='loe'))}</button>`:''};
 /* Eine Stunde in der Woche mit ihren Dateien */
 function stZeile(s){const k=K(s.k),n=vorn(s.ab).map(i=>mini(i,{s:s.id,feld:'ab'})).join('')+vorn(s.loe).map(i=>mini(i,{s:s.id,feld:'loe'})).join('')+(D_(s.html)?mini(s.html,{s:s.id,feld:'html'}):'');
   if(s.lek)return`<div class="sz lek"><button class="ln" data-lek="${e(s.id)}">${dt(s,k)}<div><strong>${e(s.lek)}</strong><span>${e([s.lt,s.z+' Uhr'].filter(Boolean).join(', '))}</span></div></button><button class="ico" data-log="${e(s.id)}" aria-label="Logbuch-Eintrag groß zeigen" title="Logbuch-Eintrag groß zeigen">${ic('full')}</button></div>`;
@@ -531,9 +539,9 @@ function pre(){
   if(S.cal)return kalender();
   const jz=!S.k&&!S.sel?jetztS():null,offenS=jz&&!jz.st?jz:null,n=offenS?null:wahl(),kk=K(S.k);let h,u='',b=svg('werk'),one='',start=false;
   if(n){const k=K(n.k);b=bild(n.k,n.th,n.st);start=!S.k&&!S.sel;
-    h=`<p>${tag(n.d)}, ${e(n.z)} Uhr${vb(n)?', vorbei':''}</p>${ueb(n.lek?n.lek+(n.lt?': '+n.lt:''):n.st)}<p>${e(kl(k.n))}${k.v?' (Vertretung)':n.th?', '+e(n.th):''}${n.erl?', erledigt':''}</p><div class="bs"><button class="btn go" data-run="${e(n.id)}">${ic('play')}Unterricht starten</button>${bolleB()}${istV(n)?`<button class="btn lite" data-vweg="${e(n.id)}">Vertretung löschen</button>`:n.lek?`<button class="btn lite" data-lek="${e(n.id)}">Ändern</button><button class="btn lite" data-log="${e(n.id)}">Logbuch-Eintrag zeigen</button>`:`<button class="btn lite" data-erl="${e(n.id)}">${n.erl?'Doch nicht erledigt':'Erledigt'}</button><button class="btn lite" data-es="${e(n.id)}">Ändern</button><button class="btn lite" data-aus="${e(n.id)}">Ausfall oder verlegen</button>${start?'':`<button class="btn lite" data-co="${e(n.id)}">Kopieren</button>`}<button class="btn lite" data-vtr="${e(n.id)}">Für Vertretung</button>`}</div>`;
+    h=`<p>${tag(n.d)}, ${e(n.z)} Uhr${vb(n)?', vorbei':''}</p>${ueb(n.lek?n.lek+(n.lt?': '+n.lt:''):n.st)}<p>${e(kl(k.n))}${k.v?' (Vertretung)':n.th?', '+e(n.th):''}${n.erl?', erledigt':''}</p>${weiterVon(n)?`<p class="wei">Hier geht es weiter: ${e(weiterVon(n))}</p>`:''}<div class="bs"><button class="btn go" data-run="${e(n.id)}">${ic('play')}Unterricht starten</button>${bolleB()}${istV(n)?`<button class="btn lite" data-vweg="${e(n.id)}">Vertretung löschen</button>`:n.lek?`<button class="btn lite" data-lek="${e(n.id)}">Ändern</button><button class="btn lite" data-log="${e(n.id)}">Logbuch-Eintrag zeigen</button><button class="btn lite" data-fehl="${e(n.id)}">Ich fehle</button>`:`<button class="btn lite" data-erl="${e(n.id)}">${n.erl?'Doch nicht erledigt':'Erledigt'}</button><button class="btn lite" data-es="${e(n.id)}">Ändern</button><button class="btn lite" data-aus="${e(n.id)}">Ausfall oder verlegen</button>${start?'':`<button class="btn lite" data-co="${e(n.id)}">Kopieren</button>`}<button class="btn lite" data-vtr="${e(n.id)}">Vertretung</button>`}</div>`;
     const sch=steps(n).map(q=>q[0]),zl=(name,innen,i=sch.indexOf(name))=>`<div class="ab2"><i class="tl" style="${tn(k)}">${i<0?'':i+1}</i><div><strong>${name}</strong>${innen}</div>${i<0?'':`<button class="ico" data-run="${e(n.id)}" data-at="${i}" aria-label="Ab ${name} starten" title="Ab hier starten">${ic('play')}</button>`}</div>`;
-    u=`<section><h2>Ablauf</h2>${zl('Begrüßung',`<span>Klasse, Thema und Materialien${n.m?': '+e(n.m):''}${n.ha?'. Hausaufgabe: '+e(n.ha):''}</span>`)}${n.lek?zl(n.lek,`<span>${e(n.lt||'')}, ${e(n.min||45)} Minuten</span>`)+'</section>':zl('Einstieg',fach(n,'html','HTML-Seite wählen'))+zl('Arbeitsblatt',(n.ab.length?`<span>${e(n.min||15)} Minuten</span>`:'')+fach(n,'ab','Arbeitsblatt wählen'))+zl('Sicherung',(n.loe.length?'':'<span>Tafel oder Lösung</span>')+fach(n,'loe','Lösung wählen'))+'</section>'}`;
+    u=`<section><h2>Ablauf</h2>${zl('Begrüßung',`<span>Klasse, Thema und Materialien${n.m?': '+e(n.m):''}${haVon(n)?'. Hausaufgabe: '+e(haVon(n)):''}</span>`)}${n.lek?zl(n.lek,`<span>${e(n.lt||'')}, ${e(n.min||45)} Minuten</span>`)+'</section>':zl('Einstieg',fach(n,'html','HTML-Seite wählen'))+zl('Arbeitsblatt',(n.ab.length?`<span>${e(n.min||15)} Minuten</span>`:'')+fach(n,'ab','Arbeitsblatt wählen'))+zl('Sicherung',(n.loe.length?'':'<span>Tafel oder Lösung</span>')+fach(n,'loe','Lösung wählen'))+zl('Stundenende',`<span>${[n.hn&&'Hausaufgabe: '+e(n.hn),n.wn&&'Weiter mit: '+e(n.wn)].filter(Boolean).join('. ')||'Hausaufgabe und wo es weitergeht'}</span><button class="plus" data-se="${e(n.id)}">${ic('pen')}${n.hn||n.wn?'Ändern':'Eintragen'}</button>`)+'</section>'}`;
     if(!S.k){const zk=zeigK(),l=ST.filter(s=>!vb(s)&&(istV(s)||zk.some(k=>k.id===s.k))&&s!==n).sort(by).slice(0,6);u+=`<section><h2>Danach</h2>${l.map(s=>zeile(s,1)).join('')||'<p class="empty">Weitere Stunden stehen hier, sobald du sie einträgst.</p>'}</section>`}else one=' one'}
   else if(kk&&S.p){const p=plan(kk),l=eintr(kk),t=heute(),w=dran(kk),fehlt=l.filter(q=>q.a==='th'&&!TH.some(x=>x.k===S.k&&passt(x,q)));b=w?svg(rate(w.q[0].n)):b;one=' one';
     h=`<p>Jahresplan ${e(p.jahr)}, ${e(kl(kk.n))}</p>${ueb(w?w.q.map(q=>q.n).join(' oder '):l.some(q=>q.a==='th')?'Alle Themen geschafft':'Noch keine Themen')}<p>${w?`${w.jetzt?'Jetzt dran, bis '+fmt(w.q[0].bis,{day:'numeric',month:'long'}):'Als Nächstes, ab '+fmt(w.q[0].von,{day:'numeric',month:'long'})}${lekT(w.q[0])}`:''}</p><div class="bs">${fehlt.length?`<button class="btn go" data-pall>${ic('fold')}${fehlt.length===1?'Fehlenden Ordner':'Alle '+fehlt.length+' Ordner'} anlegen</button>`:''}<button class="btn ${fehlt.length?'lite':'go'}" data-pneu>${fehlt.length?'':ic('plus')}Eintrag hinzufügen</button></div>`;
@@ -551,7 +559,7 @@ function pre(){
   else if(KL.length){h=heuteText(offenS);start=true}
   else{start=true;h='<div><h2>Fang mit einer Klasse an</h2><p>In der Klasse legst du Themen an und darin deine Stunden.</p><div class="bs"><button class="btn go" data-nk>Klasse anlegen</button></div></div>'}
   const P0=$('#pre'),y0=P0.scrollTop;
-  if(start&&n)h=h.replace(/<(\/?)h1/g,"<$1h2").replace('<div class="bs">','</div><div class="bs">').replace(/^/,"<div>");if(start&&KL.length)u=klassenKarten()+u;
+  if(start&&n)h=h.replace(/<(\/?)h1/g,"<$1h2").replace('<div class="bs">','</div><div class="bs">').replace(/^/,"<div>");if(start&&KL.length)u=erinnerung()+klassenKarten()+u;
   P0.innerHTML=`${start?kopfStart(h):`<div id="hero"><div>${h}</div>${b}</div>`}${u?`<div class="unt${one}">${u}</div>`:''}${start&&logo()?`<footer class="schule">${logoB()}</footer>`:''}`;
   P0.scrollTop=y0;
 }
@@ -621,19 +629,21 @@ $('#fm').onsubmit=async()=>{const alt=D.id,doc=alt!=null&&tdoc(S.k,alt),v={p:doc
   const id=doc?.id||tdoc(v.k,v.n)?.id||nid(),l=[{art:'themen',id,daten:v}];
   if(alt!=null&&alt!==v.n)for(const[a,L]of[['stunden',ST],['wochen',WC],['dateien',DT]])for(const s of L)if(s.k===v.k&&s.th===alt)l.push({art:a,id:s.id,daten:{...pur(s),th:v.n}});
   const T=satz(),nix=[...nixRest,...nixAus()];for(const q of l)T.setz(q.art,q.id,q.daten);const n=rausplanen(T,K(v.k),nix);S.p=false;S.f=v.n;S.sel=null;T.fertig(n?`Gespeichert. ${n===1?'1 Stunde ist':n+' Stunden sind'} weitergerückt.${laenger(v.k,v.n)}`:'')};
-const raeumen=async(k,th)=>{const l=x=>x.k===k&&(th==null||x.th===th),ids=DT.filter(l).map(d=>d.id);try{await speicher.dateienWeg(ids)}catch(q){say('Löschen geht nur mit Internet. Bitte versuche es noch einmal.');return false}
-  const T=satz();if(th==null&&PL.some(p=>p.id==='k:'+k))T.weg('plan','k:'+k);for(const d of ids){STAND.delete(d);T.weg('dateien',d)}for(const w of WC.filter(l))T.weg('wochen',w.id);for(const s of ST.filter(l))T.weg('stunden',s.id);return T.fertig('')};
+/* Alles, was zu einem Thema oder zu einer Klasse gehört, in einem Zug heraus */
+const raeumen=(k,th)=>{const T=satz(),l=x=>x.k===k&&(th==null||x.th===th);if(th==null){T.weg('klassen',k);if(PL.some(p=>p.id==='k:'+k))T.weg('plan','k:'+k)}
+  for(const[a,L]of[['themen',TH.filter(t=>t.k===k&&(th==null||t.n===th))],['dateien',DT.filter(l)],['wochen',WC.filter(l)],['stunden',ST.filter(l)]])for(const x of L)T.weg(a,x.id);return T};
+function klasseWeg(id){const n=kl(kz(K(id).n)),T=raeumen(id);S.k=S.f=S.sel=null;S.p=false;T.fertig(`Die ${n} ist im Papierkorb.`,T.korb(n))}
 async function anlegen(ids){const k=S.k;for(const i of ids){const q=plan(K(k)).e.find(z=>z.id===i),n=nameVon(k,q)??q.n,o=tdoc(k,n),id=o?.id||nid(),v={k,n,b:o?.b||'',p:q.id,von:q.von,bis:q.bis,wo:q.wo,lek:q.lek,info:q.info||''};
   await save('themen',id,v)}view()}
-$('#m-del').onclick=v=>sure(v.currentTarget,async()=>{const n=D.id,k=S.k,t=tdoc(k,n);$('#dm').close();S.f=S.sel=null;if(!await raeumen(k,n))return;if(t)await del('themen',t.id);view()});
+$('#m-del').onclick=v=>sure(v.currentTarget,()=>{const n=D.id,k=S.k;$('#dm').close();S.f=S.sel=null;const T=raeumen(k,n);T.fertig('Das Thema ist im Papierkorb.',T.korb(`Thema „${n}“ (${kz(K(k).n)})`))});
 $('#dk').addEventListener('close',()=>{WARTE=null});
 $('#fk').onsubmit=()=>{const w=WARTE;WARTE=null;if(w)setTimeout(()=>{if(hatZeiten(K(w.ziel.k)))dateienDlg(w.l,w.ziel)},60);const id=D.id||nid(),v={...(({zt,...q})=>q)(K(D.id)?pur(K(D.id)):{}),...take(FK),c:col(),zp:zpNeu(K(D.id),ztAus())},da=D.id&&hatZeiten(K(D.id));if(!D.id){S.k=id;S.p=false;S.f=S.sel=null}D=null;save('klassen',id,v);view();if(da)legUm(K(id),heute()).then(n=>{if(n){view();say(n===1?'1 geplante Stunde wurde angepasst.':n+' geplante Stunden wurden angepasst.')}})};
 $('#fs').onsubmit=()=>{const id=D.id||nid(),o=ST.find(s=>s.id===id),q=D.kopie,v={html:'',ab:[],loe:[],...(o?pur(o):q?{html:q.html||htmlVon(q)?.id||'',ab:[...q.ab],loe:[...q.loe]}:{}),...nimmS()};if(o&&v.st!==o.st)delete v.at;D=null;S.p=false;S.k=v.k;S.f=v.th||null;S.sel=id;v.bis=slots(K(v.k),v.d).find(x=>x[0]===v.z)?.[1]||'';save('stunden',id,v);view();$('#pre').scrollTop=0};
 for(const q of['#dk','#ds','#dm'])$(q).addEventListener('close',()=>{D=null});
 const sure=(b,f)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=b.dataset.t;return}f()};
 $('#d-del').onclick=v=>sure(v.currentTarget,()=>{$('#dd').close();dateienLoeschen([DD0.id])});
-$('#k-del').onclick=v=>sure(v.currentTarget,async()=>{const id=D.id;$('#dk').close();if(!await raeumen(id))return;S.k=S.f=S.sel=null;for(const s of TH.filter(q=>q.k===id))await del('themen',s.id);await del('klassen',id);view()});
-$('#s-del').onclick=v=>sure(v.currentTarget,()=>{const id=D.id;$('#ds').close();S.sel=null;del('stunden',id);view()});
+$('#k-del').onclick=v=>sure(v.currentTarget,()=>{const id=D.id;$('#dk').close();klasseWeg(id)});
+$('#s-del').onclick=v=>sure(v.currentTarget,()=>{const id=D.id;$('#ds').close();S.sel=null;const s=ST.find(q=>q.id===id),T=satz();T.weg('stunden',id);T.fertig('Die Stunde ist im Papierkorb.',T.korb(`Stunde „${s.st}“ (${kz(K(s.k).n)}, ${kurz(s.d)})`))});
 
 
 /* ---------- Stundenplan ---------- */
@@ -660,7 +670,7 @@ const legUm=async(k,ab)=>{const{l,weg}=umlegen(k,ab);for(const q of l)setze(q.ar
 
 /* ---------- Ausfall und Verlegung ---------- */
 const fest=s=>!!(s.lek||s.erl),lekAm=(k,d,z)=>ST.some(s=>s.k===k&&s.lek&&s.d===d&&s.z===z);
-const leerS=s=>/^Stunde \d+$/.test(s.st)&&!s.ab.length&&!s.loe.length&&!s.html&&!s.ha;
+const leerS=s=>!s.hn&&!s.wn&&/^Stunde \d+$/.test(s.st)&&!s.ab.length&&!s.loe.length&&!s.html&&!s.ha;
 const slotNach=(k,d,z)=>{for(let i=0;i<200;i++){const t=plus(d,i);if(frei(k,t))continue;const q=slots(k,t).find(q=>(i||q[0]>z)&&!lekAm(k.id,t,q[0]));if(q)return{d:t,z:q[0],bis:q[1]||''}}};
 /* Rückt eine Stunde in eine andere Woche, behält sie ihre HTML-Seite */
 const htmlMit=(s,d)=>{const h=htmlVon(s)?.id||'',w=WC.find(x=>x.k===s.k&&x.th===s.th&&x.mo===montag(d))?.html||'';return h===w?'':montag(d)===montag(s.d)?s.html:h};
@@ -733,7 +743,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=c84e02f3');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=8ab35a6f');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -799,7 +809,8 @@ function dateiWahl(sid,feld){const s=ST.find(q=>q.id===sid),da=feld==='html'?[s.
   if(!l.length)return waehle(wahlS);
   $('#dwt').textContent={html:'HTML-Seite für diese Stunde',ab:'Arbeitsblatt wählen',loe:'Lösung wählen'}[feld];
   $('#dwl').innerHTML=l.map(d=>`<button type="button" class="dz" data-nimm="${e(d.id)}">${ic(d.t==='html'?'web':'blatt')}<span><b>${e(d.n)}</b><small>${e(d.th||'Ohne Thema')}, ${MB(d.g)}</small></span></button>`).join('');$('#dw').showModal()}
-const einstell=()=>{$('#e-bo').innerHTML=BOL?'<button class="btn lite" type="button" data-bollewahl>Andere Bolle-Datei</button><button class="btn lite" type="button" data-bolleweg>Bolle entfernen</button>':'<button class="btn lite" type="button" data-bollewahl>Bolle einrichten</button>';const g=DT.reduce((a,d)=>a+(d.g||0),0);return`<p>${speicher.cloud?(verb==='ok'?'Alles ist gespeichert.':speicher.wartet()+' Änderungen warten auf das Internet.'):'Testbetrieb: Alles liegt nur auf diesem Gerät. Trage in config.js die Angaben aus Supabase ein, dann hast du es überall.'}</p><p>${DT.length===1?'1 Datei':DT.length+' Dateien'}, ${MB(g)}${speicher.cloud?' von 1 GB':''}</p>${speicher.cloud?`<div class="balken"><i style="width:${Math.min(100,g/1073741824*100)}%"></i></div>`:''}`};
+$('#e-ton').onchange=v=>{tonAn=v.target.checked;speicher.lokal.lege('ton',tonAn).catch(()=>{});if(tonAn){tonBereit();gong()}};
+const einstell=()=>{$('#e-ton').checked=tonAn;$('#e-bo').innerHTML=BOL?'<button class="btn lite" type="button" data-bollewahl>Andere Bolle-Datei</button><button class="btn lite" type="button" data-bolleweg>Bolle entfernen</button>':'<button class="btn lite" type="button" data-bollewahl>Bolle einrichten</button>';const gk=KB.reduce((a,q)=>a+q.l.reduce((b,x)=>b+(x.art==='dateien'?x.daten.g||0:0),0),0),g=DT.reduce((a,d)=>a+(d.g||0),0)+gk;$('#e-ko').textContent=KB.length?`Papierkorb (${KB.length}) und Sicherungen`:'Papierkorb und Sicherungen';return`<p>${speicher.cloud?(verb==='ok'?'Alles ist gespeichert.':speicher.wartet()+' Änderungen warten auf das Internet.'):'Testbetrieb: Alles liegt nur auf diesem Gerät. Trage in config.js die Angaben aus Supabase ein, dann hast du es überall.'}</p><p>${DT.length===1?'1 Datei':DT.length+' Dateien'}, ${MB(g)}${speicher.cloud?' von 1 GB':''}${gk?`, davon ${MB(gk)} im Papierkorb`:''}</p>${speicher.cloud?`<div class="balken"><i style="width:${Math.min(100,g/1073741824*100)}%"></i></div>`:''}`};
 
 /* ---------- Kalender, Klassenarbeiten und Logbuch ---------- */
 const MON=m=>fmt(m+'-01',{month:'long',year:'numeric'}),monat=(m,n)=>{const[y,x]=m.split('-').map(Number);return iso(new Date(y,x-1+n,1)).slice(0,7)};
@@ -833,19 +844,26 @@ function lekSichern(){
   const k=K(kid),s=LE.id&&ST.find(q=>q.id===LE.id),z=$('#l-zs').hidden?$('#l-z').value:$('#l-zs').value;if(!z)return;const bis=slots(k,d).find(q=>q[0]===z)?.[1]||'',lt=$('#l-t').value.trim(),T=satz();let n=0;
   const neuT=!s||s.d!==d||s.z!==z;if(neuT&&lekAm(kid,d,z)){say('Zu dieser Zeit steht schon ein Termin.');return}
   const id=s?.id||nid(),th=themaAm(kid,d)||(s?.th??dran(k)?.q[0]?.n??''),p=s&&termin(s),altT=s?.th;
-  const lang=bis?Math.max(20,inMin(bis)-inMin(z)-5):40,daten={k:kid,th:tdoc(kid,th)?th:'',d,z,bis,st:a,lek:a,lt,m:s?.m||'Stifte, Geodreieck, Taschenrechner',ha:'',html:'',ab:[],loe:[],min:$('#l-min').value||String(lang)};
+  const lang=bis?Math.max(20,inMin(bis)-inMin(z)-5):40,daten={k:kid,th:tdoc(kid,th)?th:'',d,z,bis,st:a,lek:a,lt,m:s?.m||'Stifte, Geodreieck, Taschenrechner',ha:'',html:'',ab:[],loe:[],min:$('#l-min').value||String(lang),...(s?.cl?{cl:s.cl}:{})};
   T.setz('stunden',id,daten);if(neuT&&p)ziehe(T,k,p,altT);
   if(neuT){const x=ST.find(q=>q.id!==id&&q.k===kid&&q.d===d&&q.z===z&&!fest(q));if(x){if(leerS(x))T.weg('stunden',x.id);else{const q=slotNach(k,d,z);if(q)n=schiebe(T,k,x,q)}}}
   T.fertig(`${a} ${s?'geändert':'eingetragen'}: ${fmt(d,long)}.${n?` ${n===1?'1 Stunde ist':n+' Stunden sind'} weitergerückt.`+laenger(kid,daten.th):''}`)}
 $('#fl').onsubmit=()=>lekSichern();
 for(const i of['l-k','l-d','l-a'])$('#'+i).addEventListener('change',()=>lekFelder());$('#l-zs').onchange=()=>lekFelder();$('#l-t').oninput=()=>{LE.t=false};
-$('#l-del').onclick=v=>sure(v.currentTarget,()=>{const s=ST.find(q=>q.id===LE.id),T=satz(),p=termin(s),k=K(s.k),th=s.th;$('#dl').close();if(S.sel===s.id)S.sel=null;T.weg('stunden',s.id);const n=ziehe(T,k,p,th);T.fertig(`${s.lek} gelöscht.${n?' Die folgenden Stunden sind wieder vorgerückt.':''}`)});
+$('#l-del').onclick=v=>sure(v.currentTarget,()=>{const s=ST.find(q=>q.id===LE.id),T=satz(),p=termin(s),k=K(s.k),th=s.th;$('#dl').close();if(S.sel===s.id)S.sel=null;T.weg('stunden',s.id);const kid=T.korb(`${s.lek} (${kz(k.n)}, ${kurz(s.d)})`),n=ziehe(T,k,p,th);T.fertig(`${s.lek} gelöscht.${n?' Die folgenden Stunden sind wieder vorgerückt.':''}`,kid)});
 /* Der nächste Termin der Klasse, die gerade da ist: zum Abschreiben ins Logbuch */
 const logNah=()=>x0&&S.v==='run'?leks().find(s=>s.k===x0.k&&s.id!==x0.id&&s.d>=heute()&&s.d<=plus(heute(),28)):null;
 let logVoll=false;
-function logZeigen(id){const s=ST.find(q=>q.id===id);if(!s)return;const k=K(s.k),b=$('#log');logVoll=!imVoll();if(logVoll)vollAn();
+function logZeigen(id){const s=ST.find(q=>q.id===id);if(!s)return;if(S.v==='run'&&s.d<=plus(heute(),7))hakCl(id,'l',true);const k=K(s.k),b=$('#log');logVoll=!imVoll();if(logVoll)vollAn();
   b.innerHTML=`<button class="logx" data-logzu aria-label="Schließen" title="Schließen">${ic('x')}</button><div><h1>Logbuch-Eintrag</h1><p class="lk">${e(kl(k.n))}</p><p class="ld">${fmt(s.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p><p class="la">${e(s.lek)}</p>${s.lt?`<p class="lt"><span>Thema:</span> ${e(s.lt)}</p>`:''}</div>`;b.style=tn(k);b.hidden=false;b.querySelector('button').focus()}
 function logZu(){$('#log').hidden=true;if(logVoll&&imVoll())vollAus();logVoll=false}
+
+/* ---------- Erinnerung vor Klassenarbeiten ---------- */
+const CL=s=>s.lek==='Test'?[['l','Logbuch-Eintrag zeigen'],['k','Test kopieren']]:[['c','Checkliste austeilen'],['l','Logbuch-Eintrag zeigen'],['k','Klassenarbeit kopieren']];
+function erinnerung(){const t=heute(),l=leks().filter(s=>!vb(s)&&s.d>=t&&s.d<=plus(t,7));if(!l.length)return'';
+  return`<section class="er">${l.map(s=>{const k=K(s.k),n=Math.round((DD(s.d)-DD(t))/864e5),q=DT.find(d=>d.k===s.k&&d.th===s.th&&/checkliste/i.test(d.n));
+    return`<div class="ek tl" style="${tn(k)}"><div><b>${n===0?'Heute':n===1?'Morgen':'In '+n+' Tagen'}: ${e(s.lek)}, ${e(kl(kz(k.n)))}</b><span>${fmt(s.d,long)}, ${e(s.z)} Uhr${s.lt?', '+e(s.lt):''}</span></div><div class="ec">${CL(s).map(([i,x])=>`<button data-cl="${e(s.id)}|${i}" aria-pressed="${!!s.cl?.[i]}">${x}</button>`).join('')}</div><div class="eb"><button class="txt" data-log="${e(s.id)}">${ic('full')}Logbuch-Eintrag</button>${q?`<button class="txt" data-schau="${e(q.id)}">${ic('blatt')}Checkliste ansehen</button>`:''}</div></div>`}).join('')}</section>`}
+const hakCl=(id,i,an)=>{const s=ST.find(q=>q.id===id);if(s)save('stunden',id,{...pur(s),cl:{...s.cl,[i]:an?1:0}})};
 
 /* ---------- Tage rausplanen ---------- */
 /* Neue Liste freier Zeiten für eine Klasse. Stunden in dieser Zeit rücken weiter. */
@@ -860,6 +878,42 @@ function nixFelder(k,t){const in1=q=>!t?.von||q[0]<=(t.bis||t.von)&&t.von<=q[1];
 function nixInfo(){const k=K(S.k),a=$('#m-v').value,b=$('#m-e').value||a,h=$('#m-xi');if(!a||b<a){h.textContent='Berliner Ferien und Feiertage sind schon abgezogen.';return}const g=new Map();for(let d=a,i=0;d<=b&&i<370;i++,d=plus(d,1)){if(DD(d).getDay()%6===0)continue;const s=schulfrei(d),n=s?.n||amTag(k,d).find(q=>q.a==='f'||ohneU(q))?.n;if(n){const x=g.get(n)||[d];x[1]=d;g.set(n,x)}}
   h.textContent=g.size?'Schon abgezogen: '+[...g].map(([n,[x,y]])=>`${n} ${spanne(x,y)}`).join(', '):'In diesem Zeitraum liegen keine Ferien und Feiertage.'}
 $('#m-v').addEventListener('change',nixInfo);$('#m-e').addEventListener('change',nixInfo);
+
+/* ---------- Papierkorb und Sicherungen ---------- */
+const dateiIds=q=>q.l.filter(x=>x.art==='dateien').map(x=>x.id);
+/* Eine zurückgeholte Stunde kann auf Dateien zeigen, die inzwischen selbst gelöscht sind. Liegen sie im Papierkorb, merkt er sich die Stelle. */
+function ohneFehlende(T){const mk=(art,i,f,w)=>{const q=KB.find(q=>dateiIds(q).includes(w));if(q&&!q.r.some(x=>x[0]===art&&x[1]===i&&x[2]===f&&x[3]===w))T.setz('korb',q.id,{...pur(q),r:[...q.r,[art,i,f,w]]})};
+  for(const s of[...ST]){const l=['ab','loe'].flatMap(f=>s[f].filter(i=>!D_(i)).map(i=>[f,i]));if(s.html&&!D_(s.html))l.push(['html',s.html]);if(!l.length)continue;for(const[f,i]of l)mk('stunden',s.id,f,i);T.setz('stunden',s.id,{...pur(s),ab:s.ab.filter(D_),loe:s.loe.filter(D_),html:s.html&&D_(s.html)?s.html:''})}
+  for(const w of[...WC])if(w.html&&!D_(w.html)){mk('wochen',w.id,'html',w.html);T.setz('wochen',w.id,{...pur(w),html:''})}}
+function zurueckholen(id){const q=KB.find(x=>x.id===id);if(!q)return;const da=new Set(q.l.filter(x=>x.art==='klassen').map(x=>x.id)),fehlt=q.l.find(x=>x.daten.k&&!istV(x.daten)&&!K(x.daten.k)&&!da.has(x.daten.k));
+  if(fehlt)return say('Hole zuerst die Klasse aus dem Papierkorb zurück.');const T=satz(),neu=[];
+  for(const x of q.l){const L=LISTE[x.art]();if(L.some(y=>y.id===x.id)||x.art==='themen'&&tdoc(x.daten.k,x.daten.n)||x.art==='wochen'&&wdoc(x.daten.k,x.daten.th,x.daten.mo))continue;T.setz(x.art,x.id,x.daten);if(x.art==='stunden')neu.push(x.id)}
+  for(const x of q.l)if(x.daten.th&&x.art!=='themen'&&!istV(x.daten)&&!tdoc(x.daten.k,x.daten.th))T.setz('themen',nid(),{k:x.daten.k,n:x.daten.th,b:'',p:'',von:'',bis:'',lek:'',wo:0,info:''});
+  for(const[art,i,f,w,at,wo]of q.r||[]){const o=LISTE[art]().find(y=>y.id===i);if(!o)continue;if(f==='html'){if(!o.html)T.setz(art,i,{...pur(o),html:w})}else if(f==='st'){if(/^Stunde \d+$/.test(o.st))T.setz(art,i,{...pur(o),st:w,...(at?{at}:{}),...(wo?{wo}:{})})}else if(!o[f].includes(w))T.setz(art,i,{...pur(o),[f]:[...o[f],w]})}
+  /* Ist der Termin inzwischen belegt, kommt die Stunde auf den nächsten freien. Eine Klassenarbeit bleibt, dort rückt der Unterricht. */
+  for(const s of neu.map(i=>ST.find(x=>x.id===i)).sort(by)){const k=K(s.k);if(!k||s.erl)continue;const wer=(d,z)=>ST.find(x=>x.id!==s.id&&x.k===s.k&&!x.erl&&x.d===d&&x.z===z),o=wer(s.d,s.z);
+    if(s.lek&&o&&!o.lek){if(leerS(o))T.weg('stunden',o.id);else{const n=slotNach(k,s.d,s.z);if(n)schiebe(T,k,o,n)}continue}
+    if(!o)continue;let n=slotNach(k,s.d,s.z);for(let i=0;n&&wer(n.d,n.z)&&i<300;i++)n=slotNach(k,n.d,n.z);if(n)leg(T,s,n)}
+  T.weg('korb',id);ohneFehlende(T);if($('#dz').open)$('#dz').close();T.fertig('Zurückgeholt.')}
+/* Endgültig: erst die Dateien aus dem Speicher, dann die Einträge. Was noch woanders gebraucht wird, bleibt. */
+async function endgueltig(kids,still){const X=new Set(kids),bleibt=new Set([...DT.map(d=>d.id),...KB.filter(q=>!X.has(q.id)).flatMap(dateiIds)]),f=[...new Set(KB.filter(q=>X.has(q.id)).flatMap(dateiIds))].filter(i=>!bleibt.has(i));
+  try{await speicher.dateienWeg(f)}catch(q){if(!still)say('Endgültig löschen geht nur mit Internet.');return}
+  const T=satz();for(const i of f){STAND.delete(i);T.weg('stand',i)}for(const i of kids)T.weg('korb',i);await T.fertig(still?'':'Endgültig gelöscht.');if($('#dz').open)korbDlg()}
+const TAGE=30,resT=q=>Math.max(0,TAGE-Math.round((DD(heute())-DD(q.am))/864e5));
+const korbAlt=()=>{const l=KB.filter(q=>q.am<plus(heute(),-TAGE)).map(q=>q.id);if(l.length&&navigator.onLine!==false)return endgueltig(l,true)};
+async function korbDlg(){const l=[...KB].sort((a,b)=>b.am.localeCompare(a.am)||b.id.localeCompare(a.id));
+  $('#z-b').innerHTML=l.length?l.map(q=>`<div class="zr"><div><b>${e(q.t)}</b><small>Gelöscht am ${fmt(q.am,TM)}, noch ${resT(q)===1?'1 Tag':resT(q)+' Tage'} hier</small></div><div class="bs"><button class="btn lite" type="button" data-korbz="${e(q.id)}">Zurückholen</button><button class="btn lite" type="button" data-korbw="${e(q.id)}">Endgültig löschen</button></div></div>`).join('')+(l.length>1?'<button class="txt" type="button" data-korball>Papierkorb leeren</button>':''):'<p>Der Papierkorb ist leer. Gelöschte Dateien, Stunden, Themen und Klassen liegen hier 30 Tage.</p>';
+  const b=$('#z-s');b.innerHTML='';if(!$('#dz').open)$('#dz').showModal();$('#z-s').previousElementSibling.hidden=!speicher.cloud;if(!speicher.cloud)return;
+  b.innerHTML='<p>Die Sicherungen werden geholt …</p>';try{const s=await speicher.sicher.liste();b.innerHTML=s.length?s.map(n=>`<div class="zr"><div><b>${fmt(n.slice(0,10),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><small>${/vorher/.test(n)?'Stand vor dem letzten Zurückholen':'Klassen, Themen, Stunden und Jahresplan'}</small></div><div class="bs"><button class="btn lite" type="button" data-standz="${e(n)}">Diesen Stand holen</button></div></div>`).join(''):'<p>Die erste Sicherung kommt von selbst.</p>'}catch(q){b.innerHTML='<p>Die Sicherungen sind nur mit Internet zu sehen.</p>'}}
+const planung=()=>{const o={programm:'Unterrichtsplaner',vom:new Date().toISOString()};for(const a in LISTE)if(a!=='korb')o[a]=Object.fromEntries(LISTE[a]().map(x=>[x.id,pur(x)]));return o};
+/* Einmal in der Woche wird die Planung gesichert, zehn Stände bleiben */
+async function autoSicher(){if(!speicher.cloud||!KL.length||(STAND.get('sicher')?.am||'')>plus(heute(),-7))return;
+  try{await speicher.sicher.lege(heute()+'.json',planung());const daten={am:heute()};STAND.set('sicher',daten);await speicher.sichern([{art:'stand',id:'sicher',daten}]);const l=await speicher.sicher.liste();if(l.length>10)await speicher.sicher.weg(l.slice(10))}catch(q){}}
+async function standHolen(n){try{const o=JSON.parse(await(await speicher.sicher.hole(n)).text()),da=await speicher.dateiListe();await speicher.sicher.lege(heute()+'_vorher.json',planung());const T=satz();
+  for(const a of['klassen','themen','plan','wochen','stunden'])for(const x of[...LISTE[a]()])if(!o[a]?.[x.id])T.weg(a,x.id);
+  for(const a of['klassen','themen','plan','wochen','stunden'])for(const[i,v]of Object.entries(o[a]||{}))T.setz(a,i,v);
+  for(const[i,v]of Object.entries(o.dateien||{}))if(!D_(i)&&da.has(i))T.setz('dateien',i,v);
+  ohneFehlende(T);Object.assign(S,{k:null,f:null,sel:null,p:false,cal:null});$('#dz').close();if(await T.fertig('')){uebernimm(speicher.gemerkt());view();say(`Der Stand vom ${fmt(n.slice(0,10),long)} ist wieder da.`)}}catch(q){say('Das hat nicht geklappt. Bitte prüfe das Internet.')}}
 
 /* ---------- Archiv ---------- */
 const jahrT=y=>y+'/'+String(y+1).slice(2),klasseJahr=id=>{const l=[...TH.filter(t=>t.k===id&&t.von).map(t=>t.von),...ST.filter(s=>s.k===id).map(s=>s.d)].sort();return l.length?sjVon(l.at(-1)):null};
@@ -876,19 +930,57 @@ function aktivieren(id,name,y){const k=K(id),T=satz(),alt=klasseJahr(id),{arch,.
   let c={d:'',z:''};const themen=TH.filter(t=>t.k===id).sort((a,b)=>(a.von||'9').localeCompare(b.von||'9'));
   for(const t of[...themen,null]){const L=ST.filter(s=>s.k===id&&(t?s.th===t.n:!themen.some(x=>x.n===s.th))).sort(by);let von=t?.von?plus(t.von,dn):null;
     if(t){let bis=t.von?plus(t.bis||t.von,dn):'';if(von){von=schultag(k2,von);if(bis<von)bis=von}T.setz('themen',t.id,{...pur(t),von:von||'',bis,p:''})}
-    for(const s of L){const{erl,...d}=pur(s),ab=von&&von>c.d?{d:von,z:''}:c.d?c:{d:plus(s.d,dn),z:''},q=hatZeiten(k2)?slotNach(k2,ab.d,ab.z):{d:plus(s.d,dn),z:s.z,bis:s.bis||''};if(!q)continue;T.setz('stunden',s.id,{...d,...q,html:hs.get(s.id)||''});c=q}
+    for(const s of L){const{erl,nach,hn,wn,cl,...d}=pur(s),ab=von&&von>c.d?{d:von,z:''}:c.d?c:{d:plus(s.d,dn),z:''},q=hatZeiten(k2)?slotNach(k2,ab.d,ab.z):{d:plus(s.d,dn),z:s.z,bis:s.bis||''};if(!q)continue;T.setz('stunden',s.id,{...d,...q,html:hs.get(s.id)||''});c=q}
     if(t){const w=new Map();for(const s of L)if(s.html){const m=montag(s.d);w.set(m,[...(w.get(m)||[]),s])}for(const[m,l]of w){const n=new Map();for(const s of l)n.set(s.html,(n.get(s.html)||0)+1);const h=[...n].sort((a,b)=>b[1]-a[1])[0][0];setzW(T,id,t.n,m,h);for(const s of l)if(s.html===h)T.setz('stunden',s.id,{...pur(s),html:''})}
       for(const d of DT.filter(d=>d.k===id&&d.th===t.n&&d.mo))T.setz('dateien',d.id,{...pur(d),mo:montag(plus(d.mo,dn))})}}
   T.fertig(`Die ${kl(kz(name))} ist wieder da, alle Stunden liegen im Schuljahr ${jahrT(y)}.`)}
+
+/* ---------- Stundenende nachtragen ---------- */
+let SE=null;function seDlg(id){const s=ST.find(q=>q.id===id);if(!s)return;SE=id;const n=naechsterT(s);$('#n-t').textContent=n?`Erscheint in der nächsten Stunde am ${fmt(n.d,long)}.`:'Erscheint in der nächsten Stunde.';$('#n-h').value=s.hn||'';$('#n-w').value=s.wn||'';$('#dn').showModal()}
+$('#fn').onsubmit=()=>{const s=ST.find(q=>q.id===SE);if(!s)return;const hn=$('#n-h').value.trim(),wn=$('#n-w').value.trim(),{hn:_,wn:__,...r}=pur(s),T=satz();T.setz('stunden',s.id,{...r,...(hn?{hn}:{}),...(wn?{wn}:{})});T.fertig('Gespeichert.')};
 
 /* ---------- Vertretung ---------- */
 let VT=null;
 function vertrDlg(id){const s=ST.find(q=>q.id===id);if(!s)return;VT=id;$('#x-t').textContent=`Kopiert wird: ${themaT(s)}, ${kl(kz(K(s.k).n))}. Deine eigene Stunde bleibt, wie sie ist.`;$('#x-k').value='';$('#x-d').value=heute();$('#x-z').value=jetztZ().slice(10);$('#dx').showModal();$('#x-k').focus()}
 $('#fx').onsubmit=v=>{const s=ST.find(q=>q.id===VT),n=$('#x-k').value.trim().replace(/^klasse\s+/i,''),los=v.submitter?.value==='los';if(!s||!n)return;const T=satz(),id=nid(),z=los?jetztZ().slice(10):$('#x-z').value,m=inMin(z)+takt();
-  T.setz('stunden',id,{...pur(s),k:'v:'+n,st:themaT(s),d:los?heute():$('#x-d').value,z,bis:String(Math.min(23,m/60|0)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),ha:'',html:htmlVon(s)?.id||'',erl:0,lek:''});
+  T.setz('stunden',id,{...pur(s),k:'v:'+n,st:themaT(s),d:los?heute():$('#x-d').value,z,bis:String(Math.min(23,m/60|0)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),ha:'',hn:'',wn:'',html:htmlVon(s)?.id||'',erl:0,lek:''});
   if(los)starte(id);T.fertig(los?'':`Vertretung in der ${kl(n)} ist eingetragen.`)};
 /* Alte Vertretungsstunden verschwinden von selbst, die Dateien gehören zur eigenen Klasse */
 const raeumV=()=>{const l=ST.filter(s=>istV(s)&&s.d<plus(heute(),-3));if(l.length){const T=satz();l.forEach(s=>T.weg('stunden',s.id));T.fertig('')}};
+
+/* ---------- Ich fehle: ein PDF für die Vertretung ---------- */
+let VP=null;
+const tagS=s=>ST.filter(x=>x.d===s.d&&akt(x)&&!istV(x)&&!x.erl).sort(by);
+function fehlDlg(id){const s=ST.find(q=>q.id===id);if(!s)return;VP={id};const l=tagS(s);$('#y-t').textContent=`${fmt(s.d,long)}, ${s.z} Uhr, ${kl(kz(K(s.k).n))}: ${themaT(s)}`;$('#y-u').innerHTML=`<option value="1">Nur diese Stunde</option>${l.length>1?`<option value="t">Alle meine Stunden an diesem Tag (${l.length})</option>`:''}`;$('#y-u').hidden=$('#y-u').previousElementSibling.hidden=l.length<2;$('#y-h').value='';$('#y-l').checked=true;$('#y-k').checked=false;$('#y-kb').hidden=!l.some(x=>x.lek);fehlStand('');$('#dy').showModal()}
+const fehlStand=(t,f)=>{$('#y-s').textContent=t;$('#y-f').hidden=!f;$('#y-ok').hidden=!!f;if(VP?.u)URL.revokeObjectURL(VP.u);if(VP)VP.u=null;if(f){VP.f=f;VP.u=URL.createObjectURL(f);const a=$('#y-a');a.href=VP.u;a.download=f.name;$('#y-m').hidden=!navigator.canShare?.({files:[f]})}};
+/* Zeichen, die die Schrift im PDF nicht kennt, werden ersetzt */
+const lat=t=>String(t).normalize('NFC').replace(/−/g,'-').replace(/→/g,'->').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/π/g,'Pi').replace(/√/g,'Wurzel ').replace(/[\u2009\u202f]/g,' ').replace(/[^\n\x20-\x7e\xa0-\xff€„“”‚‘’–—…•]/g,'?');
+async function vertretungsPdf(L,{hinweis,loesungen,arbeit}){
+  const{PDFDocument:P,StandardFonts:F,rgb}=await import('./lib/pdf-lib.js'),doc=await P.create(),n=await doc.embedFont(F.Helvetica),f=await doc.embedFont(F.HelveticaBold),pet=rgb(.12,.29,.31),gr1=rgb(.35,.41,.42),fehlt=[],defekt=[];
+  doc.setTitle('Vertretung '+fmt(L[0].d,{day:'numeric',month:'long',year:'numeric'}));
+  for(const s of L){const k=K(s.k),an=[];
+    const dazu=[...vorn(s.ab),...(loesungen?vorn(s.loe):[]),...(s.lek&&arbeit?DT.filter(d=>d.k===s.k&&d.th===s.th&&geheim(d)).map(d=>d.id):[])];
+    for(const i of new Set(dazu)){const d=D_(i);if(!d||d.t==='html')continue;try{an.push({d,b:new Uint8Array(await(await speicher.datei(i)).arrayBuffer())})}catch(q){fehlt.push(d.n)}}
+    let p=doc.addPage([595.28,841.89]),y=780;const X=57,B=481;
+    const zeile=(t,{g=11.5,fo=n,c=rgb(0,0,0),x=X,ab=5}={})=>{for(const abs of lat(t).split('\n')){let z='';const raus=()=>{if(y<60){p=doc.addPage([595.28,841.89]);y=780}p.drawText(z,{x,y,size:g,font:fo,color:c});y-=g*1.38;z=''};
+      for(let w of abs.split(' ')){while(fo.widthOfTextAtSize(w,g)>B-(x-X)){let m=w.length;while(fo.widthOfTextAtSize(w.slice(0,m),g)>B-(x-X))m--;if(z)raus();z=w.slice(0,m);raus();w=w.slice(m)}if(z&&fo.widthOfTextAtSize(z+' '+w,g)>B-(x-X))raus();z=z?z+' '+w:w}raus()}y-=ab};
+    const kopf=t=>{y-=8;zeile(t,{g:13,fo:f,c:pet,ab:2})};
+    zeile('Vertretung: '+kl(k.n)+', '+k.f,{g:23,fo:f,c:pet,ab:4});zeile(fmt(s.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+s.z+(s.bis?' bis '+s.bis:'')+' Uhr',{g:13,c:gr1,ab:10});
+    if(hinweis){kopf('Hinweis');zeile(hinweis)}
+    kopf(s.lek||'Thema');zeile(s.lek?s.lt||s.th:themaT(s)+(s.th&&s.th!==themaT(s)?' ('+s.th+')':''));
+    if(weiterVon(s)){kopf('Hier geht es weiter');zeile(weiterVon(s))}
+    kopf('Ablauf');let nr=1;const punkt=t=>zeile(nr+++'.  '+t,{ab:3});
+    punkt('Begrüßung. Die Klasse braucht: '+(s.m||'Heft, Stifte')+'.');if(haVon(s))punkt('Hausaufgabe vergleichen: '+haVon(s));
+    if(s.lek)punkt(s.lek+' schreiben, '+(s.min||45)+' Minuten.'+(arbeit?'':' Die Aufgaben liegen nicht bei.'));
+    else{const nf=[...new Set(s.ab.map(i=>nv(D_(i))).filter(Boolean))];punkt(s.ab.length?`Arbeitsblatt bearbeiten, etwa ${s.min||15} Minuten.`+(nf.length>1?` Es gibt zwei Niveaus: ${nf.sort((a,b)=>(b==='GR-ER')-(a==='GR-ER')).join(' und ')}.`:''):'Es liegt kein Arbeitsblatt bei.');punkt(s.loe.length&&loesungen?'Ergebnisse mit den beiliegenden Lösungen vergleichen.':'Ergebnisse gemeinsam vergleichen.')}
+    if(an.length){kopf('Es liegt bei');for(const a of an){const t=a.d.n.replace(/\.[a-z]+$/i,'').replace(/_/g,' '),s2=nv(a.d);zeile('•  '+t+(s2&&!t.includes(s2)?' '+s2:''),{ab:1})}}
+    for(const a of an)try{if(a.d.t==='pdf'){const q=await P.load(a.b,{ignoreEncryption:true});for(const s1 of await doc.copyPages(q,q.getPageIndices()))doc.addPage(s1)}
+      else{const png=a.b[0]===0x89,b=png?await doc.embedPng(a.b):await doc.embedJpg(a.b),v=Math.min(515/b.width,760/b.height,1),s1=doc.addPage([595.28,841.89]);s1.drawImage(b,{x:(595.28-b.width*v)/2,y:841.89-40-b.height*v,width:b.width*v,height:b.height*v})}}catch(q){defekt.push(a.d.n)}}
+  return{b:await doc.save(),fehlt,defekt,seiten:doc.getPageCount()}}
+$('#fy').onsubmit=async v=>{v.preventDefault();const s=ST.find(q=>q.id===VP?.id);if(!s)return;const b=$('#y-ok'),L=$('#y-u').value==='t'?tagS(s):[s];b.disabled=true;fehlStand('Das PDF wird erstellt …');
+  try{const r=await vertretungsPdf(L,{hinweis:$('#y-h').value.trim(),loesungen:$('#y-l').checked,arbeit:$('#y-k').checked}),n='Vertretung_'+(L.length>1?'':kz(K(s.k).n).replace(/[^\wäöüÄÖÜß-]+/g,'-')+'_')+s.d+'.pdf';fehlStand(`Fertig: ${r.seiten===1?'1 Seite':r.seiten+' Seiten'}.`+(r.fehlt.length?` Es fehlt: ${r.fehlt.join(', ')}. Dafür brauchst du Internet.`:'')+(r.defekt.length?` Diese Datei bitte einzeln mitschicken: ${r.defekt.join(', ')}.`:''),new File([r.b],n,{type:'application/pdf'}))}
+  catch(q){console.error(q);fehlStand('Das PDF konnte nicht erstellt werden. Bitte prüfe das Internet und versuche es noch einmal.')}b.disabled=false};
+for(const i of['y-u','y-h','y-l','y-k'])$('#'+i).addEventListener('input',()=>{if(!$('#y-f').hidden)fehlStand('')});
 
 /* ---------- Bolle ---------- */
 /* Die Schlüsseldatei bleibt auf diesem Gerät. Gelesen werden nur Adresse und Formularfelder, ihr Skript läuft nicht. */
@@ -912,13 +1004,22 @@ async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===fal
 function starte(id,at){S.vor=S.open;S.open=false;S.cal=null;Object.assign(S,{id,step:+(at||0),last:null,v:'run'});dr=false;if(!imVoll())vollAn();view();wachBleiben()}
 
 /* ---------- Unterricht ---------- */
-const steps=x=>x.lek?[['Begrüßung',gr],[x.lek,lekS]]:[['Begrüßung',gr],htmlVon(x)&&['Einstieg',ein],x.ab.length&&['Arbeitsblatt',ab],['Sicherung',sich]].filter(Boolean);
+const steps=x=>x.lek?[['Begrüßung',gr],[x.lek,lekS]]:[['Begrüßung',gr],htmlVon(x)&&['Einstieg',ein],x.ab.length&&['Arbeitsblatt',ab],['Sicherung',sich],['Stundenende',schluss]].filter(Boolean);
 const leer=(f,t)=>`<div class="fill leer"><h2>${e(f)}</h2><p>${t}</p></div>`;
 /* Das Thema der Stunde. „Stunde 3“ oder „Arbeitsblatt 9“ sagt den Schülern nichts, dann gilt der Name des Themas. */
 const themaT=x=>x.lek?x.lt||x.th:/^(stunde|arbeitsblatt)\s*\d+$/i.test(x.st)&&x.th?x.th:x.st;
+/* Was am Ende der letzten Stunde eingetragen wurde, gilt für die nächste, egal welche es dann ist */
+const vorige=x=>ST.filter(s=>s.k===x.k&&s.id!==x.id&&s.erl!==2&&sk(s)<x.d+x.z).sort(by).at(-1);
+const haVon=x=>[x.ha,vorige(x)?.hn].filter(Boolean).join('; '),weiterVon=x=>vorige(x)?.wn||'';
+const naechsterT=x=>{const s=ST.filter(s=>s.k===x.k&&!s.erl&&sk(s)>x.d+x.z).sort(by)[0],k=K(x.k),q=k&&!k.v?slotNach(k,x.d,x.z):null;return s&&q?(sk(s)<=q.d+q.z?s:q):s||q||null};
+function schluss(x){const n=naechsterT(x);return`<div class="fill se"><label for="h-n">Hausaufgabe${n?` bis ${fmt(n.d,long)}`:''}</label><textarea id="h-n" maxlength="300" rows="3" placeholder="Hier tippen, zum Beispiel: AB03, Aufgabe 2 und 3">${e(x.hn||'')}</textarea><label for="w-n" class="kl2">Hier geht es beim nächsten Mal weiter</label><input id="w-n" maxlength="120" value="${e(x.wn||'')}" placeholder="z. B. Aufgabe 4" autocomplete="off"></div>`}
+/* Speichert ohne die Stunde neu aufzubauen, damit der Timer weiterläuft */
+let endeT=0;function endeMerken(){clearTimeout(endeT);endeT=0;if(!x0)return;const hn=$('#h-n')?.value.trim(),wn=$('#w-n')?.value.trim(),s=ST.find(q=>q.id===x0.id);if(hn==null||!s||(s.hn||'')===hn&&(s.wn||'')===wn)return;const{hn:_,wn:__,...r}=pur(s);x0.hn=hn;x0.wn=wn;save('stunden',s.id,{...r,...(hn?{hn}:{}),...(wn?{wn}:{})})}
+$('#stage').addEventListener('input',v=>{if(v.target.matches('#h-n,#w-n')){clearTimeout(endeT);endeT=setTimeout(endeMerken,600)}});
+addEventListener('visibilitychange',()=>{if(document.hidden&&endeT)endeMerken()});
 function gr(x){const h=+x.z.slice(0,2),m=(x.m||'').split(',').map(s=>s.trim()).filter(Boolean);
-  return`<div class="fill bg"><div class="bl1">${bild(x.k,x.th,x.st).replace('<svg','<svg preserveAspectRatio="xMidYMax meet"')}<p class="wh">${fmt(x.d,long)}</p><h1>Guten ${h<12?'Morgen':'Tag'}, ${e(kl(x.kn))}!</h1><p class="auf">Bitte zur Begrüßung aufstehen.</p><p class="tt"><span>${x.lek?e(x.lek):'Thema'}:</span> ${e(themaT(x)||'')}</p>${BOL?`<button class="bolle" data-bolle>Bolle</button>`:''}</div>
-  <div class="bl2"><h2>Materialien</h2><ul>${(m.length?m:['Heft','Stifte']).map(s=>`<li><button aria-pressed="false" data-chk>${e(s)}</button></li>`).join('')}</ul>${x.ha?`<div class="ha tl" style="${x.t}"><h2>Hausaufgabe</h2><p>${e(x.ha)}</p></div>`:''}</div></div>`}
+  return`<div class="fill bg"><div class="bl1">${bild(x.k,x.th,x.st).replace('<svg','<svg preserveAspectRatio="xMidYMax meet"')}<p class="wh">${fmt(x.d,long)}</p><h1>Guten ${h<12?'Morgen':'Tag'}, ${e(kl(x.kn))}!</h1><p class="auf">Bitte zur Begrüßung aufstehen.</p><p class="tt"><span>${x.lek?e(x.lek):'Thema'}:</span> ${e(themaT(x)||'')}</p>${weiterVon(x)?`<p class="wm">Wir machen weiter: ${e(weiterVon(x))}</p>`:''}${BOL?`<button class="bolle" data-bolle>Bolle</button>`:''}</div>
+  <div class="bl2"><h2>Materialien</h2><ul>${(m.length?m:['Heft','Stifte']).map(s=>`<li><button aria-pressed="false" data-chk>${e(s)}</button></li>`).join('')}</ul>${haVon(x)?`<div class="ha tl" style="${x.t}"><h2>Hausaufgabe</h2><p>${e(haVon(x))}</p></div>`:''}</div></div>`}
 /* Während einer Klassenarbeit: großer Name, große Uhr */
 function lekS(x){return`<div class="fill leer ka"><h2>${e(x.lek)}</h2><p>${e(x.lt||x.th||'')}</p><div class="kuhr" data-clk></div><p>Viel Erfolg!</p></div>`}
 
@@ -937,7 +1038,12 @@ const go=i=>{const m=steps(x0).length;if(i<0||i>=m||i===S.step)return;S.last=S.s
 let left=900,soll=900,tick=null,pen='#1d2025',ink=[];
 const clk=()=>{document.querySelectorAll('[data-clk]').forEach(c=>{c.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;c.classList.toggle('end',!left)});document.querySelectorAll('[data-tgo]').forEach(b=>b.textContent=tick?'Pause':'Start')};
 const stop=()=>{clearInterval(tick);tick=null;clk()};
-let end=0;const startT=()=>{if(!left)return;end=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));left?clk():stop()},250);clk()};
+/* Ton am Ende der Zeit. Der Browser erlaubt ihn, weil vorher auf „Start“ getippt wurde. */
+let AC=null,tonAn=true;
+const tonBereit=()=>{if(!tonAn)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})}catch(q){}};
+function gong(){if(!tonAn||!AC)return;const t=AC.currentTime+.05;[[0,880],[.5,698],[1,587]].forEach(([v,f])=>{for(const[m,l]of[[1,.32],[2,.08]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(.0001,t+v);g.gain.exponentialRampToValueAtTime(l,t+v+.02);g.gain.exponentialRampToValueAtTime(.0001,t+v+1.5);o.connect(g).connect(AC.destination);o.start(t+v);o.stop(t+v+1.6)}})}
+const abgelaufen=()=>{stop();gong();say('Die Zeit ist um.')};
+let end=0;const startT=()=>{if(!left)return;tonBereit();end=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));left?clk():abgelaufen()},250);clk()};
 
 let minT=0;
 function zeit(n){const d=n*60;
@@ -986,8 +1092,19 @@ document.addEventListener('click',v=>{
   else if('nixweg' in d)b.closest('.nr').remove();
   else if('karch' in d){const id=D.id;$('#dk').close();archivieren(id)}
   else if('archiv' in d)archivDlg();
-  else if(d.arweg)zweimal(b,'Mit allen Dateien löschen?',async()=>{b.disabled=true;const id=d.arweg;if(!await raeumen(id)){b.disabled=false;return}for(const s of TH.filter(q=>q.k===id))await del('themen',s.id);await del('klassen',id);$('#dr').close();view();say('Die Klasse ist gelöscht.')});
-  else if(d.vtr)vertrDlg(d.vtr);
+  else if(d.korbz)zurueckholen(d.korbz);
+  else if(d.korbw)zweimal(b,'Wirklich endgültig?',()=>endgueltig([d.korbw]));
+  else if('korball' in d)zweimal(b,'Wirklich alles endgültig löschen?',()=>endgueltig(KB.map(q=>q.id)));
+  else if(d.standz)zweimal(b,'Jetzigen Stand ersetzen?',()=>standHolen(d.standz));
+  else if('korb' in d){$('#de').close();korbDlg()}
+  else if(d.arweg)zweimal(b,'Mit allen Dateien löschen?',()=>{$('#dr').close();klasseWeg(d.arweg)});
+  else if(d.vtr){VT=d.vtr;$('#dq').showModal()}
+  else if(d.vw){$('#dq').close();d.vw==='f'?fehlDlg(VT):vertrDlg(VT)}
+  else if(d.fehl)fehlDlg(d.fehl);
+  else if('teilen' in d)navigator.share({files:[VP.f],title:VP.f.name}).catch(()=>{});
+  else if(d.se)seDlg(d.se);
+  else if('kaz' in d){zeigBis=Date.now()+60000;view();setTimeout(()=>{if(S.v!=='run'&&!document.querySelector('dialog[open]'))view()},60500)}
+  else if(d.cl){const[i,x]=d.cl.split('|'),an=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',an);hakCl(i,x,an)}
   else if(d.vweg){const T=satz();T.weg('stunden',d.vweg);S.sel=null;T.fertig('Die Vertretung ist gelöscht.')}
   else if('bolle' in d){if(S.v==='run'&&Date.now()-bolT>8000){bolT=Date.now();return say('Bolle ist dann auch auf dem Beamer zu sehen. Tippe noch einmal, um es zu öffnen.')}bolT=0;bolleAuf()}
   else if('bollewahl' in d){wahlZiel={bolle:1};const i=$('#datei');i.multiple=false;i.accept='.html,.htm';i.value='';i.click()}
@@ -1046,7 +1163,7 @@ document.addEventListener('click',v=>{
   else if('last' in d){if(S.last!=null)go(S.last)}
   else if('rail' in d){mob.matches?dr=!dr:S.open=!S.open;side()}
   else if('full' in d){imVoll()?vollAus():vollAn()}
-  else if('end' in d){schlafDarf();if(imVoll())vollAus();stop();standSichern();dr=false;S.v='home';S.open=S.vor??true;Object.values(BL).forEach(b=>b.ende());BL={};$('#stage').innerHTML='';view()}
+  else if('end' in d){if(endeT)endeMerken();schlafDarf();if(imVoll())vollAus();stop();standSichern();dr=false;S.v='home';S.open=S.vor??true;Object.values(BL).forEach(b=>b.ende());BL={};$('#stage').innerHTML='';view()}
   else if('chk' in d)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   else if(d.z)aktiv()?.zoom(d.z==='s'?'s':+d.z);
   else if(b.closest('#side')&&d.t){if(d.t==='go')tick?stop():startT();else if(+d.t)zeit(+d.t);else{stop();left=soll;clk()}}
@@ -1057,7 +1174,7 @@ document.addEventListener('click',v=>{
 });
 mob.addEventListener('change',()=>{dr=false;side()});
 document.addEventListener('keydown',v=>{if(document.querySelector('dialog[open]'))return;if(v.key==='Escape'&&dr){dr=false;return side()}
-  if(S.v!=='run'||v.target.matches('input'))return;
+  if(S.v!=='run'||v.target.matches('input,textarea'))return;
   if(['PageDown','ArrowRight'].includes(v.key)){v.preventDefault();go(S.step+1)}
   else if(['PageUp','ArrowLeft'].includes(v.key)){v.preventDefault();go(S.step-1)}
   else if(v.key==='m'&&!mob.matches){S.open=!S.open;side()}});
@@ -1068,7 +1185,7 @@ let sch=null;function schau(id){const d=D_(id);if(!d)return;$('#dvt').textConten
 $('#dv').addEventListener('close',()=>{sch?.ende();sch=null;$('#dvb').innerHTML='';standSichern()});
 
 /* ---------- Sicherung und Übernahme ---------- */
-function sicherung(){const o={programm:'Unterrichtsplaner',vom:new Date().toISOString()};for(const a in LISTE)o[a]=Object.fromEntries(LISTE[a]().map(x=>[x.id,pur(x)]));
+function sicherung(){const o=planung();
   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));l.download='Unterrichtsplaner_Sicherung_'+heute()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)}
 async function einlesen(f){let o;try{o=JSON.parse(await f.text())}catch(q){return say('Das ist keine passende Datei.')}
   const l=[];for(const a in LISTE)for(const[id,daten]of Object.entries(o[a]||{}))if(daten&&typeof daten==='object')l.push({art:a,id,daten});
@@ -1076,21 +1193,21 @@ async function einlesen(f){let o;try{o=JSON.parse(await f.text())}catch(q){retur
   await speicher.sichern(l);uebernimm(speicher.gemerkt());$('#de').close();S.v='home';view();say(`Übernommen: ${KL.length===1?'1 Klasse':KL.length+' Klassen'}, ${TH.length===1?'1 Thema':TH.length+' Themen'}, ${anz(ST.length)}.`)}
 
 /* ---------- Start ---------- */
-speicher.beiMeldung((w)=>{const vor=verb;verb=w;if(vor!==w&&ready)side();if(w==='offline'&&vor!=='offline'&&ready)say('Gerade kein Internet. Deine Änderungen sind auf dem Gerät gemerkt und werden später hochgeladen.')});
-let stand0='';
+speicher.beiMeldung((w)=>{const vor=verb;verb=w;if(vor!==w&&ready)side();if(w==='offline'&&vor!=='offline'&&ready&&!($('#msg button')&&!$('#msg').hidden))say('Gerade kein Internet. Deine Änderungen sind auf dem Gerät gemerkt und werden später hochgeladen.')});
+let stand0='',marke0='';
 async function hole(){try{const z=await speicher.laden();zuletzt=Date.now();vorab1();if(S.v==='run'||document.querySelector('dialog[open]')){for(const{art,id,daten}of z)if(art==='stand'&&!NEUSTAND.has(id))STAND.set(id,daten);return}const j=JSON.stringify(z);if(ready&&j===stand0&&verb!=='offline')return;stand0=j;uebernimm(z);ready=true;view()}catch(q){if(q?.message==='abgemeldet')return neuAnmelden();verb='offline';if(!ready){ready=true;view()}else side()}}
 let zuletzt=0;const vorab1=()=>setTimeout(vorab,1500);
 /* Die Anmeldung ist ganz abgelaufen: Änderungen bleiben auf dem Gerät und gehen nach dem Anmelden raus */
-function neuAnmelden(){if(S.v==='run'){verb='offline';return}$('#app').hidden=true;$('#login').hidden=false;$('#l-h').textContent='Bitte melde dich neu an. Deine Änderungen sind noch auf diesem Gerät.'}
+function neuAnmelden(){if(S.v==='run'){verb='offline';return}$('#app').hidden=true;$('#login').hidden=false;$('#l-h').hidden=false;$('#l-h').textContent='Bitte melde dich neu an. Deine Änderungen sind noch auf diesem Gerät.'}
 async function start(){
   $('#login').hidden=true;$('#app').hidden=false;
-  uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();muellWeg();
+  uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null;tonAn=await speicher.lokal.hole('ton')!==false}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();await muellWeg();await korbAlt();autoSicher();
 }
 /* Die Startseite geht mit der Uhr: neue Stunde, neuer Tag */
 let zeitS=null;
 setInterval(()=>{if(!ready||S.v==='run'||document.hidden||document.querySelector('dialog[open]'))return;
   const z=heute()+[...jetztK()||[]].join()+(naechste(ST.filter(akt).sort(by))?.id||'');if(zeitS!==null&&z!==zeitS){S.alle=false;view()}zeitS=z;
-  if(speicher.cloud&&!hoch&&!speicher.wartet()&&Date.now()-zuletzt>300000){zuletzt=Date.now();hole()}},15000);
+  if(speicher.cloud&&!hoch&&!speicher.wartet()&&Date.now()-zuletzt>300000){zuletzt=Date.now();speicher.marke().then(m=>{if(m!==marke0){marke0=m;hole()}},hole)}},15000);
 addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&speicher.cloud&&S.v!=='run'&&Date.now()-zuletzt>30000){zuletzt=Date.now();speicher.schicke().then(hole)}});
 /* Neue Fassung der Seite: von selbst nachladen, aber nie in einer Stunde oder bei offenem Fenster */
 const fassung=t=>/app\.js\?v=(\w+)/.exec(t)?.[1]||'',meineF=fassung(document.querySelector('script[src*="app.js"]')?.src||'');let neueF='';

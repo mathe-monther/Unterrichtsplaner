@@ -87,6 +87,15 @@ export const speicher={
     const{data,error}=await sb.storage.from('material').download(uid+'/'+id,{},{cache:'no-store'});if(error)throw error;
     lege('dateien',id,data).catch(()=>{});return data;
   },
+  /* Hat sich auf dem Server etwas geändert? Kleine Anfrage statt alles zu holen */
+  async marke(){await sitzung();const{data,count,error}=await sb.from('mappe').select('geaendert',{count:'exact'}).order('geaendert',{ascending:false}).limit(1);if(error)throw error;return count+'|'+(data[0]?.geaendert||'')},
+  /* Sicherungen der Planung liegen als Dateien im eigenen Ordner */
+  sicher:{
+    async lege(n,o){await sitzung();const{error}=await sb.storage.from('material').upload(uid+'/sicher/'+n,new Blob([JSON.stringify(o)],{type:'application/json'}),{contentType:'application/json',upsert:true});if(error)throw error},
+    async liste(){await sitzung();const{data,error}=await sb.storage.from('material').list(uid+'/sicher',{limit:100});if(error)throw error;return data.filter(q=>/\.json$/.test(q.name)).map(q=>q.name).sort().reverse()},
+    async hole(n){await sitzung();const{data,error}=await sb.storage.from('material').download(uid+'/sicher/'+n,{},{cache:'no-store'});if(error)throw error;return data},
+    async weg(l){await sitzung();const{error}=await sb.storage.from('material').remove(l.map(n=>uid+'/sicher/'+n));if(error)throw error}},
+  async dateiListe(){await sitzung();const s=new Set();for(let o=0;;o+=1000){const{data,error}=await sb.storage.from('material').list(uid,{limit:1000,offset:o});if(error)throw error;for(const q of data)s.add(q.name);if(data.length<1000)return s}},
   async dateienWeg(ids){if(!ids.length)return;if(cloud)await sitzung();if(cloud)for(let i=0;i<ids.length;i+=100){const{error}=await sb.storage.from('material').remove(ids.slice(i,i+100).map(q=>uid+'/'+q));if(error)throw error}for(const i of ids)await weg('dateien',i)},
   async dateiWeg(id){if(cloud){await sitzung();const{error}=await sb.storage.from('material').remove([uid+'/'+id]);if(error)throw error}await weg('dateien',id)}
 };
