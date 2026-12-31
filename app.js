@@ -1,5 +1,5 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=9cf0b22c';
+import{speicher}from'./speicher.js?v=c84e02f3';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -682,14 +682,18 @@ function nachruecken(T,k,alt,ab){let c={d:'',z:''},n=0;
   return n}
 /* Hinweis, wenn ein Thema durch das Verschieben länger geworden ist */
 const laenger=(k,th)=>{const t=tdoc(k,th),z=t?.bis&&ST.filter(s=>s.k===k&&s.th===th&&!s.erl).sort(by).at(-1);return z&&z.d>t.bis?` Die letzte Stunde von „${th}“ ist jetzt am ${fmt(z.d,{day:'numeric',month:'long'})}.`:''};
+/* Welche Stunden kommen inhaltlich nach dieser? Auch die, die schon vorgezogen sind, an ihrer Stelle. */
+function folge(s){const g=ST.filter(x=>x.k===s.k&&x.th===s.th&&!x.lek),l=g.filter(x=>!x.erl).sort(by).map(x=>x.id);
+  for(const x of g.filter(x=>x.erl===2).sort((a,b)=>[].concat(a.nach||[]).length-[].concat(b.nach||[]).length)){const i=[].concat(x.nach||[]).map(q=>l.indexOf(q)).find(i=>i>=0);l.splice(i??l.length,0,x.id)}
+  return l.slice(l.indexOf(s.id)+1)}
 /* Geschafft: eine kommende Stunde ist schon erledigt, alles rückt vor. Noch einmal tippen macht es rückgängig. */
 const jetztZ=()=>{const j=new Date();return iso(j)+String(j.getHours()).padStart(2,'0')+':'+String(j.getMinutes()).padStart(2,'0')};
 function erledigt(id){const s=ST.find(q=>q.id===id);if(!s)return;const k=K(s.k),T=satz(),{erl,nach,...r}=pur(s);
   if(erl){T.setz('stunden',id,r);if(erl!==2)return T.fertig('Die Stunde ist wieder offen.');
-    const L=ST.filter(x=>x.k===s.k&&x.th===s.th&&x.id!==id&&!fest(x)&&sk(x)>jetztZ()).sort(by),n=nach?L.find(x=>x.id===nach)||L[0]:null,e1=L.at(-1),q=n?termin(n):e1?slotNach(k,e1.d,e1.z):slotNach(k,heute(),jetztZ().slice(10));if(q)schiebe(T,k,s,q);return T.fertig('Die Stunde ist wieder eingeplant, die folgenden sind zurückgerückt.')}
+    const L=ST.filter(x=>x.k===s.k&&x.th===s.th&&x.id!==id&&!fest(x)&&sk(x)>jetztZ()).sort(by),n=[].concat(nach||[]).map(i=>L.find(x=>x.id===i)).find(Boolean)||null,e1=L.at(-1),q=n?termin(n):e1?slotNach(k,e1.d,e1.z):slotNach(k,heute(),jetztZ().slice(10));if(q)schiebe(T,k,s,q);return T.fertig('Die Stunde ist wieder eingeplant, die folgenden sind zurückgerückt.')}
   if(sk(s)<=jetztZ()){T.setz('stunden',id,{...r,erl:1});return T.fertig('Als erledigt markiert.')}
   const p=termin(s),v=ST.filter(x=>x.k===s.k&&x.th===s.th&&x.id!==id&&!x.erl&&sk(x)<=jetztZ()).sort(by).at(-1),q=v?termin(v):p;
-  const dan=ST.filter(x=>x.k===s.k&&x.th===s.th&&x.id!==id&&!fest(x)&&sk(x)>sk(s)).sort(by)[0];T.setz('stunden',id,{...r,erl:2,nach:dan?.id||'',...q,html:htmlMit(s,q.d)});const n=ziehe(T,k,p,s.th);if(S.sel===id)S.sel=null;
+  T.setz('stunden',id,{...r,erl:2,nach:folge(s),...q,html:htmlMit(s,q.d)});const n=ziehe(T,k,p,s.th);if(S.sel===id)S.sel=null;
   T.fertig(n?`Erledigt. ${n===1?'1 Stunde ist':n+' Stunden sind'} vorgerückt.`:'Als erledigt markiert.')}
 const ausSichern=async(l,weg,t)=>{for(const q of l)setze(q.art,q.id,q.daten);S.sel=null;$('#da').close();view();
   try{await speicher.sichern(l);for(const i of weg)await del('stunden',i);view();say(t)}catch(q){say('Das konnte nicht gespeichert werden.')}};
@@ -729,7 +733,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=9cf0b22c');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=c84e02f3');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -895,8 +899,17 @@ async function bolleNeu(f){let o=null;try{const d=new DOMParser().parseFromStrin
   BOL=o;await speicher.lokal.lege('bolle',o);$('#de').close();view();say('Der Bolle-Knopf ist da. Die Datei liegt nur auf diesem Gerät.')}
 function bolleAuf(){if(!BOL)return;const f=document.createElement('form');f.method='post';f.action=BOL.u;f.target='_blank';f.setAttribute('rel','noopener noreferrer');f.acceptCharset='UTF-8';for(const[n,w]of BOL.l){const i=document.createElement('input');i.type='hidden';i.name=n;i.value=w;f.append(i)}f.hidden=true;document.body.append(f);f.submit();f.remove()}
 
+/* In der Stunde geht der Bildschirm nicht aus */
+let wach=null;
+async function wachBleiben(){if(S.v!=='run'||document.hidden||wach||!navigator.wakeLock)return;try{const w=await navigator.wakeLock.request('screen');if(S.v!=='run')return w.release();wach=w;w.addEventListener('release',()=>{if(wach===w)wach=null})}catch(q){}}
+const schlafDarf=()=>{wach?.release().catch(()=>{});wach=null};
+addEventListener('visibilitychange',()=>{if(!document.hidden)wachBleiben()});
+/* Dateien der nächsten Tage vorab auf das Gerät holen, damit die Stunde auch ohne WLAN läuft */
+let holtVor=false;
+async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===false)return;holtVor=true;try{const t=heute(),b=plus(t,DD(t).getDay()>=4?5:3);
+  for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i)}catch(q){}finally{holtVor=false}}
 /* Stunde starten: schmale Leiste und Vollbild */
-function starte(id,at){S.vor=S.open;S.open=false;S.cal=null;Object.assign(S,{id,step:+(at||0),last:null,v:'run'});dr=false;if(!imVoll())vollAn();view()}
+function starte(id,at){S.vor=S.open;S.open=false;S.cal=null;Object.assign(S,{id,step:+(at||0),last:null,v:'run'});dr=false;if(!imVoll())vollAn();view();wachBleiben()}
 
 /* ---------- Unterricht ---------- */
 const steps=x=>x.lek?[['Begrüßung',gr],[x.lek,lekS]]:[['Begrüßung',gr],htmlVon(x)&&['Einstieg',ein],x.ab.length&&['Arbeitsblatt',ab],['Sicherung',sich]].filter(Boolean);
@@ -1033,7 +1046,7 @@ document.addEventListener('click',v=>{
   else if('last' in d){if(S.last!=null)go(S.last)}
   else if('rail' in d){mob.matches?dr=!dr:S.open=!S.open;side()}
   else if('full' in d){imVoll()?vollAus():vollAn()}
-  else if('end' in d){if(imVoll())vollAus();stop();standSichern();dr=false;S.v='home';S.open=S.vor??true;Object.values(BL).forEach(b=>b.ende());BL={};$('#stage').innerHTML='';view()}
+  else if('end' in d){schlafDarf();if(imVoll())vollAus();stop();standSichern();dr=false;S.v='home';S.open=S.vor??true;Object.values(BL).forEach(b=>b.ende());BL={};$('#stage').innerHTML='';view()}
   else if('chk' in d)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   else if(d.z)aktiv()?.zoom(d.z==='s'?'s':+d.z);
   else if(b.closest('#side')&&d.t){if(d.t==='go')tick?stop():startT();else if(+d.t)zeit(+d.t);else{stop();left=soll;clk()}}
@@ -1064,8 +1077,11 @@ async function einlesen(f){let o;try{o=JSON.parse(await f.text())}catch(q){retur
 
 /* ---------- Start ---------- */
 speicher.beiMeldung((w)=>{const vor=verb;verb=w;if(vor!==w&&ready)side();if(w==='offline'&&vor!=='offline'&&ready)say('Gerade kein Internet. Deine Änderungen sind auf dem Gerät gemerkt und werden später hochgeladen.')});
-async function hole(){try{const z=await speicher.laden();if(S.v==='run'||document.querySelector('dialog[open]')){for(const{art,id,daten}of z)if(art==='stand'&&!NEUSTAND.has(id))STAND.set(id,daten);return}uebernimm(z);ready=true;view()}catch(q){verb='offline';if(!ready){ready=true;view()}else side()}}
-let zuletzt=0;
+let stand0='';
+async function hole(){try{const z=await speicher.laden();zuletzt=Date.now();vorab1();if(S.v==='run'||document.querySelector('dialog[open]')){for(const{art,id,daten}of z)if(art==='stand'&&!NEUSTAND.has(id))STAND.set(id,daten);return}const j=JSON.stringify(z);if(ready&&j===stand0&&verb!=='offline')return;stand0=j;uebernimm(z);ready=true;view()}catch(q){if(q?.message==='abgemeldet')return neuAnmelden();verb='offline';if(!ready){ready=true;view()}else side()}}
+let zuletzt=0;const vorab1=()=>setTimeout(vorab,1500);
+/* Die Anmeldung ist ganz abgelaufen: Änderungen bleiben auf dem Gerät und gehen nach dem Anmelden raus */
+function neuAnmelden(){if(S.v==='run'){verb='offline';return}$('#app').hidden=true;$('#login').hidden=false;$('#l-h').textContent='Bitte melde dich neu an. Deine Änderungen sind noch auf diesem Gerät.'}
 async function start(){
   $('#login').hidden=true;$('#app').hidden=false;
   uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();muellWeg();
@@ -1073,7 +1089,8 @@ async function start(){
 /* Die Startseite geht mit der Uhr: neue Stunde, neuer Tag */
 let zeitS=null;
 setInterval(()=>{if(!ready||S.v==='run'||document.hidden||document.querySelector('dialog[open]'))return;
-  const z=heute()+[...jetztK()||[]].join()+(naechste(ST.filter(akt).sort(by))?.id||'');if(zeitS!==null&&z!==zeitS){S.alle=false;view()}zeitS=z},15000);
+  const z=heute()+[...jetztK()||[]].join()+(naechste(ST.filter(akt).sort(by))?.id||'');if(zeitS!==null&&z!==zeitS){S.alle=false;view()}zeitS=z;
+  if(speicher.cloud&&!hoch&&!speicher.wartet()&&Date.now()-zuletzt>300000){zuletzt=Date.now();hole()}},15000);
 addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&speicher.cloud&&S.v!=='run'&&Date.now()-zuletzt>30000){zuletzt=Date.now();speicher.schicke().then(hole)}});
 /* Neue Fassung der Seite: von selbst nachladen, aber nie in einer Stunde oder bei offenem Fenster */
 const fassung=t=>/app\.js\?v=(\w+)/.exec(t)?.[1]||'',meineF=fassung(document.querySelector('script[src*="app.js"]')?.src||'');let neueF='';

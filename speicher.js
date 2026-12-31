@@ -14,7 +14,12 @@ const hole=async(st,k)=>fremd()?RAM[st].get(k):tu(st,'readonly',s=>s.get(k)),leg
 async function leeren(){RAM.kv.clear();RAM.dateien.clear();alles={};offen={};if(fremd()){sessionStorage.removeItem('mappe-fremd');return}
   const n='unterrichtsplaner-'+uid;try{(await idb()).close()}catch(q){}dbp=null;await new Promise(ok=>{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>ok()})}
 
-let alles={},offen={},laeuft=null,melde=()=>{};
+let alles={},offen={},laeuft=null,melde=()=>{},nr=0;
+/* Wer war hier zuletzt angemeldet? Steht auch ohne Internet auf dem Gerät. */
+const SK=cloud?'sb-'+new URL(M.url.trim()).hostname.split('.')[0]+'-auth-token':'';
+const gemerkteId=()=>{try{return JSON.parse(ort().getItem(SK))?.user?.id||null}catch(q){return null}};
+/* Vor jeder Anfrage: Ist die Anmeldung gültig? Ohne sie sähe der Server uns als Fremden und gäbe leere Listen zurück. */
+async function sitzung(){const r=await Promise.race([sb.auth.getSession(),new Promise(ok=>setTimeout(()=>ok(null),12000))]);if(r?.data?.session)return;throw new Error(r&&SK&&!ort().getItem(SK)?'abgemeldet':'offline')}
 const key=(a,i)=>a+'/'+i;
 const merke=()=>Promise.all([lege('kv','alles',alles),lege('kv','offen',offen)]);
 const zeilen=()=>Object.entries(alles).map(([k,daten])=>{const i=k.indexOf('/');return{art:k.slice(0,i),id:k.slice(i+1),daten}});
@@ -25,6 +30,7 @@ function schicke(){
   return laeuft??=(async()=>{
     await 0; /* sonst wäre laeuft bei leerer Liste für immer belegt */
     try{
+      if(Object.keys(offen).length)await sitzung();
       while(Object.keys(offen).length){
         const st=Object.entries(offen).slice(0,100),da=st.filter(x=>x[1]!==null),lo=st.filter(x=>x[1]===null),teil=k=>{const i=k.indexOf('/');return[k.slice(0,i),k.slice(i+1)]};
         if(da.length){const{error}=await sb.from('mappe').upsert(da.map(([k,v])=>({user_id:uid,art:teil(k)[0],id:teil(k)[1],daten:v,geaendert:new Date().toISOString()})),{onConflict:'user_id,art,id'});if(error)throw error}
@@ -42,7 +48,7 @@ export const speicher={
   beiMeldung(f){melde=f},
   /* true: angemeldet oder Testbetrieb */
   async start(){
-    if(cloud){const{data}=await sb.auth.getSession();if(!data.session)return false;uid=data.session.user.id;dbp=null}
+    if(cloud){let u=gemerkteId();if(!u){const{data}=await sb.auth.getSession();u=data.session?.user.id}if(!u)return false;uid=u;dbp=null}
     if(!fremd())navigator.storage?.persist?.().catch(()=>{});
     alles=await hole('kv','alles')||{};offen=await hole('kv','offen')||{};return true;
   },
@@ -53,32 +59,36 @@ export const speicher={
   /* holt den Stand aus dem Internet und legt eigene, noch nicht gesendete Änderungen darüber */
   async laden(){
     if(!cloud)return zeilen();
-    const neu={};
+    await sitzung();const neu={},n0=nr;
     for(let v=0;;v+=1000){const{data,error}=await sb.from('mappe').select('art,id,daten').order('art').order('id').range(v,v+999);if(error)throw error;for(const z of data)neu[key(z.art,z.id)]=z.daten;if(data.length<1000)break}
+    /* In der Zwischenzeit geändert: noch einmal holen. Plötzlich alles leer: lieber den Stand auf dem Gerät behalten. */
+    if(n0!==nr)return this.laden();
+    if(!Object.keys(neu).length&&Object.keys(alles).some(k=>k.startsWith('klassen/')))throw new Error('leer');
     for(const[k,v]of Object.entries(offen))v===null?delete neu[k]:neu[k]=v;
     alles=neu;await lege('kv','alles',alles);schicke();return zeilen();
   },
-  async sichern(liste){for(const{art,id,daten}of liste){alles[key(art,id)]=daten;if(cloud)offen[key(art,id)]=daten}await merke();schicke()},
+  async sichern(liste){nr++;for(const{art,id,daten}of liste){alles[key(art,id)]=daten;if(cloud)offen[key(art,id)]=daten}await merke();schicke()},
   /* viele Änderungen in einem Zug */
-  async aendern(liste,fort){for(const{art,id,daten}of liste){alles[key(art,id)]=daten;if(cloud)offen[key(art,id)]=daten}for(const{art,id}of fort){delete alles[key(art,id)];if(cloud)offen[key(art,id)]=null}await merke();schicke()},
+  async aendern(liste,fort){nr++;for(const{art,id,daten}of liste){alles[key(art,id)]=daten;if(cloud)offen[key(art,id)]=daten}for(const{art,id}of fort){delete alles[key(art,id)];if(cloud)offen[key(art,id)]=null}await merke();schicke()},
   /* bleibt nur auf diesem Gerät und verschwindet beim Abmelden */
   lokal:{hole:k=>hole('kv','l:'+k),lege:(k,v)=>lege('kv','l:'+k,v),weg:k=>weg('kv','l:'+k)},
-  async loeschen(art,id){delete alles[key(art,id)];if(cloud)offen[key(art,id)]=null;await merke();schicke()},
+  async loeschen(art,id){nr++;delete alles[key(art,id)];if(cloud)offen[key(art,id)]=null;await merke();schicke()},
   schicke,
   wartet:()=>Object.keys(offen).length,
 
   async dateiHoch(id,blob){
-    if(cloud){const{error}=await sb.storage.from('material').upload(uid+'/'+id,blob,{contentType:blob.type||'application/octet-stream',upsert:true});if(error)throw error}
+    if(cloud){await sitzung();const{error}=await sb.storage.from('material').upload(uid+'/'+id,blob,{contentType:blob.type||'application/octet-stream',upsert:true});if(error)throw error}
     await lege('dateien',id,blob);
   },
   async datei(id){
     const da=await hole('dateien',id);if(da)return da;
     if(!cloud)throw new Error('fehlt');
+    await sitzung();
     const{data,error}=await sb.storage.from('material').download(uid+'/'+id,{},{cache:'no-store'});if(error)throw error;
     lege('dateien',id,data).catch(()=>{});return data;
   },
-  async dateienWeg(ids){if(!ids.length)return;if(cloud)for(let i=0;i<ids.length;i+=100){const{error}=await sb.storage.from('material').remove(ids.slice(i,i+100).map(q=>uid+'/'+q));if(error)throw error}for(const i of ids)await weg('dateien',i)},
-  async dateiWeg(id){if(cloud){const{error}=await sb.storage.from('material').remove([uid+'/'+id]);if(error)throw error}await weg('dateien',id)}
+  async dateienWeg(ids){if(!ids.length)return;if(cloud)await sitzung();if(cloud)for(let i=0;i<ids.length;i+=100){const{error}=await sb.storage.from('material').remove(ids.slice(i,i+100).map(q=>uid+'/'+q));if(error)throw error}for(const i of ids)await weg('dateien',i)},
+  async dateiWeg(id){if(cloud){await sitzung();const{error}=await sb.storage.from('material').remove([uid+'/'+id]);if(error)throw error}await weg('dateien',id)}
 };
 addEventListener('online',()=>schicke());
 addEventListener('beforeunload',e=>{if(cloud&&fremd()&&Object.keys(offen).length){e.preventDefault();e.returnValue=''}});
