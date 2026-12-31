@@ -59,6 +59,10 @@ export const speicher={
     alles=neu;await lege('kv','alles',alles);schicke();return zeilen();
   },
   async sichern(liste){for(const{art,id,daten}of liste){alles[key(art,id)]=daten;if(cloud)offen[key(art,id)]=daten}await merke();schicke()},
+  /* viele Änderungen in einem Zug */
+  async aendern(liste,fort){for(const{art,id,daten}of liste){alles[key(art,id)]=daten;if(cloud)offen[key(art,id)]=daten}for(const{art,id}of fort){delete alles[key(art,id)];if(cloud)offen[key(art,id)]=null}await merke();schicke()},
+  /* bleibt nur auf diesem Gerät und verschwindet beim Abmelden */
+  lokal:{hole:k=>hole('kv','l:'+k),lege:(k,v)=>lege('kv','l:'+k,v),weg:k=>weg('kv','l:'+k)},
   async loeschen(art,id){delete alles[key(art,id)];if(cloud)offen[key(art,id)]=null;await merke();schicke()},
   schicke,
   wartet:()=>Object.keys(offen).length,
@@ -73,6 +77,7 @@ export const speicher={
     const{data,error}=await sb.storage.from('material').download(uid+'/'+id,{},{cache:'no-store'});if(error)throw error;
     lege('dateien',id,data).catch(()=>{});return data;
   },
+  async dateienWeg(ids){if(!ids.length)return;if(cloud)for(let i=0;i<ids.length;i+=100){const{error}=await sb.storage.from('material').remove(ids.slice(i,i+100).map(q=>uid+'/'+q));if(error)throw error}for(const i of ids)await weg('dateien',i)},
   async dateiWeg(id){if(cloud){const{error}=await sb.storage.from('material').remove([uid+'/'+id]);if(error)throw error}await weg('dateien',id)}
 };
 addEventListener('online',()=>schicke());
