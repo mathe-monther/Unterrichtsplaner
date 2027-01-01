@@ -1,6 +1,6 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=2c328574';
-import*as MX from'./mehr.js?v=2c328574';
+import{speicher}from'./speicher.js?v=408a79da';
+import*as MX from'./mehr.js?v=408a79da';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={brief:'M4 6h16v12H4zM4 7.500l8 6 8-6',p5:'M9 3.500a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM3 20c0-4 2.300-6 6-6 1.500 0 2.800.3 3.800 1M13.500 18.500l2.800 2.800 5-6',p4:'M12 2.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7.500 12.800c0-2.700 1.500-4.200 4.500-4.200s4.500 1.500 4.500 4.200M4.500 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM12 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM19.500 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM1.800 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200M9.300 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200M16.800 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200',wuerfel:'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',p1:'M12 4.5a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 0 0 0-6.6zM5.5 20c0-4 2.8-6 6.5-6s6.500 2 6.500 6',p2:'M8 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM16 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM2.500 19.500c0-3.600 2.300-5.300 5.500-5.300 1.700 0 3.100.5 4 1.400.9-.9 2.300-1.400 4-1.400 3.200 0 5.500 1.700 5.500 5.300',p3:'M12 3.500a2.700 2.700 0 1 0 0 5.400a2.700 2.700 0 0 0 0-5.400zM5.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM18.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7 20c0-5 1.800-7.500 5-7.500s5 2.500 5 7.500M1.800 20c0-3 1.300-4.600 3.700-4.600M22.200 20c0-3-1.300-4.600-3.700-4.600',stern:'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z',menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',schloss:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -255,7 +255,7 @@ async function stundenAnlegen(k,th,mo){
 /* ---------- Dateien hochladen und verteilen ---------- */
 const MB=b=>b>1e6?(b/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const typ=n=>/\.html?$/i.test(n)?'html':/\.pdf$/i.test(n)?'pdf':/\.(png|jpe?g|webp|gif)$/i.test(n)?'bild':'';
-const istLoe=n=>/l(ö|oe|o)s(ung|g)|\blsg\b|_lsg|musterl/i.test(n),istSonst=n=>!abNr(n)&&/checkliste|klassenarbeit|probearbeit|(?:^|[^a-zäöü])test(?![a-zäöü])/i.test(n);
+const istLoe=n=>/l(ö|oe|o)s(ung|g)|\blsg\b|_lsg|musterl/i.test(n),istSonst=n=>!abNr(n)&&/checkliste|stoffverteilung|klassenarbeit|probearbeit|(?:^|[^a-zäöü])test(?![a-zäöü])/i.test(n);
 /* GR-ER steht immer vorn und ist beim Öffnen gewählt */
 const nv=d=>d?.s||stufe(d?.n||'');
 const vorn=l=>{const w=i=>{const s=nv(D_(i));return s==='GR-ER'?0:s?2:1};return l.map((i,n)=>[w(i),n,i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(q=>q[2])};
@@ -289,9 +289,9 @@ async function sammle(files){const l=[];
 const ARB='Klassenarbeiten, Tests und ihre Lösungen werden nicht hochgeladen.';
 const istArbeit=q=>q.t!=='html'&&!q.ab&&(geheim(q)||/(^|\/)(klassenarbeit|klausur|test)(en|s)?\/[^/]*$/i.test(q.pfad||'')&&!/checkliste|probe|übung/i.test(q.n));
 /* Alles, was Name und Ordner über eine Datei verraten */
-function lies(q){const w=q.pfad.normalize('NFC').split('/'),n=w.pop(),p=w.join('/'),t=typ(n),a=abNr(n),los=istLoe(n)||/(^|\/)l(ö|oe)sung/i.test(p),so=!a&&(istSonst(n)||/klassenarbeit|checkliste/i.test(p));
+function lies(q){const w=q.pfad.normalize('NFC').split('/'),n=w.pop(),p=w.join('/'),t=typ(n),a=abNr(n),los=istLoe(n)||/(^|\/)l(ö|oe)sung/i.test(p),so=!a&&!(t==='html'&&woNr(n))&&(istSonst(n)||/klassenarbeit|checkliste/i.test(p));
   return{...q,n,t,ab:a,loe:los,s:stufe(n)||[...w].reverse().map(stufe).find(Boolean)||'',wo:woNr(n)||[...w].reverse().map(woNr).find(Boolean)||0,so,key:kern(n)||n.toLowerCase()}}
-const lesDoc=d=>({...lies({pfad:d.n}),g:d.g||0,doc:d,s:nv(d),wo:d.w||woNr(d.n),so:!!d.x||istSonst(d.n)});
+const lesDoc=d=>({...lies({pfad:d.n}),g:d.g||0,doc:d,s:nv(d),wo:d.w||woNr(d.n),so:!!d.x||d.t!=='html'&&istSonst(d.n)});
 const ausDoc=d=>({n:d.n,t:d.t,g:d.g||0,k:d.k,th:d.th||'',mo:d.mo||'',...(d.s?{s:d.s}:{}),...(d.x?{x:1}:{}),...(d.w?{w:d.w}:{})});
 /* Lädt mehrere Dateien gleichzeitig hoch. Was nicht klappt, wird einmal wiederholt. */
 async function ladeHoch(l){
@@ -363,7 +363,7 @@ function dateienZeigen(){
     +(P.ers.length?`<p class="hh"><b>${P.ers.length===1?'1 Datei gibt es':P.ers.length+' Dateien gibt es'} schon.</b> Sie ${P.ers.length===1?'wird':'werden'} durch die neue Fassung ersetzt.</p>`:'')
     +(P.so.length?`<p class="hh"><b>Für das ganze Thema:</b> ${nur(P.so.map(q=>q.n))}</p>`:'')
     +(l.arb?.length?`<p class="hh"><b>Wird nicht hochgeladen:</b> ${nur(l.arb)}</p>`:'')
-    +(P.rest.length?`<p class="hh rot2"><b>${P.rest.length===1?'1 Blatt passt':P.rest.length+' Blätter passen'} nicht mehr in ${ziel.mo?'diese Woche':'den Zeitraum'}:</b> ${P.rest.map(gn).join(', ')}. ${ziel.mo?'Du findest sie unter „Weitere Dateien“.':'Sie stehen danach unten beim Thema. Dort kannst du eine Woche anhängen oder sie löschen.'}</p>`:'')
+    +(P.rest.length?`<p class="hh rot2"><b>${P.rest.length===1?'1 Blatt passt':P.rest.length+' Blätter passen'} nicht mehr in ${ziel.mo?'diese Woche':'den Zeitraum'}:</b> ${P.rest.map(gn).join(', ')}. ${ziel.mo?'Du findest sie unter „Weitere Dateien“.':'Sie stehen danach unten beim Thema. Dort kannst du Stunden anhängen oder sie löschen.'}</p>`:'')
     +(P.nein.length?`<p class="hh rot2"><b>Geht nicht:</b> ${nur(P.nein.slice(0,6))}${P.nein.length>6?' und '+(P.nein.length-6)+' weitere':''}. Word-Dateien bitte als PDF speichern.</p>`:'');
   $('#h-ok').disabled=!P.neu.length&&!P.ers.length;const a=$('#h-ab');if(a)a.onchange=()=>{if(a.value){ziel.ab=a.value;dateienZeigen()}};
   if(!$('#dh').open)$('#dh').showModal()}
@@ -388,14 +388,36 @@ async function dateienSichern(){
   await satzD(T,(n===1?'1 Datei ist':n+' Dateien sind')+` ${alle.length?'gespeichert und ':''}verteilt.`+(u?` ${u===1?'1 Blatt steht':u+' Blätter stehen'} noch ${mo?'unter „Weitere Dateien“':'unten beim Thema'}.`:'')+(fehl.length?` ${fehl.length===1?'1 Datei hat':fehl.length+' Dateien haben'} nicht geklappt: ${fehl.slice(0,3).join(', ')}. Lade sie bitte noch einmal hoch.`:'')+(arb?' Klassenarbeiten und Tests sind draußen geblieben.':''));
   if(u&&!mo)$('#uebrig')?.scrollIntoView({block:'center',behavior:'smooth'})}
 /* Was beim Thema übrig ist: noch nicht verteilt und nicht für das ganze Thema */
-const uebrig=(k,th)=>DT.filter(d=>d.k===k&&d.th===th&&!d.mo&&!d.x&&!benutzt(d.id));
+const ganzTh=d=>!!d.x||d.t!=='html'&&istSonst(d.n);
+const uebrig=(k,th)=>DT.filter(d=>d.k===k&&d.th===th&&!d.mo&&!ganzTh(d)&&!benutzt(d.id));
 const blattZahl=l=>new Set(l.map(d=>kern(d.n)||d.n)).size;
-/* Hängt so viele Wochen an, wie für die übrigen Blätter nötig sind */
-function wochePlan(k,th){const kk=K(k),t=tdoc(k,th),l=uebrig(k,th);if(!t||!l.length)return;let bis=t.bis||t.von||heute(),n=blattZahl(l.filter(d=>d.t!=='html'))||1,w=0;
-  for(let mo=plus(montag(bis),7),i=0;n>0&&i<40;i++,mo=plus(mo,7)){const z=zeitenW(kk,mo).filter(q=>!ST.some(s=>s.k===k&&s.d===q.d&&s.z===q.z)).length;if(!z)continue;n-=z;w++;bis=plus(mo,4)}
-  return w?{w,bis,l}:null}
-async function wocheAnhaengen(){const k=S.k,th=S.f,p=wochePlan(k,th),t=tdoc(k,th);if(!p)return say('Danach sind keine freien Stunden mehr.');const ab=t.bis?plus(t.bis,1):t.von;await save('themen',t.id,{...pur(t),bis:p.bis});HP={l:p.l.map(lesDoc).map(q=>({...q,wo:0})),ziel:{k,th,ab}};HP.P=planeDateien(HP.l,HP.ziel);HP.P.hp=htmlPlan(HP.P);
-  const naeh=TH.filter(x=>x.k===k&&x.id!==t.id&&x.von&&x.von>=ab&&x.von<=p.bis)[0];await dateienSichern();if(naeh)say(`Verteilt. „${naeh.n}“ beginnt am ${fmt(naeh.von,TM)} und überschneidet sich jetzt mit diesem Thema.`)}
+/* Für die übrigen Blätter kommen genau so viele Stunden dazu, direkt nach der letzten Stunde des Themas. Was dort schon liegt, rückt weiter. */
+function anhang(k,th){const kk=K(k),t=tdoc(k,th),l=uebrig(k,th),n=blattZahl(l.filter(d=>d.t!=='html'));if(!t||!n||!hatZeiten(kk))return null;
+  const e1=ST.filter(s=>s.k===k&&s.th===th&&!s.erl).sort(by).at(-1),Q=[];let q=e1?termin(e1):{d:plus(t.von||heute(),-1),z:'99:99'};
+  while(Q.length<n){q=slotNach(kk,q.d,q.z);if(!q)return null;Q.push(q)}
+  const im=x=>Q.some(q=>q.d===x.d&&q.z===x.z),stoert=ST.filter(s=>s.k===k&&!fest(s)&&!leerS(s)&&im(s)),naeh=[...new Set([...stoert.map(s=>s.th),...TH.filter(x=>x.k===k&&x.id!==t.id&&x.von>(t.bis||t.von||'')&&x.von<=Q.at(-1).d).map(x=>x.n)])].filter(x=>x&&x!==th);
+  /* Was schon vorbei ist, wird nicht mehr verschoben */
+  if(stoert.length&&Q[0].d<heute())return null;
+  /* Alles muss vor den Sommerferien Platz haben, auch das, was weiterrückt */
+  const so=BF.find(f=>f.n==='Sommerferien'&&f.von>Q[0].d)?.von;if(so){let c=0;for(let q=Q[0];q&&q.d<so;q=slotNach(kk,q.d,q.z))c++;
+    const nachher=stoert.length?ST.filter(s=>s.k===k&&!fest(s)&&!leerS(s)&&sk(s)>=sk(Q[0])&&s.d<so).length:0;if(c<n+nachher)return{voll:1}}
+  return{n,Q,l,naeh}}
+async function stundenAnhaengen(){const k=S.k,th=S.f,kk=K(k),t=tdoc(k,th),p=anhang(k,th);if(!p?.n)return;const T=satz(),vor=new Map(ST.filter(s=>s.k===k).map(s=>[s.id,sk(s)])),ende0=p.Q.at(-1);
+  const seiten=new Map(WC.filter(w=>w.k===k&&w.html).map(w=>[w.id,ST.some(s=>s.k===k&&s.th===w.th&&montag(s.d)===w.mo)]));
+  p.Q.forEach((q,i)=>schiebe(T,kk,{id:nid()+i,k,th,...q,st:'Stunde '+(i+1),m:kk.m||'',ha:'',html:'',ab:[],loe:[],min:'15'},q));
+  T.setz('themen',t.id,{...pur(t),bis:[t.bis||'',ende0.d].sort().at(-1)});
+  /* Die Zeiträume der anderen Themen gehen mit */
+  for(const x of TH.filter(x=>x.k===k&&x.id!==t.id&&x.von)){const L=ST.filter(s=>s.k===k&&s.th===x.n&&!s.erl).sort(by),neu={...pur(x)};
+    if(L.some(s=>vor.get(s.id)!==sk(s))){if(vor.get(L[0].id)!==sk(L[0])&&L[0].d>x.von)neu.von=L[0].d;if(x.bis&&L.at(-1).d>x.bis)neu.bis=L.at(-1).d}
+    else if(!L.length&&x.von>=p.Q[0].d&&x.von<=ende0.d){neu.von=slotNach(kk,ende0.d,ende0.z)?.d||x.von;if(x.bis&&x.bis<neu.von)neu.bis=neu.von}
+    if(neu.von!==x.von||neu.bis!==x.bis)T.setz('themen',x.id,neu)}
+  /* Wochen, aus denen alle Stunden weggerückt sind, bleiben nicht leer stehen. Ihre Seite ist mit den Stunden mitgegangen. */
+  for(const w of WC.filter(w=>w.k===k&&seiten.get(w.id)))if(!ST.some(s=>s.k===k&&s.th===w.th&&montag(s.d)===w.mo))T.weg('wochen',w.id);
+  if(!await T.fertig(''))return;
+  HP={l:p.l.map(lesDoc).map(q=>({...q,wo:0})),ziel:{k,th,ab:p.Q[0].d}};HP.P=planeDateien(HP.l,HP.ziel);HP.P.hp=htmlPlan(HP.P);await dateienSichern();
+  /* Steht im Namen die Woche, bekommt die neue Stunde auch die Seite dieser Woche */
+  const T2=satz();let m=0;for(const q of p.Q){const s=ST.find(s=>s.k===k&&s.th===th&&s.d===q.d&&s.z===q.z),d=s&&[...s.ab,...s.loe].map(D_).find(d=>d&&(d.w||woNr(d.n))),wo=d&&(d.w||woNr(d.n)),h=wo&&DT.find(d=>d.k===k&&d.th===th&&d.t==='html'&&woNr(d.n)===wo);if(h&&htmlVon(s)?.id!==h.id){T2.setz('stunden',s.id,{...pur(s),html:h.id,wo});m++}}if(m)await T2.fertig('');
+  const x=p.naeh.map(n=>TH.find(x=>x.k===k&&x.n===n)).filter(Boolean)[0];say(`${p.n===1?'1 Stunde ist':p.n+' Stunden sind'} angehängt, das Thema geht jetzt bis ${fmt(ende0.d,TM)}.${x?` „${x.n}“ beginnt am ${fmt(x.von,TM)}.`:''}`,12000)}
 /* Freie Stunden am Ende: das Thema hört mit dem letzten Material auf */
 const leereTermine=(k,th)=>{const t=tdoc(k,th);if(!t?.von||!t.bis)return[];const l=[];for(const mo of wochen(k,th).map(w=>w.mo))l.push(...offeneZeiten(k,mo,th));for(const s of ST)if(s.k===k&&s.th===th&&leerS(s))l.push({...termin(s),s});return l.sort(by)};
 const letzteVoll=(k,th)=>ST.filter(s=>s.k===k&&s.th===th&&!leerS(s)).sort(by).at(-1);
@@ -509,7 +531,7 @@ const logo=()=>STAND.get('logo')?.b,logoB=()=>logo()?`<img class="logo" src="${e
 async function logoNeu(f){try{const q=await createImageBitmap(f),z=Math.min(1,480/Math.max(q.width,q.height)),c=document.createElement('canvas');c.width=Math.round(q.width*z);c.height=Math.round(q.height*z);c.getContext('2d').drawImage(q,0,0,c.width,c.height);
   const daten={b:c.toDataURL('image/png')};STAND.set('logo',daten);await speicher.sichern([{art:'stand',id:'logo',daten}]);$('#de').close();view();say('Das Logo ist gespeichert.')}catch(q){say('Dieses Bild konnte ich nicht lesen. Nimm bitte ein PNG oder JPG.')}}
 /* Klassenarbeiten und Tests sind verdeckt, falls der Bildschirm gerade auf dem Beamer ist. Ein Tipp zeigt sie eine Minute lang. */
-const geheim=d=>!!d&&!abNr(d.n)&&/klassenarbeit|klausur|nachschreib|(?:^|[^a-zäöü])(?:test|lek)(?![a-zäöü])/i.test(d.n)&&!/checkliste|probe|übung/i.test(d.n);
+const geheim=d=>!!d&&!abNr(d.n)&&!(/\.html?$/i.test(d.n)&&woNr(d.n))&&/klassenarbeit|klausur|nachschreib|(?:^|[^a-zäöü])(?:test|lek)(?![a-zäöü])/i.test(d.n)&&!/checkliste|probe|übung/i.test(d.n);
 let zeigBis=0;const zuGeheim=d=>geheim(d)&&Date.now()>zeigBis;
 const deckB=`<button class="mi1 ge" data-kaz title="Tippen zum Zeigen">${ic('schloss')}Verdeckt</button>`;
 /* Kurzer Name in der Woche: AB09 GR-ER, Lösung FL */
@@ -535,9 +557,9 @@ function wochenListe(wo){const kk=K(S.k),o=[],jetzt=wo.findIndex(w=>plus(w.mo,6)
 const uebrigL=u=>{const g=new Map();for(const d of u){const q=kern(d.n)||d.n;g.set(q,[...(g.get(q)||[]),d])}
   return`<div class="ul">${[...g.values()].sort((a,b)=>a[0].n.localeCompare(b[0].n,'de',{numeric:true})).map(l=>{const n=titelAus(l[0].n),a=abNr(l[0].n);return`<div><b>${e([a&&'AB'+a.padStart(2,'0'),n].filter(Boolean).join(' ')||l[0].n)}</b><span>${vorn(l.filter(d=>!istLoe(d.n)).map(d=>d.id)).map(i=>mini(i,{})).join('')}${vorn(l.filter(d=>istLoe(d.n)).map(d=>d.id)).map(i=>mini(i,{feld:'loe'})).join('')}</span></div>`}).join('')}</div>`};
 /* Unter den Wochen: Material für das ganze Thema, Übriges und freie Stunden */
-function themaUnten(){const k=S.k,th=S.f,x=DT.filter(d=>d.k===k&&d.th===th&&d.x&&!benutzt(d.id)),u=uebrig(k,th),wp=u.length?wochePlan(k,th):null,l=leereTermine(k,th).filter(q=>q.d>=heute()),z=letzteVoll(k,th),ende1=z&&l.length&&l.every(q=>sk(q)>sk(z));
+function themaUnten(){const k=S.k,th=S.f,x=DT.filter(d=>d.k===k&&d.th===th&&(d.x||!d.mo&&ganzTh(d))&&!benutzt(d.id)),u=uebrig(k,th),wp=u.length?anhang(k,th):null,l=leereTermine(k,th).filter(q=>q.d>=heute()),z=letzteVoll(k,th),ende1=z&&l.length&&l.every(q=>sk(q)>sk(z));
   return(x.length?`<section class="un"><h2>Für das ganze Thema</h2><div class="uc">${x.map(d=>dchip(d.id)).join('')}</div></section>`:'')
-  +(u.length?`<section class="un auf1" id="uebrig"><h2>Noch nicht verteilt</h2><p>${blattZahl(u)===1?'1 Blatt passt':blattZahl(u)+' Blätter passen'} nicht mehr in den Zeitraum.</p>${uebrigL(u)}<div class="bs">${wp?`<button class="btn go" data-wplus>${ic('plus')}${wp.w===1?'Eine Woche':wp.w+' Wochen'} anhängen, bis ${fmt(wp.bis,TM)}</button>`:''}<button class="btn lite" data-uleer>Alle löschen</button></div></section>`:'')
+  +(u.length?`<section class="un auf1" id="uebrig"><h2>Noch nicht verteilt</h2><p>${blattZahl(u)===1?'1 Blatt passt':blattZahl(u)+' Blätter passen'} nicht mehr in den Zeitraum.${wp?.voll?' In diesem Schuljahr ist danach kein Platz mehr für sie.':wp?` ${wp.n===1?'Dafür kommt eine Stunde':`Dafür kommen ${wp.n} Stunden`} dazu: ${wp.Q.slice(0,6).map(q=>fmt(q.d,{weekday:'short',day:'numeric',month:'long'}).replace('.,','')).join(', ')+(wp.n>6?'':'.')}${wp.n>6?' und '+(wp.n-6)+' weitere.':''}${wp.naeh.length?` ${wp.naeh.length===1?`„${e(wp.naeh[0])}“ rückt`:'Die nächsten Themen rücken'} dann nach hinten.`:''}`:''}</p>${uebrigL(u)}<div class="bs">${wp?.n?`<button class="btn go" data-wplus>${ic('plus')}${wp.n===1?'Eine Stunde':wp.n+' Stunden'} anhängen</button>`:''}<button class="btn lite" data-uleer>Alle löschen</button></div></section>`:'')
   +(z&&l.length?`<section class="un"><h2>Stunden ohne Material</h2><p>${l.slice(0,8).map(q=>kurz(q.d)).join(', ')}${l.length>8?' und '+(l.length-8)+' weitere':''}</p>${ende1?`<div class="bs"><button class="btn lite" data-kurz>Weglassen, Thema endet am ${fmt(z.d,TM)}</button></div>`:''}</section>`:'')}
 function fach(s,feld,leerT){const l=feld==='html'?(D_(s.html)?[s.html]:[]):vorn(s[feld]);
   return`<div class="fa" data-fach="${feld}" data-st="${e(s.id)}">${l.map(i=>dchip(i,{s:s.id,feld})).join('')}${feld==='html'&&!l.length&&htmlVon(s)?dchip(htmlVon(s).id,{mo:montag(s.d)})+'<span class="hi">gilt für die ganze Woche</span>':''}<button class="plus" data-dw="${feld}" data-st="${e(s.id)}">${ic('plus')}${l.length||feld==='html'&&htmlVon(s)?(feld==='html'?'Andere nur für diese Stunde':'Weitere'):leerT}</button></div>`}
@@ -577,7 +599,7 @@ function pre(){
 
 /* ---------- ANTON: eigenes Modul, wird erst geladen, wenn man es öffnet ---------- */
 let AN=null;
-const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=2c328574');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
+const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=408a79da');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
 function antonSeite(){const P0=$('#pre'),y=P0.scrollTop;if(!$('#anton'))P0.innerHTML='<div id="anton"></div>';if(AN){AN.zeig($('#anton'),K(S.k));P0.scrollTop=y}
   else antonHole().then(()=>{if(S.p==='anton'&&S.v!=='run')view()}).catch(()=>{const q=$('#anton');if(q)q.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Dafür braucht der Planer einmal Internet.</p></div>'})}
 
@@ -765,7 +787,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=2c328574');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=408a79da');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -1026,7 +1048,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)wachBleiben()});
 /* Dateien der nächsten Tage vorab auf das Gerät holen, damit die Stunde auch ohne WLAN läuft */
 let holtVor=false;
 let teileDa=false;
-async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=2c328574','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
+async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=408a79da','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
 async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===false)return;holtVor=true;try{const t=heute(),b=plus(t,DD(t).getDay()>=4?5:3);
   for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i);await teile()}catch(q){}finally{holtVor=false}}
 /* Stunde starten: schmale Leiste und Vollbild */
@@ -1181,7 +1203,7 @@ document.addEventListener('click',v=>{
   else if(d.wleer){const l=alleW(wochen(S.k,S.f).find(w=>w.mo===d.wleer));zweimal(b,l.length===1?'Wirklich löschen?':`Wirklich alle ${l.length} löschen?`,()=>dateienLoeschen(l))}
   else if(d.rleer){const l=restW(S.k,S.f,d.rleer).map(q=>q.id);zweimal(b,l.length===1?'Wirklich löschen?':`Wirklich alle ${l.length} löschen?`,()=>dateienLoeschen(l))}
   else if('uleer' in d){const l=uebrig(S.k,S.f).map(q=>q.id);zweimal(b,`Wirklich alle ${l.length} löschen?`,()=>dateienLoeschen(l))}
-  else if('wplus' in d){b.disabled=true;wocheAnhaengen()}
+  else if('wplus' in d){b.disabled=true;stundenAnhaengen()}
   else if('kurz' in d)themaKuerzen();
   else if(d.erl)erledigt(d.erl);
   else if('einst' in d){const ab=$('#de [data-ab]');ab.textContent='Abmelden';delete ab.dataset.anw;delete ab.dataset.sure;$('#e-s').innerHTML=einstell();$('#de').showModal()}
