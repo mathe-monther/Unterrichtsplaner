@@ -211,6 +211,13 @@ async function briefLos(art){const m=M,knoepfe=[...document.querySelectorAll('#d
 const code=()=>Array.from({length:16},()=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[zufall(62)]).join('');
 const ascii=t=>t.replace(/[äöüÄÖÜß]/g,c=>({ä:'ae',ö:'oe',ü:'ue',Ä:'Ae',Ö:'Oe',Ü:'Ue',ß:'ss'})[c]).normalize('NFD').replace(/[^\w.-]+/g,'-').replace(/^-+/,'')||'Arbeitsblatt.pdf';
 async function links(){const z=$('#mx-ll');try{const l=await A.speicher.teilen.liste();z.innerHTML=l.map(q=>{const n=Math.max(0,Math.ceil((new Date(q.bis)-Date.now())/864e5));return`<div class="zr"><div><b>${e(q.titel)}</b><small>Gilt noch ${n===1?'1 Tag':n+' Tage'}.</small></div><button type="button" class="btn lite" data-mx="bweg" data-i="${e(q.code)}">Zurückziehen</button></div>`}).join('')||'<p class="mxp">Zurzeit gibt es keine Links.</p>'}catch(q){z.innerHTML='<p class="mxp">Dafür brauchst du Internet.</p>'}}
+/* Klausur ankündigen: Termin, Thema, Lernstoff und Hilfsmittel als fertiger Text */
+function infoDlg(id){const s=A.ST().find(q=>q.id===id);if(!s?.lek)return;const k=A.K(s.k),st=A.stoff(s);M={...M,id,kid:s.k};
+  dlg(`<h2 id="dmxt">${e(s.lek)} ankündigen</h2><p class="mxp">${e(name(k))}, ${A.fmt(s.d,DK)}</p><textarea id="mx-t" class="brief" rows="11" maxlength="3000" aria-label="Text der Nachricht">${e(`Liebe Schülerinnen und Schüler,\n\n${s.lek==='Test'?'unser Test':'unsere '+s.lek} ist am ${A.fmt(s.d,DK)}, ${s.bis?'von '+A.zeitT(s):'um '+A.zeitT(s)}.\n${[s.lt&&'Thema: '+s.lt,st&&'Zum Lernen: '+st,s.m&&'Hilfsmittel: '+s.m].filter(Boolean).map(t=>'\n'+t).join('')}\n\nViele Grüße`)}</textarea>
+    <button type="button" class="wa stark" id="mx-ok" data-mx="kinfop"><b>${handy()?'Text kopieren':'Kopieren und itslearning öffnen'}</b></button>
+    <p id="mx-s" role="status"></p><div id="mx-g" class="bs" hidden><button type="button" class="btn" data-mx="bnoch" hidden>Text jetzt kopieren</button><a class="btn" id="mx-i" target="_blank" rel="noopener" href="${e(adr(k.itl||ITS))}">itslearning öffnen</a></div>${kn('','','Schließen')}`)}
+async function infoLos(){const m=M,txt=$('#mx-t').value.trim();if(!txt){$('#mx-t').focus();return status('Der Text ist leer.')}const ok=await kopiereText(txt);m.txt=txt;A.hakCl(m.id,'l',true);if(A.S.v!=='run')A.view();if(m!==M)return;
+  if(!handy()&&ok){const n=open($('#mx-i').href,'_blank');if(n)try{n.opener=null}catch(q){}}status(ok?`Kopiert. Füge die Nachricht jetzt in itslearning ein${taste()}.`:'Tippe noch einmal zum Kopieren.');$('#mx-g').hidden=false;$('[data-mx=bnoch]').hidden=ok}
 /* Direkt nach der Stunde, wenn die Klasse schon einmal eine Nachricht bekommen hat */
 export function nachStunde(id){const s=A.ST().find(q=>q.id===id),k=s&&A.K(s.k);if(!k?.nt||s.lek||s.ge||s.d!==A.heute()||A.istV(s)||!teile(s).G.length)return;A.say(`Nachricht an die ${name(k)} schicken?`,20000);const b=document.createElement('button');b.dataset.mx='brief';b.dataset.i=id;b.textContent='Ja, öffnen';$('#msg').append(b)}
 
@@ -308,7 +315,7 @@ const wahlK=()=>({vk:$('#mx-a')?.value||M.vk,vt:$('#mx-h')?.value||M.vt,zk:$('#m
 /* Alles, was zum Thema gehört */
 function inhalt(vk,vt){const L=A.ST().filter(s=>s.k===vk&&s.th===vt&&!s.lek&&!A.leerS(s)).sort(A.by),W=A.WC().filter(w=>w.k===vk&&w.th===vt&&A.D_(w.html)),ids=new Set([...A.DT().filter(d=>d.k===vk&&d.th===vt).map(d=>d.id),...L.flatMap(s=>[...s.ab,...s.loe,s.html]),...W.map(w=>w.html)].filter(i=>A.D_(i)));return{L,W,ids:[...ids]}}
 NACH.quelle=()=>{$('#mx-h').innerHTML=themenVon($('#mx-a').value).map(n=>`<option value="${e(n)}">${e(n)}</option>`).join('');NACH.ziel()};
-NACH.ziel=()=>{const{vk,vt,zk}=wahlK(),{L,ids}=inhalt(vk,vt);$('#mx-d').value=beginn(zk,vt);$('#mx-u').textContent=`Kopiert werden ${A.anz(L.length)} und ${ids.length===1?'1 Datei':ids.length+' Dateien'}. Die ${name(A.K(vk))} bleibt, wie sie ist. Klassenarbeiten trägst du in der neuen Klasse selbst ein.`;$('#mx-ok').disabled=!L.length&&!ids.length};
+NACH.ziel=()=>{const{vk,vt,zk}=wahlK(),{L,ids}=inhalt(vk,vt);$('#mx-d').value=beginn(zk,vt);$('#mx-u').textContent=`Kopiert werden ${A.anz(L.length)} und ${ids.length===1?'1 Datei':ids.length+' Dateien'}. Die ${name(A.K(vk))} bleibt, wie sie ist. ${A.kaM(A.K(zk))} trägst du in der neuen Klasse selbst ein.`;$('#mx-ok').disabled=!L.length&&!ids.length};
 const kopiere=()=>arbeite(async(sag,gib,m)=>{const{vk,vt,zk}=wahlK(),von0=$('#mx-d').value,k2=A.K(zk);if(!von0)return sag('Wähle ein Datum.');const{L,W,ids}=inhalt(vk,vt),alt=A.tdoc(vk,vt)||{},neu=new Map(),gut=[];
   /* Jede Datei bekommt ihre eigene Kopie. Löscht man sie in der einen Klasse, bleibt sie in der anderen. */
   let i=0,nr=0;const arb=async()=>{while(i<ids.length){if(m.stopp)throw new Error('stopp');const a=ids[i++],b=A.nid()+i;gut.push(b);await A.speicher.dateiKopie(a,b);neu.set(a,b);sag(`Datei ${++nr} von ${ids.length} …`)}};
@@ -335,7 +342,7 @@ export function tipp(b){const{mx,i}=b.dataset;switch(mx){
   case'st':return menue('stunde',i);case'th':return menue('thema',i);case'kl':return menue('klasse');
   case'druck':return druckDlg(i);case'druckp':return drucke();case'teil':return void navigator.share({files:[M.f],title:M.f.name}).catch(()=>{});
   case'zettel':return zettelDlg(i);case'zettelp':return zettel();case'its':return its();
-  case'brief':$('#msg').hidden=true;return briefDlg(i);case'blink':return briefLos('link');case'bpdf':return briefLos('pdf');case'balles':return briefLos('alles');case'auf':return aufTipp(i);case'aufmehr':return aufMehr(i);case'bteil':return briefLos('teil');
+  case'brief':$('#msg').hidden=true;return briefDlg(i);case'blink':return briefLos('link');case'kinfo':return infoDlg(i);case'kinfop':return void infoLos();case'bpdf':return briefLos('pdf');case'balles':return briefLos('alles');case'auf':return aufTipp(i);case'aufmehr':return aufMehr(i);case'bteil':return briefLos('teil');
   case'bnoch':return navigator.clipboard.writeText(M.txt).then(()=>{status(`Kopiert. Füge die Nachricht jetzt in itslearning ein${taste()}.`);b.hidden=true}).catch(()=>{const t=$('#mx-t');t.value=M.txt;t.focus();t.select();status('Der Text ist markiert. Kopiere ihn bitte selbst.')});
   case'bweg':return A.zweimal(b,'Wirklich?',()=>A.speicher.teilen.weg([i]).then(links,()=>status('Das hat nicht geklappt. Bitte prüfe das Internet.')));
   case'notiz':return notizDlg(i);case'notizp':return notiz();

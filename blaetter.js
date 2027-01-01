@@ -27,6 +27,10 @@ export function liste(k,th){const G=gruppen(k,th),alt=G.filter(g=>g.lage==='fert
     +(alt.length?`<details class="alt1" ${A.S.alt?'open':''}><summary>${alt.length===1?'1 fertiges Blatt':alt.length+' fertige Blätter'}</summary><div class="bzl">${alt.map(g=>zeile(g)).join('')}</div></details>`:'')
     +(neu.length?`<div class="bzl">${neu.map(g=>zeile(g,g===next)).join('')}</div>`:alt.length?'':'<p class="empty">Lade oben deine Arbeitsblätter hoch. Danach tippst du auf ein Blatt und wählst im Kalender die Tage.</p>')
     +(rest.length?`<h2 style="margin-top:36px">Weitere Stunden</h2>${rest.map(A.stZeile).join('')}`:'')}
+/* Was in der Klausur drankommt: die Blätter dieses Themas seit der letzten Klausur, „Kurvendiskussion (AB09 und AB10)“ */
+export function stoff(s){const vor=A.ST().filter(x=>x.k===s.k&&x.lek&&x.lek!=='Test'&&x.id!==s.id&&x.d<s.d).map(x=>x.d).sort().at(-1)||'',m=new Map();
+  for(const g of gruppen(s.k,s.th))if(g.ab.length&&(g.st.length?g.st.some(x=>x.d<=s.d&&x.d>vor):g.fe&&!vor))m.set(g.titel,[...(m.get(g.titel)||[]),g.num].filter(Boolean));
+  return[...m].map(([t,n])=>t+(n.length?` (${n.length>1?n.slice(0,-1).join(', ')+' und '+n.at(-1):n[0]})`:'')).join(', ')}
 export const zahl=(k,th)=>{const n=gruppen(k,th).length;return n?n===1?'1 Blatt':n+' Blätter':''};
 /* Leiste links: aufeinanderfolgende Stunden mit demselben Blatt sind ein Eintrag */
 export function leiste(k,th){const L=[];for(const s of A.ST().filter(s=>s.k===k&&s.th===th&&!A.leerS(s)).sort(A.by)){const v=L.at(-1),w=JSON.stringify([s.st,[...s.ab].sort()]);v&&v.w===w&&!s.lek?v.l.push(s):L.push({w,l:[s]})}
@@ -43,7 +47,7 @@ export async function ablegen(files,{k,th}){const l=files[0]?.key?files:await A.
   for(const q of neu.filter(q=>!q.alt&&!q.so)){const i=key(A.D_(q.id)),f=q.t==='html'?'html':q.loe?'loe':'ab';if(i.startsWith('h:'))continue;
     for(const s of A.ST().filter(s=>s.k===k&&s.th===th&&!s.lek&&[...s.ab,...s.loe].some(x=>x!==q.id&&A.D_(x)&&key(A.D_(x))===i)))T.setz('stunden',s.id,{...A.pur(s),[f]:f==='html'?s.html||q.id:[...s[f],q.id]})}
   const n=neu.length,o=gruppen(k,th).filter(g=>!g.st.length).length;
-  await A.satzD(T,(n===1?'1 Datei ist gespeichert.':n+' Dateien sind gespeichert.')+(o?' Tippe auf ein Blatt und wähle die Tage.':'')+(fehl.length?` ${fehl.length===1?'1 Datei hat':fehl.length+' Dateien haben'} nicht geklappt: ${fehl.slice(0,3).join(', ')}. Lade sie bitte noch einmal hoch.`:'')+(nein.length?` Nicht dabei: ${nein.slice(0,3).join(', ')}.`:'')+(l.arb?.length?' Klassenarbeiten und Tests sind draußen geblieben.':''))}
+  await A.satzD(T,(n===1?'1 Datei ist gespeichert.':n+' Dateien sind gespeichert.')+(o?' Tippe auf ein Blatt und wähle die Tage.':'')+(fehl.length?` ${fehl.length===1?'1 Datei hat':fehl.length+' Dateien haben'} nicht geklappt: ${fehl.slice(0,3).join(', ')}. Lade sie bitte noch einmal hoch.`:'')+(nein.length?` Nicht dabei: ${nein.slice(0,3).join(', ')}.`:'')+(l.arb?.length?' Klausuren und Tests sind draußen geblieben.':''))}
 
 /* ---------- Kalender am Blatt ---------- */
 const sl=(d,z)=>d+'|'+z;
