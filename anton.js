@@ -21,8 +21,9 @@ const nachZeit=(a,b)=>a.year-b.year||a.kw-b.kw,gl=(a,b)=>a.kw===b.kw&&a.year===b
 /* Woche, in der gerade Schule ist; in den Ferien die letzte davor */
 const freieWo=mo=>[0,1,2,3,4].every(i=>A.schulfrei(A.plus(mo,i)));
 const schulwo=()=>{let m=A.montag(A.heute());for(let i=0;i<8&&freieWo(m);i++)m=A.plus(m,-7);return kwVon(m)};
-/* Das zweite Halbjahr beginnt nach den Winterferien, bei Q1 bis Q4 nach den Weihnachtsferien */
-const grenze=(k,y)=>A.montag(/q\s*[1-4]/i.test(k.n)?y+1+'-01-04':A.winter(y)||y+1+'-02-01');
+/* Das zweite Halbjahr beginnt in der Woche nach dem Noteneintrag im Jahresplan. Steht dort keiner: nach den Winterferien, bei Q1 bis Q4 nach den Weihnachtsferien.
+   Der Noteneintrag wird mitgespeichert, damit alte Schuljahre gleich bleiben, wenn der Jahresplan wechselt. */
+const grenze=(k,y)=>{if(/q\s*[1-4]/i.test(k.n))return A.montag(y+1+'-01-04');const n=A.noten(k,y)||C.get(k.id)?.g?.[y];return n?A.plus(A.montag(n),7):A.montag(A.winter(y)||y+1+'-02-01')};
 const halb=(k,m)=>m<grenze(k,sj(m))?1:2;
 /* Gewählter Zeitraum: U.y Schuljahr, U.h 1 oder 2 (0: ganzes Schuljahr). Vorgabe ist das laufende Halbjahr, ohne Ergebnisse darin das letzte mit Ergebnissen */
 function zeit(k,c){const h=A.montag(A.heute()),l=c.weeks.at(-1);if(U.y==null){const m=!l||c.weeks.some(w=>sj(moVon(w))===sj(h)&&halb(k,moVon(w))===halb(k,h))?h:moVon(l);U.y=sj(m);U.h=halb(k,m)}
@@ -32,13 +33,13 @@ function zeit(k,c){const h=A.montag(A.heute()),l=c.weeks.at(-1);if(U.y==null){co
 const geh=w=>{const k=A.K(U.kid),m=moVon(w);U.v='w';U.w=w.id;if(!zeit(k,C.get(U.kid)).drin(w)){U.y=sj(m);U.h=halb(k,m)}};
 
 /* ---------- Speichern, nur auf dem Gerät ---------- */
-const leer=()=>({settings:{...NORMAL},roster:null,mapping:{},weeks:[]});
+const leer=()=>({settings:{...NORMAL},roster:null,mapping:{},g:{},weeks:[]});
 const regel=s=>({mode:MODI.some(m=>m[0]===s?.mode)?s.mode:'sterne',target:[2,2.5,3].includes(+s?.target)?+s.target:3,weight:s?.weight==='uebung'?'uebung':'thema'});
-function pruefe(c){return{settings:regel(c.settings),roster:Array.isArray(c.roster?.students)?c.roster:null,mapping:c.mapping&&typeof c.mapping==='object'?c.mapping:{},
+function pruefe(c){return{settings:regel(c.settings),roster:Array.isArray(c.roster?.students)?c.roster:null,mapping:c.mapping&&typeof c.mapping==='object'?c.mapping:{},g:Object.fromEntries(Object.entries(c.g||{}).filter(([y,d])=>/^\d{4}$/.test(y)&&/^\d{4}-\d\d-\d\d$/.test(d))),
   weeks:(Array.isArray(c.weeks)?c.weeks:[]).filter(w=>w&&+w.kw>=1&&+w.kw<=53&&+w.year>2000).map(w=>({id:S(w.id)||uid('w'),kw:+w.kw,year:+w.year,topics:(Array.isArray(w.topics)?w.topics:[]).filter(t=>t&&Array.isArray(t.exercises)&&Array.isArray(t.keys)&&t.data&&typeof t.data==='object')})).sort(nachZeit)}}
 let info={};
 async function laden(kid){info=await A.lokal.hole('anton-info')||{};const d=await A.lokal.hole('anton:'+kid);const c=d?pruefe(d):leer();if(!d&&info.regel)c.settings=regel(info.regel);C.set(kid,c);return c}
-async function sichern(kid){const c=C.get(kid);c.weeks.sort(nachZeit);try{await A.lokal.lege('anton:'+kid,c);info=await A.lokal.hole('anton-info')||{};info={...info,k:{...info.k,[kid]:c.weeks.length||(c.roster?1:0)}};if(!info.k[kid])delete info.k[kid];if(c.weeks.length)info.neu=Date.now();await A.lokal.lege('anton-info',info);return true}catch(q){A.say('Das konnte nicht gespeichert werden. Ist der Speicher auf dem Gerät voll?');return false}}
+async function sichern(kid){const c=C.get(kid),y=sj(A.heute()),n=A.K(kid)&&A.noten(A.K(kid),y);if(n)c.g={...c.g,[y]:n};c.weeks.sort(nachZeit);try{await A.lokal.lege('anton:'+kid,c);info=await A.lokal.hole('anton-info')||{};info={...info,k:{...info.k,[kid]:c.weeks.length||(c.roster?1:0)}};if(!info.k[kid])delete info.k[kid];if(c.weeks.length)info.neu=Date.now();await A.lokal.lege('anton-info',info);return true}catch(q){A.say('Das konnte nicht gespeichert werden. Ist der Speicher auf dem Gerät voll?');return false}}
 export async function weg(kid){C.delete(kid);await A.lokal.weg('anton:'+kid);const i=await A.lokal.hole('anton-info');if(i?.k){delete i.k[kid];await A.lokal.lege('anton-info',i)}}
 
 /* ---------- Dateien lesen ---------- */
@@ -195,7 +196,7 @@ function sichDlg(s){const kid=U.kid,cl=s.d.classes.filter(c=>c&&typeof c==='obje
   dlg(`<h2 id="dant">Sicherung laden</h2><p>Welche Klasse gehört wohin? Was hier schon steht, bleibt. Gibt es ein Thema zweimal, gilt die neuere Datei.</p><div class="anz1">${cl.map((q,i)=>`<label><span>${e(q.n)}<small>${mz(q.c.weeks.length,'Woche','Wochen')}${q.c.roster?', '+q.c.roster.students.length+' Namen':''}</small></span>${wahl('an-k'+i,[['','Nicht übernehmen'],...ks.map(k=>[k.id,A.kl(A.kz(k.n))])],pass(q.n))}</label>`).join('')}</div>${kn('Übernehmen')}`,1);
   DL={ok:async()=>{const z=cl.map((q,i)=>[$('#an-k'+i).value,q.c]).filter(q=>q[0]);if(!z.length)return A.say('Wähle mindestens eine Klasse aus.');for(const[i,n]of z){const c=C.get(i)||await laden(i),leerW=!c.weeks.length;
       for(const w of n.weeks){const q=c.weeks.find(x=>gl(x,w));if(!q){c.weeks.push({...w,id:uid('w')});continue}for(const t of w.topics){const a=q.topics.find(x=>ausName(x.fileName).key===ausName(t.fileName).key);if(!a)q.topics.push(t);else if((t.added||'')>(a.added||''))q.topics[q.topics.indexOf(a)]=t}}
-      if(leerW)c.settings=n.settings;if(!c.roster){c.roster=n.roster;c.mapping=n.mapping}else c.mapping={...n.mapping,...c.mapping};await sichern(i)}zu();Object.assign(U,{v:'u',w:null,kl:null,y:null});neu();A.say(`${mz(z.length,'Klasse ist','Klassen sind')} übernommen.`)}}}
+      if(leerW)c.settings=n.settings;c.g={...n.g,...c.g};if(!c.roster){c.roster=n.roster;c.mapping=n.mapping}else c.mapping={...n.mapping,...c.mapping};await sichern(i)}zu();Object.assign(U,{v:'u',w:null,kl:null,y:null});neu();A.say(`${mz(z.length,'Klasse ist','Klassen sind')} übernommen.`)}}}
 
 /* ---------- Excel, PDF, Kopieren ---------- */
 const datei=s=>A.kz(s).replace(/[^\wäöüÄÖÜß-]+/g,'-').replace(/^-|-$/g,'')||'Klasse',status=t=>{const q=$('#an-s');if(q)q.textContent=t;else A.say(t)};
