@@ -1,6 +1,6 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=85387600';
-import*as MX from'./mehr.js?v=85387600';
+import{speicher}from'./speicher.js?v=729c7065';
+import*as MX from'./mehr.js?v=729c7065';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={wuerfel:'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',p1:'M12 4.5a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 0 0 0-6.6zM5.5 20c0-4 2.8-6 6.5-6s6.500 2 6.500 6',p2:'M8 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM16 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM2.500 19.500c0-3.600 2.300-5.300 5.500-5.300 1.700 0 3.100.5 4 1.400.9-.9 2.300-1.400 4-1.400 3.200 0 5.500 1.700 5.500 5.300',p3:'M12 3.500a2.700 2.700 0 1 0 0 5.400a2.700 2.700 0 0 0 0-5.400zM5.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM18.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7 20c0-5 1.800-7.500 5-7.500s5 2.500 5 7.500M1.800 20c0-3 1.300-4.600 3.700-4.600M22.200 20c0-3-1.300-4.600-3.700-4.600',stern:'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z',menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',schloss:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -284,7 +284,10 @@ async function sammle(files){const l=[];
   for(const f of files){const pfad=f.pfad||f.webkitRelativePath||f.name;
     if(/\.zip$/i.test(f.name)){try{l.push(...await zipLesen(f))}catch(q){say('Die ZIP-Datei lässt sich nicht öffnen.')}}
     else if(!/(^|\/)\./.test(pfad))l.push({pfad,g:f.size,hole:async()=>f})}
-  return l.map(lies)}
+  /* Klassenarbeiten und Tests bleiben draußen, auch ihre Lösungen. Checkliste und Übungsarbeit kommen mit. */
+  const a=l.map(lies),gut=a.filter(q=>!istArbeit(q));gut.arb=a.filter(istArbeit).map(q=>q.n);return gut}
+const ARB='Klassenarbeiten, Tests und ihre Lösungen werden nicht hochgeladen.';
+const istArbeit=q=>q.t!=='html'&&!q.ab&&(geheim(q)||/(^|\/)(klassenarbeit|klausur|test)(en|s)?\/[^/]*$/i.test(q.pfad||'')&&!/checkliste|probe|übung/i.test(q.n));
 /* Alles, was Name und Ordner über eine Datei verraten */
 function lies(q){const w=q.pfad.normalize('NFC').split('/'),n=w.pop(),p=w.join('/'),t=typ(n),a=abNr(n),los=istLoe(n)||/(^|\/)l(ö|oe)sung/i.test(p),so=!a&&(istSonst(n)||/klassenarbeit|checkliste/i.test(p));
   return{...q,n,t,ab:a,loe:los,s:stufe(n)||[...w].reverse().map(stufe).find(Boolean)||'',wo:woNr(n)||[...w].reverse().map(woNr).find(Boolean)||0,so,key:kern(n)||n.toLowerCase()}}
@@ -342,7 +345,7 @@ function htmlPlan(P){const kk=K(P.k),w=[],ort=new Map();
   return{w,ort}}
 let HP=null,WARTE=null;
 async function dateienDlg(files,ziel){
-  if(!files.length)return;const l=files[0]?.key?files:await sammle(files);if(!l.length)return say('Hier waren keine Dateien dabei.');
+  if(!files.length)return;const l=files[0]?.key?files:await sammle(files);if(!l.length)return say(l.arb?.length?ARB:'Hier waren keine Dateien dabei.');
   const kk=K(ziel.k);if(!hatZeiten(kk)&&!ST.some(s=>s.k===ziel.k&&s.th===ziel.th&&!s.lek)){dlg('k',ziel.k);WARTE={l,ziel};return say('Trage zuerst ein, wann du die Klasse hast. Danach geht es mit deinen Dateien weiter.')}
   const t=tdoc(ziel.k,ziel.th),nrs=l.map(q=>parseFloat(q.ab)||0).filter(Boolean),erste=nrs.length?Math.min(...nrs):1;
   /* Läuft das Thema schon und fehlen vorne Blätter, geht es ab heute los */
@@ -359,12 +362,13 @@ function dateienZeigen(){
     +(R.length||P.hp.w.length?[...wo].sort((a,b)=>a[0].localeCompare(b[0])).map(([m,rs])=>`<section><h3>${spanne(m,plus(m,4))}${hN(m,rs).map(n=>`<span class="hw">${ic('web')}${e(n)}</span>`).join('')}</h3>${rs.map(r=>`<div class="hr ${r.g?'':'nix'}"><b>${fmt(r.d,{weekday:'short'}).replace('.','')} ${DD(r.d).getDate()}.${DD(r.d).getMonth()+1}.</b><span>${r.g?gn(r.g)+`<small>${e(was(r.g))}${r.da?', kommt dazu':''}</small>`:'ohne Material'}</span></div>`).join('')}</section>`).join(''):'')
     +(P.ers.length?`<p class="hh"><b>${P.ers.length===1?'1 Datei gibt es':P.ers.length+' Dateien gibt es'} schon.</b> Sie ${P.ers.length===1?'wird':'werden'} durch die neue Fassung ersetzt.</p>`:'')
     +(P.so.length?`<p class="hh"><b>Für das ganze Thema:</b> ${nur(P.so.map(q=>q.n))}</p>`:'')
+    +(l.arb?.length?`<p class="hh"><b>Wird nicht hochgeladen:</b> ${nur(l.arb)}</p>`:'')
     +(P.rest.length?`<p class="hh rot2"><b>${P.rest.length===1?'1 Blatt passt':P.rest.length+' Blätter passen'} nicht mehr in ${ziel.mo?'diese Woche':'den Zeitraum'}:</b> ${P.rest.map(gn).join(', ')}. ${ziel.mo?'Du findest sie unter „Weitere Dateien“.':'Sie stehen danach unten beim Thema. Dort kannst du eine Woche anhängen oder sie löschen.'}</p>`:'')
     +(P.nein.length?`<p class="hh rot2"><b>Geht nicht:</b> ${nur(P.nein.slice(0,6))}${P.nein.length>6?' und '+(P.nein.length-6)+' weitere':''}. Word-Dateien bitte als PDF speichern.</p>`:'');
   $('#h-ok').disabled=!P.neu.length&&!P.ers.length;const a=$('#h-ab');if(a)a.onchange=()=>{if(a.value){ziel.ab=a.value;dateienZeigen()}};
   if(!$('#dh').open)$('#dh').showModal()}
 async function dateienSichern(){
-  const{P,ziel}=HP;HP=null;if($('#dh').open)$('#dh').close();const{k,th,mo}=P,alle=[...P.neu,...P.ers.map(x=>x[0])].filter(q=>!q.doc);
+  const{P,ziel}=HP,arb=HP.l.arb?.length;HP=null;if($('#dh').open)$('#dh').close();const{k,th,mo}=P,alle=[...P.neu,...P.ers.map(x=>x[0])].filter(q=>!q.doc);
   const fehl=alle.length?await ladeHoch(alle):[],T=satz(),I=q=>q.doc?.id||q.id,ok=q=>!!I(q);
   for(const q of alle)if(q.id)T.setz('dateien',q.id,ausDoc({n:q.n,t:q.t,g:q.g,k,th,mo:mo||'',s:q.s&&q.s!==stufe(q.n)?q.s:'',x:q.so,w:q.wo&&q.wo!==woNr(q.n)?q.wo:0}));
   for(const[q,a]of P.ers)if(q.id)tausche(T,a.id,q.id);
@@ -381,7 +385,7 @@ async function dateienSichern(){
   for(const[m,h]of P.hp.w)if(ok(h))setzW(T,k,th,m,I(h));
   /* Ab jetzt ist die Datei verteilt; Übriges bleibt beim Thema oder bei der Woche */
   const n=[...P.neu,...P.ers.map(x=>x[0])].filter(ok).length,u=P.rest.length;
-  await satzD(T,(n===1?'1 Datei ist':n+' Dateien sind')+` ${alle.length?'gespeichert und ':''}verteilt.`+(u?` ${u===1?'1 Blatt steht':u+' Blätter stehen'} noch ${mo?'unter „Weitere Dateien“':'unten beim Thema'}.`:'')+(fehl.length?` ${fehl.length===1?'1 Datei hat':fehl.length+' Dateien haben'} nicht geklappt: ${fehl.slice(0,3).join(', ')}. Lade sie bitte noch einmal hoch.`:''));
+  await satzD(T,(n===1?'1 Datei ist':n+' Dateien sind')+` ${alle.length?'gespeichert und ':''}verteilt.`+(u?` ${u===1?'1 Blatt steht':u+' Blätter stehen'} noch ${mo?'unter „Weitere Dateien“':'unten beim Thema'}.`:'')+(fehl.length?` ${fehl.length===1?'1 Datei hat':fehl.length+' Dateien haben'} nicht geklappt: ${fehl.slice(0,3).join(', ')}. Lade sie bitte noch einmal hoch.`:'')+(arb?' Klassenarbeiten und Tests sind draußen geblieben.':''));
   if(u&&!mo)$('#uebrig')?.scrollIntoView({block:'center',behavior:'smooth'})}
 /* Was beim Thema übrig ist: noch nicht verteilt und nicht für das ganze Thema */
 const uebrig=(k,th)=>DT.filter(d=>d.k===k&&d.th===th&&!d.mo&&!d.x&&!benutzt(d.id));
@@ -425,13 +429,13 @@ function dateiLegen(){const{id,s,feld,mo}=DD0,z=$('#d-w').value,d=D_(id),T=satz(
 function dateiRaus(T){const{id,s,feld,mo}=DD0,st=s&&ST.find(q=>q.id===s);if(st)T.setz('stunden',s,{...pur(st),html:st.html===id?'':st.html,ab:st.ab.filter(i=>i!==id),loe:st.loe.filter(i=>i!==id)});
   if(mo){const w=wdoc(S.k,S.f,mo);if(w?.html===id)T.setz('wochen',w.id,{...pur(w),html:''})}
   const d=D_(id),m=st?montag(st.d):mo;if(m&&d.mo!==m)T.setz('dateien',id,{...pur(d),mo:m})}
-async function dateiTausch(f,alt){const d=D_(alt),q=(await sammle(f))[0];if(!q?.t)return say('Nimm bitte eine PDF-, Bild- oder HTML-Datei.');if((q.t==='html')!==(d.t==='html'))return say('Eine HTML-Seite kann nur durch eine HTML-Seite ersetzt werden.');
+async function dateiTausch(f,alt){const d=D_(alt),l0=await sammle(f),q=l0[0];if(!q?.t)return say(l0.arb.length?ARB:'Nimm bitte eine PDF-, Bild- oder HTML-Datei.');if((q.t==='html')!==(d.t==='html'))return say('Eine HTML-Seite kann nur durch eine HTML-Seite ersetzt werden.');
   const l=await ladeHoch([q]);if(l.length)return say('Die Datei konnte nicht gespeichert werden. Bitte prüfe das Internet.');
   const T=satz();T.setz('dateien',q.id,ausDoc({...d,n:q.n,t:q.t,g:q.g,s:q.s&&q.s!==stufe(q.n)?q.s:''}));tausche(T,alt,q.id);satzD(T,'Die Datei ist ersetzt.')}
 /* Dateien, die einzeln in eine Stunde gelegt werden */
 async function hochladen(files,ziel){
   const l=(await sammle(files)),gut=l.filter(q=>q.t&&q.g<=50*1048576),raus=l.filter(q=>!gut.includes(q)).map(q=>q.n);
-  if(!gut.length){say(raus.length?'Das geht hier nicht: '+raus.slice(0,3).join(', ')+'. Speichere Word-Dateien bitte als PDF.':'Keine Datei gewählt.');return[]}
+  if(!gut.length){say(l.arb.length?ARB:raus.length?'Das geht hier nicht: '+raus.slice(0,3).join(', ')+'. Speichere Word-Dateien bitte als PDF.':'Keine Datei gewählt.');return[]}
   const fehl=await ladeHoch(gut),T=satz();for(const q of gut)if(q.id)T.setz('dateien',q.id,ausDoc({n:q.n,t:q.t,g:q.g,k:ziel.k,th:ziel.th||'',mo:ziel.mo||'',s:q.s&&q.s!==stufe(q.n)?q.s:''}));
   await T.fertig(fehl.length?'Nicht gespeichert: '+fehl.join(', '):'');return gut.filter(q=>q.id).map(q=>D_(q.id)).sort((a,b)=>a.n.localeCompare(b.n,'de',{numeric:true}))}
 async function fachFuellen(files,s,feld){
@@ -570,7 +574,7 @@ function pre(){
 
 /* ---------- ANTON: eigenes Modul, wird erst geladen, wenn man es öffnet ---------- */
 let AN=null;
-const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=85387600');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
+const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=729c7065');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
 function antonSeite(){const P0=$('#pre'),y=P0.scrollTop;if(!$('#anton'))P0.innerHTML='<div id="anton"></div>';if(AN){AN.zeig($('#anton'),K(S.k));P0.scrollTop=y}
   else antonHole().then(()=>{if(S.p==='anton'&&S.v!=='run')view()}).catch(()=>{const q=$('#anton');if(q)q.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Dafür braucht der Planer einmal Internet.</p></div>'})}
 
@@ -757,7 +761,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=85387600');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=729c7065');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -1015,7 +1019,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)wachBleiben()});
 /* Dateien der nächsten Tage vorab auf das Gerät holen, damit die Stunde auch ohne WLAN läuft */
 let holtVor=false;
 let teileDa=false;
-async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=85387600','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
+async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=729c7065','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
 async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===false)return;holtVor=true;try{const t=heute(),b=plus(t,DD(t).getDay()>=4?5:3);
   for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i);await teile()}catch(q){}finally{holtVor=false}}
 /* Stunde starten: schmale Leiste und Vollbild */
