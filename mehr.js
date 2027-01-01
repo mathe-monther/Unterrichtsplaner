@@ -54,6 +54,41 @@ function gruppen(ids){const g=new Map();for(const i of ids){const d=A.D_(i);if(!
     const x=g.get(q)||g.set(q,{t:A.abNr(d.n)?'AB'+A.abNr(d.n).padStart(2,'0'):A.titelAus(d.n)||d.n,l:[]}).get(q);if(!x.l.includes(d))x.l.push(d)}
   return[...g.values()]}
 const leicht=d=>/^fl/i.test(A.nv(d));
+
+/* ---------- Aufgaben antippen: heute gemacht und Hausaufgabe ---------- */
+/* Liest „Aufgabe 1“, „Aufgabe 2“ … aus dem Blatt. Es gilt die längste Reihe ohne Lücke, „Buch, Aufgabe 9“ zählt also nicht mit. */
+export function reihe(t){const z=new Set([...t.matchAll(/(?<![a-zäöüß])(?:Aufgaben?|Aufg\.)\s*(?:Nr\.?\s*)?(\d{1,2})(?!\d)/gi)].map(q=>+q[1]));let r=null;
+  for(const n of z){if(z.has(n-1))continue;let m=n;while(z.has(m+1))m++;if(!r||m-n>r[1]-r[0])r=[n,m]}return r&&(r[0]===1||r[1]>r[0])?r:0}
+async function liesAufgaben(d){if(d.t!=='pdf')return 0;const p=await(await A.holePdf()).getDocument({data:await bytes(d)}).promise;try{let t='';for(let n=1;n<=Math.min(p.numPages,12);n++)t+=(await(await p.getPage(n)).getTextContent()).items.map(i=>i.str+(i.hasEOL?'\n':'')).join('')+'\n';return reihe(t)}finally{p.destroy?.()}}
+const blaetterG=s=>gruppen(A.vorn(s.ab||[]).filter(i=>A.D_(i)?.t!=='html'&&!A.geheim(A.D_(i))));
+/* W: die Stunde, deren Aufgaben gerade zu sehen sind. auf = {g:{AB03:[1,2]},h:{AB03:[3]}}, g = gemacht, h = Hausaufgabe */
+let W=null;const ohneL=a=>{const r={};for(const k of['g','h']){const q=Object.entries(a?.[k]||{}).filter(x=>x[1].length);if(q.length)r[k]=Object.fromEntries(q)}return Object.keys(r).length?r:null};
+const liste=l=>{const t=[];for(let i=0;i<l.length;){let j=i;while(l[j+1]===l[j]+1)j++;if(j-i>1)t.push(l[i]+' bis '+l[j]);else for(let n=i;n<=j;n++)t.push(l[n]);i=j+1}return t.length>1?t.slice(0,-1).join(', ')+' und '+t.at(-1):String(t[0])};
+const nrT=l=>(l.length>1?'Aufgaben ':'Aufgabe ')+liste(l);
+/* Welche Aufgaben es in diesem Niveau gibt. Ohne Angabe im Blatt gelten alle. */
+const gibtEs=(g,v)=>{const l=g?.l.filter(d=>A.nv(d)===v&&d.au)||[];return n=>!l.length||l.some(d=>d.au[0]<=n&&n<=d.au[1])};
+const nurIn=(g,n)=>{if(!g||g.l.length<2||!g.l.every(d=>d.au))return'';const l=g.l.filter(d=>d.au[0]<=n&&n<=d.au[1]);return l.length&&l.length<g.l.length?[...new Set(l.map(A.nv))].filter(Boolean).join(' und '):''};
+/* v: Niveau, für das der Text ist. '' heißt alle, dann steht dabei, was es nur in einem Niveau gibt. Ohne v nur die Nummern. */
+function teileA(auf,art,G,v){const o=t=>{const i=G.findIndex(g=>g.t===t);return i<0?99:i};return Object.entries(auf?.[art]||{}).sort((a,b)=>o(a[0])-o(b[0])).map(([t,l])=>{const g=G[o(t)],n=v?l.filter(gibtEs(g,v)):l;if(!n.length)return null;
+    const m=new Map();if(v==='')for(const q of n){const w=nurIn(g,q);if(w)m.set(w,[...(m.get(w)||[]),q])}return[t,nrT(n)+(m.size?` (${[...m].map(([w,q])=>m.size===1&&q.length===n.length?'nur '+w:nrT(q)+' nur '+w).join(', ')})`:'')]}).filter(Boolean)}
+const aufText=(auf,art,G,v)=>teileA(auf,art,G,v).map(q=>q[0]?q.join(', '):q[1]).join('; ');
+export const gemacht=s=>aufText(s.auf,'g',blaetterG(s));
+const nummern=(g,i)=>{const l=g.l.filter(d=>d.au),a=l.length?Math.min(...l.map(d=>d.au[0])):1,b=l.length?Math.max(...l.map(d=>d.au[1])):6,z=new Set(Array.from({length:b-a+1},(_,n)=>a+n));for(const k of['g','h'])for(const n of W.auf[k][g.t]||[])z.add(n);for(let n=7;n<=(W.mehr[i]||0);n++)z.add(n);return[...z].sort((x,y)=>x-y)};
+const reiheH=art=>W.G.map((g,i)=>{const l=nummern(g,i);return`<div class="az"><b>${g.t?e(g.t)+', ':''}Aufgabe</b><div class="ac" role="group" aria-label="${art==='g'?'Heute gemacht':'Hausaufgabe'}${g.t?', '+e(g.t):''}">${l.map(n=>{const w=nurIn(g,n);return`<button type="button" data-mx="auf" data-i="${art}|${i}|${n}" aria-pressed="${!!W.auf[art][g.t]?.includes(n)}">${n}${w?`<small>nur ${e(w)}</small>`:''}</button>`}).join('')}${l.at(-1)<20?`<button type="button" class="noch" data-mx="aufmehr" data-i="${i}" aria-label="Noch eine Aufgabe" title="Noch eine Aufgabe">${ic('plus')}</button>`:''}</div></div>`}).join('');
+const maleA=()=>{const q=$(W.feld)?.closest('.se,dialog');q?.querySelectorAll('[data-ar]').forEach(r=>{const f=r.contains(document.activeElement)&&document.activeElement.dataset.i;r.innerHTML=reiheH(r.dataset.ar);if(f)r.querySelector(`[data-i="${f}"]`)?.focus()})};
+/* Beginnt mit der Auswahl für eine Stunde. Was noch nicht abgelesen ist, kommt gleich nach. */
+export function aufStart(s,feld){const a=structuredClone(s.auf||{}),w=W={id:s.id,feld,G:blaetterG(s),auf:{g:a.g||{},h:a.h||{}},mehr:{}};if(!w.G.length)w.G=[{t:'',l:[]}];zaehle(w);return{g:reiheH('g'),h:reiheH('h'),post:!!w.G[0].l.length}}
+async function zaehle(w){for(const d of w.G.flatMap(g=>g.l))if(d.au==null)try{const au=await liesAufgaben(d),q=A.D_(d.id);if(!q)continue;await A.save('dateien',d.id,{...A.pur(q),au});if(W===w)maleA()}catch(q){/* ohne Internet oder geschützt: dann gilt 1 bis 6 */}}
+export const aufWert=id=>W?.id===id?ohneL(W.auf):undefined;
+function aufTipp(i){const[art,x,nn]=i.split('|'),t=W.G[+x].t,n=+nn,a=W.auf,T=$(W.feld),alt=aufText(ohneL(a),'h',W.G),l=new Set(a[art][t]);l.has(n)?l.delete(n):l.add(n);a[art][t]=[...l].sort((p,q)=>p-q);
+  /* Eine Aufgabe ist entweder gemacht oder Hausaufgabe */
+  const o=art==='g'?'h':'g';a[o][t]=(a[o][t]||[]).filter(q=>q!==n);
+  const neu=aufText(ohneL(a),'h',W.G);if(alt!==neu)T.value=(alt&&T.value.includes(alt)?T.value.replace(alt,()=>neu):[neu,T.value].filter(q=>q.trim()).join('\n')).replace(/^[\s;,.]+/,'').trimEnd();
+  maleA();T.dispatchEvent(new Event('input',{bubbles:true}))}
+/* Fehlt eine Nummer, kommt sie mit „+“ dazu und bleibt beim Blatt gemerkt */
+function aufMehr(i){const g=W.G[+i],n=nummern(g,+i).at(-1)+1;W.mehr[i]=n;for(const d of g.l){const q=A.D_(d.id);if(q)A.save('dateien',d.id,{...A.pur(q),au:[q.au?q.au[0]:1,n]})}maleA()}
+/* Wer den Text selbst ändert, hat das letzte Wort */
+export function aufGetippt(){if(!W)return;const t=aufText(ohneL(W.auf),'h',W.G);if(t&&!$(W.feld)?.value.includes(t)){W.auf.h={};maleA()}}
 /* N Schüler, davon F mit dem FL-Blatt */
 export function anzahl(g,N,F){const fl=g.l.filter(leicht),n=g.l.filter(d=>!leicht(d));
   if(!fl.length)return{l:n.map(d=>[d,N]),ohne:F>0&&n.some(d=>A.nv(d))};
@@ -109,7 +144,7 @@ const zettel=()=>arbeite(async(sag,gib,m)=>{itlMerken();const L=M.O[+$('#mx-w').
     else{zeile('Thema: '+A.themaT(s)+(s.th&&s.th!==A.themaT(s)?' ('+s.th+')':''),{ab:1});
       const G=gruppen(A.vorn(s.ab).filter(i=>!A.geheim(A.D_(i))&&A.D_(i)?.t!=='html'));for(const g of G){const w=v&&g.l.filter(d=>A.nv(d)===v);for(const d of w?.length?w:g.l)bl.set(d.id,d)}
       if(G.length)zeile((G.length>1?'Arbeitsblätter: ':'Arbeitsblatt: ')+G.map(g=>g.t).join(', '),{ab:1});
-      const nx=A.naechsterT(s);if(s.hn)zeile('Hausaufgabe: '+s.hn+(nx?` (bis ${tag(nx.d)})`:''),{ab:1});y-=11}}
+      const ge=aufText(s.auf,'g',blaetterG(s),v);if(ge)zeile('Im Unterricht gemacht: '+ge,{ab:1});const nx=A.naechsterT(s);if(s.hn)zeile('Hausaufgabe: '+s.hn+(nx?` (bis ${tag(nx.d)})`:''),{ab:1});y-=11}}
   if(y<150){p=doc.addPage(A4);y=775}
   if(bl.size||L.some(s=>s.hn)){zeile('Deine Aufgabe',{g:13.5,fo:f,c:pet,ab:1});zeile((bl.size?'Bearbeite '+(bl.size>1?'die Arbeitsblätter':'das Arbeitsblatt')+(L.some(s=>s.hn)?' und die Hausaufgabe':''):'Mach die Hausaufgabe')+(bis?` und zeig mir alles bis ${tag(bis)}.`:' und zeig mir danach alles.')+' Wenn du etwas nicht verstehst, frag mich.')}
   for(const d of bl.values())try{await legeEin(P,doc,d,1,false)}catch(q){(/gesperrt|parse|invalid|PDF/i.test(q?.message)?zuP:fehlt).push(d.n)}
@@ -118,24 +153,32 @@ const zettel=()=>arbeite(async(sag,gib,m)=>{itlMerken();const L=M.O[+$('#mx-w').
 /* ---------- Nachricht an die Klasse ---------- */
 const VORLAGE='Liebe Schülerinnen und Schüler,\n\n[Blatt]\n\nFalls ihr nicht im Unterricht wart, macht bitte die Aufgaben zu Hause.\n\nViele Grüße',ITS='https://berlin.itslearning.com/',FRIST=30;
 const vorlage=()=>A.STAND.get('nachricht')?.t||VORLAGE;
-/* Was sich von Stunde zu Stunde ändert: Blatt, Tag und Hausaufgabe */
-function teile(s){const G=gruppen(A.vorn(s.ab).filter(i=>A.D_(i)?.t!=='html'&&!A.geheim(A.D_(i)))),n=G.map(g=>{const t=A.titelAus(g.l[0].n);return g.t===t||!t?g.t:g.t+' '+t}),t=A.heute(),tag=s.d===t?'von heute':s.d===A.plus(t,-1)?'von gestern':'vom '+A.fmt(s.d,{day:'numeric',month:'long'}),titel=n.length>1?n.slice(0,-1).join(', ')+' und '+n.at(-1):n[0]||'',nx=A.naechsterT(s);
-  return{G,titel,tag,blatt:`anbei ${n.length>1?'die Arbeitsblätter':'das Arbeitsblatt'} ${tag}: ${titel}.${s.hn?`\n\nHausaufgabe${nx?` bis ${A.fmt(nx.d,DK)}`:''}: ${s.hn}`:''}`}}
+/* Was sich von Stunde zu Stunde ändert: Blatt, Tag, gemachte Aufgaben und Hausaufgabe */
+function teile(s,v=''){const G=blaetterG(s),n=G.map(g=>{const t=A.titelAus(g.l[0].n);return g.t===t||!t?g.t:g.t+' '+t}),t=A.heute(),tag=s.d===t?'von heute':s.d===A.plus(t,-1)?'von gestern':'vom '+A.fmt(s.d,{day:'numeric',month:'long'}),titel=n.length>1?n.slice(0,-1).join(', ')+' und '+n.at(-1):n[0]||'',nx=A.naechsterT(s),
+    ge=teileA(s.auf,'g',G,v),h0=aufText(s.auf,'h',G),hn=(h0&&s.hn?.includes(h0)?s.hn.replace(h0,()=>aufText(s.auf,'h',G,v)):s.hn||'').replace(/^[\s;,.]+/,'').trim(),getan=!ge.length?'':ge.length===1?`In der Stunde haben wir ${/^Aufgaben/.test(ge[0][1])?'die ':''}${ge[0][1]} gemacht.`:`In der Stunde haben wir gemacht: ${ge.map(q=>q.join(', ')).join('; ')}.`;
+  return{G,titel,tag,blatt:`anbei ${n.length>1?'die Arbeitsblätter':'das Arbeitsblatt'} ${tag}: ${titel}.${getan?'\n\n'+getan:''}${hn?`${getan?'\n':'\n\n'}Hausaufgabe${nx?` bis ${A.fmt(nx.d,DK)}`:''}: ${hn}`:''}`}}
 const fuelle=(v,x)=>v.replaceAll('[Blatt]',()=>x.blatt).replaceAll('[Titel]',()=>x.titel).replaceAll('[Tag]',()=>x.tag);
 export const leeren=(t,x)=>{const a=t.replace(x.blatt,()=>'[Blatt]');return a!==t?a:t.replaceAll(x.titel,()=>'[Titel]').replaceAll(x.tag,()=>'[Tag]')};
 /* Der Link steht allein in der Zeile nach dem Blatt, dann wird er überall als Link erkannt */
 export const mitLink=(t,x,u)=>{const z=t.split('\n'),i=z.findIndex(q=>q.includes(x.titel));i<0?z.push('',u):z.splice(i+1,0,u);return z.join('\n')};
-function briefDlg(id){const s=A.ST().find(q=>q.id===id),k=A.K(s.k),x=teile(s);M={...M,id,kid:s.k,x};if(!x.G.length)return dlg(`<h2 id="dmxt">Nachricht an die Klasse</h2><p>In dieser Stunde liegt kein Arbeitsblatt, das man verschicken kann.</p>${kn('','','Schließen')}`);
-  const niv=[...new Set(x.G.flatMap(g=>g.l.map(A.nv)).filter(Boolean))].sort((a,b)=>(b==='GR-ER')-(a==='GR-ER')),c=A.speicher.cloud,tl=navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]});
+/* Am Handy gibt es „Teilen“, am Rechner geht alles mit einem Knopf */
+const handy=()=>matchMedia('(pointer:coarse)').matches,adr=u=>u.includes('#')?u:u+'#planer';
+/* Das PDF wird schon beim Öffnen vorbereitet, dann ist es beim Tippen sofort da */
+const vorPdf=(m,v)=>{if(m.f2?.v!==v){const q=m.f2={v,p:briefPdf(m.x,v)};q.p.catch(()=>{if(m.f2===q)m.f2=null})}return m.f2.p};
+function briefDlg(id){A.endeMerken();const s=A.ST().find(q=>q.id===id),k=A.K(s.k),x=teile(s,k.nn??'');M={...M,id,kid:s.k,x};if(!x.G.length)return dlg(`<h2 id="dmxt">Nachricht an die Klasse</h2><p>In dieser Stunde liegt kein Arbeitsblatt, das man verschicken kann.</p>${kn('','','Schließen')}`);
+  const niv=[...new Set(x.G.flatMap(g=>g.l.map(A.nv)).filter(Boolean))].sort((a,b)=>(b==='GR-ER')-(a==='GR-ER')),c=A.speicher.cloud,h=handy(),teilB=navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]})?'<button type="button" class="wa" data-mx="bteil"><b>Teilen</b><small>Öffnet das Teilen-Menü mit dem PDF. Der Text ist zusätzlich kopiert.</small></button>':'';
   dlg(`<h2 id="dmxt">Nachricht an die Klasse</h2><p class="mxp">${e(name(k))}, ${A.fmt(s.d,DK)}</p><textarea id="mx-t" class="brief" rows="9" maxlength="3000" aria-label="Text der Nachricht">${e(fuelle(vorlage(),x))}</textarea>
-    ${niv.length>1?`<label for="mx-v">Blatt</label><select id="mx-v">${[...niv,''].map(v=>`<option value="${e(v)}" ${v===(k.nn??'')?'selected':''}>${v?'Nur '+e(v):e(niv.join(' und '))}</option>`).join('')}</select>`:''}
+    ${niv.length>1?`<label for="mx-v">Blatt</label><select id="mx-v" data-nach="brief">${[...niv,''].map(v=>`<option value="${e(v)}" ${v===(k.nn??'')?'selected':''}>${v?'Nur '+e(v):e(niv.join(' und '))}</option>`).join('')}</select>`:''}
     <label class="hk" for="mx-m"><input type="checkbox" id="mx-m"><span>Diesen Text auch für die nächsten Nachrichten nehmen</span></label>
-    ${c?`<button type="button" class="wa stark" id="mx-ok" data-mx="blink"><b>Kopieren, mit Link zum Blatt</b><small>In itslearning nur noch einfügen. Der Link gilt ${FRIST} Tage. Wer ihn hat, kann das Blatt öffnen.</small></button>`:''}
-    <button type="button" class="wa" ${c?'':'id="mx-ok"'} data-mx="bpdf"><b>Text kopieren und PDF speichern</b><small>Das PDF hängst du in itslearning mit der Büroklammer an. Es liegt bei deinen Downloads.</small></button>
-    ${tl?'<button type="button" class="wa" data-mx="bteil"><b>Teilen</b><small>Öffnet das Teilen-Menü mit dem PDF. Der Text ist zusätzlich kopiert.</small></button>':''}
-    <p id="mx-s" role="status"></p><div id="mx-g" class="bs" hidden><button type="button" class="btn" data-mx="bnoch" hidden>Text jetzt kopieren</button><a class="btn" id="mx-i" target="_blank" rel="noopener" href="${e(k.itl||ITS)}">itslearning öffnen</a></div>
+    ${h?`<button type="button" class="wa stark" id="mx-ok" data-mx="bpdf"><b>Text kopieren und PDF speichern</b><small>Das PDF hängst du in itslearning mit der Büroklammer an.</small></button>`
+      :`<button type="button" class="wa stark" id="mx-ok" data-mx="balles"><b>Kopieren, PDF laden, itslearning öffnen</b><small>${A.S.v==='run'?'itslearning ist dann auch auf dem Beamer zu sehen.':'Der Text ist danach kopiert, das PDF ohne Lösung liegt bei deinen Downloads.'}</small></button>`}
+    ${h?teilB:''}
+    <p id="mx-s" role="status"></p><div id="mx-g" class="bs" hidden><button type="button" class="btn" data-mx="bnoch" hidden>Text jetzt kopieren</button><a class="btn" id="mx-i" target="_blank" rel="noopener" href="${e(adr(k.itl||ITS))}">itslearning öffnen</a></div>
+    ${c||teilB&&!h?`<details class="mxd"><summary>Andere Wege</summary>${c?`<button type="button" class="wa" data-mx="blink"><b>Kopieren, mit Link zum Blatt</b><small>Statt PDF: nur einfügen, nichts anhängen. Der Link gilt ${FRIST} Tage. Wer ihn hat, kann das Blatt öffnen.</small></button>`:''}${h?'':teilB}</details>`:''}
     ${c?'<details class="mxd" id="mx-l"><summary>Verschickte Links</summary><div id="mx-ll"><p class="mxp">Einen Moment …</p></div></details>':''}${kn('','','Schließen')}`);
-  $('#mx-l')?.addEventListener('toggle',v=>{if(v.target.open)links()})}
+  $('#mx-l')?.addEventListener('toggle',v=>{if(v.target.open)links()});vorPdf(M,$('#mx-v')?.value||'')}
+/* Anderes Niveau gewählt: Die Aufgaben im Text passen sich an, eigene Änderungen bleiben */
+NACH.brief=()=>{const v=$('#mx-v').value,s=A.ST().find(q=>q.id===M.id),x=teile(s,v),T=$('#mx-t');T.value=T.value.replace(M.x.blatt,()=>x.blatt);M.x=x;vorPdf(M,v)};
 /* Ein einzelnes PDF bleibt genau so, wie es ist. Mehrere kommen in eine Datei. */
 async function briefPdf(x,v){const l=x.G.flatMap(g=>{const w=v&&g.l.filter(d=>A.nv(d)===v);return w?.length?w:g.l}),n=x.G.length>1?x.G[0].t+'-bis-'+x.G.at(-1).t:x.titel;let b;
   if(l.length===1&&l[0].t==='pdf')b=await bytes(l[0]);else{const{PDFDocument:P}=await lib(),doc=await P.create();doc.setTitle(x.titel);for(const d of l)try{await legeEin(P,doc,d,1,false)}catch(q){if(q?.message==='gesperrt')q.blatt=d.n;throw q}b=await doc.save()}
@@ -148,10 +191,13 @@ function briefFertig(m,txt){const s=A.ST().find(q=>q.id===m.id),k=A.K(m.kid),v=$
   if($('#mx-m')?.checked){const d={t:leeren(txt,m.x)};A.STAND.set('nachricht',d);A.speicher.sichern([{art:'stand',id:'nachricht',daten:d}]).catch(()=>{})}}
 async function briefLos(art){const m=M,knoepfe=[...document.querySelectorAll('#dmx .wa')];if(m.tut)return;const txt=$('#mx-t').value.trim(),v=$('#mx-v')?.value||'';if(!txt){$('#mx-t').focus();return status('Der Text ist leer.')}
   m.tut=true;knoepfe.forEach(b=>b.disabled=true);const sag=t=>{if(m===M)status(t)};$('#mx-g').hidden=true;$('[data-mx=bnoch]').hidden=true;
-  try{if(art==='link'){sag('Der Link wird erstellt …');const voll=(async()=>{const f=await briefPdf(m.x,v),c=code();await A.speicher.teilen.neu({code:c,name:ascii(f.name),blob:f,titel:`${m.x.titel}${v?', '+v:''}, ${name(A.K(m.kid))}`,tage:FRIST});return mitLink(txt,m.x,`${location.origin}${location.pathname.replace(/[^/]*$/,'')}b/?${c}`)})(),ok=await kopiereText(voll);m.txt=await voll;briefFertig(m,txt);if(m!==M)return;
+  try{if(art==='link'){sag('Der Link wird erstellt …');const voll=(async()=>{const f=await vorPdf(m,v),c=code();await A.speicher.teilen.neu({code:c,name:ascii(f.name),blob:f,titel:`${m.x.titel}${v?', '+v:''}, ${name(A.K(m.kid))}`,tage:FRIST});return mitLink(txt,m.x,`${location.origin}${location.pathname.replace(/[^/]*$/,'')}b/?${c}`)})(),ok=await kopiereText(voll);m.txt=await voll;briefFertig(m,txt);if(m!==M)return;
       sag(ok?`Kopiert. Füge die Nachricht jetzt in itslearning ein${taste()}.`:'Der Link ist fertig. Tippe noch einmal zum Kopieren.');$('#mx-g').hidden=false;$('[data-mx=bnoch]').hidden=ok;if($('#mx-l')?.open)links()}
-    else{const ok=kopiereText(txt);sag('Das PDF wird vorbereitet …');const f=m.f2?.v===v?m.f2.f:await briefPdf(m.x,v);m.f2={v,f};m.txt=txt;
-      if(art==='pdf'){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);const k=await ok;briefFertig(m,txt);if(m!==M)return;sag(`${k?'Der Text ist kopiert':'Tippe zum Kopieren noch einmal'}, das PDF heißt „${f.name}“.`);$('#mx-g').hidden=false;$('[data-mx=bnoch]').hidden=k}
+    else{const ok=kopiereText(txt);sag('Das PDF wird vorbereitet …');const f=await vorPdf(m,v);m.txt=txt;
+      if(art==='alles'){/* Erst kopieren, dann laden, dann öffnen: Mit dem neuen Tab verliert diese Seite das Recht zu kopieren */
+        const k=await ok,u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);const n=open($('#mx-i')?.href||adr(ITS),'_blank');if(n)try{n.opener=null}catch(q){}
+        briefFertig(m,txt);if(m!==M)return;sag(`${k?'Der Text ist kopiert':'Tippe zum Kopieren noch einmal'}, das PDF heißt „${f.name}“. In itslearning fügst du den Text ein${taste()} und hängst das PDF mit der Büroklammer an.`);$('#mx-g').hidden=false;$('[data-mx=bnoch]').hidden=k}
+      else if(art==='pdf'){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);const k=await ok;briefFertig(m,txt);if(m!==M)return;sag(`${k?'Der Text ist kopiert':'Tippe zum Kopieren noch einmal'}, das PDF heißt „${f.name}“.`);$('#mx-g').hidden=false;$('[data-mx=bnoch]').hidden=k}
       else try{await navigator.share({files:[f],text:txt});briefFertig(m,txt);sag('Geteilt. Falls der Text fehlt: Er ist kopiert, füge ihn einfach ein.')}catch(q){sag(q?.name==='AbortError'?'':q?.name==='NotAllowedError'?'Das PDF ist fertig. Tippe noch einmal auf „Teilen“.':'Teilen geht hier nicht. Nimm bitte „Text kopieren und PDF speichern“.')}}}
   catch(q){console.warn(q);sag(q?.message==='gesperrt'?`„${q.blatt}“ ist geschützt. Wähle oben nur ein Blatt oder hänge es selbst an.`:art==='link'?'Der Link konnte nicht erstellt werden. Dafür brauchst du Internet.':'Das Blatt konnte nicht geladen werden. Bitte prüfe das Internet.')}
   finally{m.tut=false;knoepfe.forEach(b=>b.disabled=false)}}
@@ -196,14 +242,17 @@ const ERL=['Einstieg','Arbeitsblatt','Sicherung'],FORM=[['Einzelarbeit','p1'],['
 export const geht=s=>ERL.includes(s);
 /* Neue Stunde: nichts ist zu sehen, bis man es einblendet */
 export function neu(k,id){if(LID===id&&Z.k===k)return;LID=id;AF={};clearTimeout(Z.roll);Z={k,d:null,an:false,roll:0};$('#kz').innerHTML='';LAGE.forEach(f=>f());lade(k).then(d=>{if(Z.k===k){Z.d=d;maleZ()}})}
-export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS)flyZu();$('#kz').hidden=!(Z.an&&geht(s));const a=AF[s],q=$('#af');q.hidden=!a;if(a)q.innerHTML=`${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b>`}
-export function aus(){flyZu();LID='';SCH='';clearTimeout(Z.roll);Z={k:null,d:null,an:false,roll:0};AF={};$('#kz').hidden=$('#af').hidden=true}
+export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS)flyZu();$('#kz').hidden=!(Z.an&&geht(s));A.kzStand(!$('#kz').hidden);const a=AF[s],q=$('#af');q.hidden=!a;if(a)q.innerHTML=`${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b>`}
+export function aus(){flyZu();LID='';SCH='';clearTimeout(Z.roll);Z={k:null,d:null,an:false,roll:0};AF={};$('#kz').hidden=$('#af').hidden=true;A.kzStand(false)}
+/* Leertaste im Unterricht */
+export const kzOffen=()=>!$('#kz').hidden;
+export const leertaste=()=>alleN(Z.d).length?wuerfle():Z.d&&namenDlg(Z.k);
 const flyZu=()=>{const f=$('#fly');if(f&&!f.hidden)f.hidden=true};
 function fly(){const f=$('#fly');if(!f.hidden)return flyZu();A.schubladeZu();f.innerHTML=`<button type="button" data-mx="kz" aria-pressed="${Z.an}">${ic('wuerfel')}Zufallsname</button><hr>${FORM.map(([n,i])=>`<button type="button" data-mx="af" data-i="${n}" aria-pressed="${AF[SCH]===n}">${ic(i)}${n}</button>`).join('')}`;f.hidden=false}
 export function umschalten(){if(!geht(SCH))return;Z.an=!Z.an;maleZ();imLauf(SCH)}
 function maleZ(t,l){const q=$('#kz'),d=Z.d,n=alleN(d).length,x=t??d?.akt??'';if(!d)return;
   q.innerHTML=!n?`<button type="button" class="kzn leer" data-mx="nlauf">Namen wählen</button><footer><small>Für diese Klasse fehlen noch die Namen.</small></footer>`
-    :`<button type="button" class="kzn ${l?'rollt':''} ${x?'':'leer'}" data-mx="roll" aria-label="Nächsten Namen ziehen">${x?e(x):ic('wuerfel')}</button><footer><small>${x&&d.z.length?`${d.z.length} von ${n}`:n+(d.l.length?' Namen':' Nummern')}</small>${d.akt&&!l?'<button type="button" data-mx="fehlt">Fehlt heute</button>':''}</footer>`}
+    :`<button type="button" class="kzn ${l?'rollt':''} ${x?'':'leer'}" data-mx="roll" aria-label="Nächsten Namen ziehen" title="Antippen oder Leertaste">${x?e(x):ic('wuerfel')}</button><footer><small>${x&&d.z.length?`${d.z.length} von ${n}`:n+(d.l.length?' Namen':' Nummern')}</small>${d.akt&&!l?'<button type="button" data-mx="fehlt">Fehlt heute</button>':''}</footer>`}
 const zufall=n=>{const a=new Uint32Array(1),g=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=g);return a[0]%n};
 /* Keiner kommt zweimal dran, bevor alle dran waren. Wer heute fehlt, bleibt für später im Topf. */
 export function naechster(d,t,fehlt){const alle=alleN(d),f=d.tag===t?[...d.f]:[];let z=[...d.z];if(fehlt&&d.last){z=z.filter(x=>x!==d.last);if(!f.includes(d.last))f.push(d.last)}
@@ -256,7 +305,7 @@ const kopiere=()=>arbeite(async(sag,gib,m)=>{const{vk,vt,zk}=wahlK(),von0=$('#mx
   const da=A.tdoc(zk,vt),voll=A.ST().some(s=>s.k===zk&&s.th===vt&&!A.leerS(s))||A.DT().some(d=>d.k===zk&&d.th===vt);let n=vt;if(voll){n=`${vt} (${A.kz(A.K(vk).n)})`;for(let x=2;themenVon(zk).includes(n);x++)n=`${vt} (${A.kz(A.K(vk).n)}, ${x})`}
   let von=A.schultag(k2,von0);const T=A.satz(),q=voll?null:planVon(k2,vt),zeiten=A.hatZeiten(k2),vmo=A.wochen(vk,vt).map(w=>w.mo),dn=L.length?Math.round((A.DD(A.montag(von))-A.DD(A.montag(L[0].d)))/864e5):0,hs=new Map(L.map(s=>[s.id,neu.get(A.htmlVon(s)?.id)||''])),woche=d=>A.plus(A.montag(von),7*Math.max(0,vmo.indexOf(d)));
   const id=!voll&&da?.id||A.nid()+'t',basis=voll||!da?{k:zk,n,b:alt.b||'',p:q?.id||'',wo:alt.wo||0,lek:alt.lek||'',info:''}:A.pur(da);
-  let c={d:von,z:''},N=[];for(const[x,s]of L.entries()){const{erl,nach,hn,wn,cl,ge,...d}=A.pur(s);let p;
+  let c={d:von,z:''},N=[];for(const[x,s]of L.entries()){const{erl,nach,hn,wn,cl,ge,auf,...d}=A.pur(s);let p;
     if(zeiten){p=A.slotNach(k2,c.d,c.z);for(let g=0;p&&g<300;g++){const o=A.ST().find(y=>y.k===zk&&y.d===p.d&&y.z===p.z&&!y.erl);if(!o)break;if(A.leerS(o)){T.weg('stunden',o.id);break}p=A.slotNach(k2,p.d,p.z)}if(!p)break;c=p}else{const t=A.plus(s.d,dn);p={d:t,z:s.z,bis:s.bis||''}}
     const sid=A.nid()+'s'+x,y={...d,k:zk,th:n,d:p.d,z:p.z,bis:p.bis||'',ab:s.ab.map(a=>neu.get(a)).filter(Boolean),loe:s.loe.map(a=>neu.get(a)).filter(Boolean),html:hs.get(s.id),m:s.m||k2.m||''};N.push([sid,y])}
   if(N.length)von=N[0][1].d;T.setz('themen',id,{...basis,von,bis:''});
@@ -275,7 +324,7 @@ export function tipp(b){const{mx,i}=b.dataset;switch(mx){
   case'st':return menue('stunde',i);case'th':return menue('thema',i);case'kl':return menue('klasse');
   case'druck':return druckDlg(i);case'druckp':return drucke();case'teil':return void navigator.share({files:[M.f],title:M.f.name}).catch(()=>{});
   case'zettel':return zettelDlg(i);case'zettelp':return zettel();case'its':return its();
-  case'brief':$('#msg').hidden=true;return briefDlg(i);case'blink':return briefLos('link');case'bpdf':return briefLos('pdf');case'bteil':return briefLos('teil');
+  case'brief':$('#msg').hidden=true;return briefDlg(i);case'blink':return briefLos('link');case'bpdf':return briefLos('pdf');case'balles':return briefLos('alles');case'auf':return aufTipp(i);case'aufmehr':return aufMehr(i);case'bteil':return briefLos('teil');
   case'bnoch':return navigator.clipboard.writeText(M.txt).then(()=>{status(`Kopiert. Füge die Nachricht jetzt in itslearning ein${taste()}.`);b.hidden=true}).catch(()=>{const t=$('#mx-t');t.value=M.txt;t.focus();t.select();status('Der Text ist markiert. Kopiere ihn bitte selbst.')});
   case'bweg':return A.zweimal(b,'Wirklich?',()=>A.speicher.teilen.weg([i]).then(links,()=>status('Das hat nicht geklappt. Bitte prüfe das Internet.')));
   case'notiz':return notizDlg(i);case'notizp':return notiz();

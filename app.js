@@ -1,6 +1,6 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=a3ca2e7e';
-import*as MX from'./mehr.js?v=a3ca2e7e';
+import{speicher}from'./speicher.js?v=af02832c';
+import*as MX from'./mehr.js?v=af02832c';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={brief:'M4 6h16v12H4zM4 7.500l8 6 8-6',wuerfel:'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',p1:'M12 4.5a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 0 0 0-6.6zM5.5 20c0-4 2.8-6 6.5-6s6.500 2 6.500 6',p2:'M8 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM16 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM2.500 19.500c0-3.600 2.300-5.300 5.500-5.300 1.700 0 3.100.5 4 1.400.9-.9 2.300-1.400 4-1.400 3.200 0 5.500 1.700 5.500 5.300',p3:'M12 3.500a2.700 2.700 0 1 0 0 5.400a2.700 2.700 0 0 0 0-5.400zM5.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM18.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7 20c0-5 1.800-7.500 5-7.500s5 2.500 5 7.500M1.800 20c0-3 1.300-4.600 3.700-4.600M22.200 20c0-3-1.300-4.600-3.700-4.600',stern:'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z',menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',schloss:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -480,11 +480,14 @@ const VOR=P=>`<script>(()=>{const P=${JSON.stringify(P).replace(/</g,'\\u003c')}
 const m=new Map(Object.entries(P.s||{}));const bau=(m,f)=>new Proxy({getItem:a=>m.has(a+'')?m.get(a+''):null,setItem:(a,b)=>{m.set(a+'',b+'');f()},removeItem:a=>{m.delete(a+'');f()},clear:()=>{m.clear();f()},key:i=>[...m.keys()][i]??null},{get:(o,k)=>k==='length'?m.size:k in o?o[k]:m.get(k),set:(o,k,v)=>{m.set(k,v+'');f();return true},deleteProperty:(o,k)=>{m.delete(k);f();return true},ownKeys:()=>[...m.keys()],getOwnPropertyDescriptor:(o,k)=>m.has(k)?{value:m.get(k),enumerable:true,configurable:true}:undefined,has:(o,k)=>m.has(k)||k in o});
 for(const[n,q,f]of[['localStorage',m,raus],['sessionStorage',new Map,()=>{}]])try{Object.defineProperty(window,n,{value:bau(q,f),configurable:true})}catch(_){}
 addEventListener('scroll',raus,{passive:true});addEventListener('load',()=>{if(P.y)scrollTo(0,P.y)});
-addEventListener('keydown',e=>{const h=document.documentElement;if(e.key==='PageDown'&&scrollY+innerHeight>=h.scrollHeight-4||e.key==='PageUp'&&scrollY<4){e.preventDefault();parent.postMessage({mappe:1,taste:e.key},'*')}})})()<\/script>`;
+addEventListener('keydown',e=>{const h=document.documentElement;if(e.key==='PageDown'&&scrollY+innerHeight>=h.scrollHeight-4||e.key==='PageUp'&&scrollY<4){e.preventDefault();parent.postMessage({mappe:1,taste:e.key},'*')}});
+let w=false;addEventListener('message',e=>{if(e.source===parent&&e.data?.mappe&&'wuerfel'in e.data)w=!!e.data.wuerfel});for(const n of['keydown','keyup'])addEventListener(n,e=>{if(e.key!==' '||!w||e.target.closest?.('input,textarea,select,[contenteditable]'))return;e.preventDefault();e.stopImmediatePropagation();if(n==='keydown'&&!e.repeat)parent.postMessage({mappe:1,leer:1},'*')},true);parent.postMessage({mappe:1,da:1},'*')})()<\/script>`;
 async function rahmen(id,b){const t=await b.text(),f=document.createElement('iframe'),v=VOR(STAND.get(id)||{});f.sandbox='allow-scripts allow-modals allow-forms allow-popups allow-downloads allow-pointer-lock';f.allow='fullscreen';f.title=D_(id)?.n||'Einstieg';f.dataset.datei=id;
   f.srcdoc=/<head[^>]*>/i.test(t)?t.replace(/<head[^>]*>/i,x=>x+v):/<!doctype[^>]*>/i.test(t)?t.replace(/<!doctype[^>]*>/i,x=>x+v):v+t;return f}
 const NEUSTAND=new Set();
+const kzStand=an=>document.querySelectorAll('iframe[data-datei]').forEach(f=>f.contentWindow?.postMessage({mappe:1,wuerfel:an},'*'));
 addEventListener('message',v=>{if(!v.data?.mappe)return;const f=[...document.querySelectorAll('iframe[data-datei]')].find(q=>q.contentWindow===v.source);if(!f)return;
+  if(v.data.da)return f.contentWindow.postMessage({mappe:1,wuerfel:MX.kzOffen()},'*');if(v.data.leer)return S.v==='run'&&!document.querySelector('dialog[open]')&&MX.kzOffen()&&MX.leertaste();
   if(v.data.taste)return S.v==='run'&&go(S.step+(v.data.taste==='PageDown'?1:-1));
   if(JSON.stringify(v.data.s).length<200000){STAND.set(f.dataset.datei,{s:v.data.s,y:v.data.y});NEUSTAND.add(f.dataset.datei)}});
 const standSichern=()=>{const l=[...NEUSTAND].filter(D_).map(id=>({art:'stand',id,daten:STAND.get(id)}));NEUSTAND.clear();if(l.length)speicher.sichern(l).catch(()=>{})};
@@ -549,7 +552,7 @@ function pre(){
   if(n){const k=K(n.k);b=bild(n.k,n.th,n.st);start=!S.k&&!S.sel;
     h=`<p>${tag(n.d)}, ${e(n.z)} Uhr${vb(n)?', vorbei':''}</p>${ueb(n.lek?n.lek+(n.lt?': '+n.lt:''):n.st)}<p>${e(kl(k.n))}${k.v?' (Vertretung)':n.th?', '+e(n.th):''}${n.erl?', erledigt':''}</p>${weiterVon(n)?`<p class="wei">Hier geht es weiter: ${e(weiterVon(n))}</p>`:''}${n.nz&&!start?`<p class="nz">${ic('pen')}<span>${e(n.nz)}</span></p>`:''}<div class="bs"><button class="btn go" data-run="${e(n.id)}">${ic('play')}Unterricht starten</button>${bolleB()}${istV(n)?`<button class="btn lite" data-vweg="${e(n.id)}">Vertretung löschen</button>`:n.lek?`<button class="btn lite" data-lek="${e(n.id)}">Ändern</button><button class="btn lite" data-log="${e(n.id)}">Logbuch-Eintrag zeigen</button><button class="btn lite" data-fehl="${e(n.id)}">Ich fehle</button>`:`<button class="btn lite" data-erl="${e(n.id)}">${n.erl?'Doch nicht erledigt':'Erledigt'}</button><button class="btn lite" data-es="${e(n.id)}">Ändern</button><button class="btn lite" data-aus="${e(n.id)}">Ausfall oder verlegen</button><button class="btn lite" data-mx="st" data-i="${e(n.id)}">${ic('mehr')}Mehr</button>`}</div>`;
     const sch=steps(n).map(q=>q[0]),zl=(name,innen,i=sch.indexOf(name))=>`<div class="ab2"><i class="tl" style="${tn(k)}">${i<0?'':i+1}</i><div><strong>${name}</strong>${innen}</div>${i<0?'':`<button class="ico" data-run="${e(n.id)}" data-at="${i}" aria-label="Ab ${name} starten" title="Ab hier starten">${ic('play')}</button>`}</div>`;
-    u=`<section><h2>Ablauf</h2>${zl('Begrüßung',`<span>Klasse, Thema und Materialien${n.m?': '+e(n.m):''}${haVon(n)?'. Hausaufgabe: '+e(haVon(n)):''}</span>`)}${n.lek?zl(n.lek,`<span>${e(n.lt||'')}, ${e(n.min||45)} Minuten</span>`)+'</section>':zl('Einstieg',fach(n,'html','HTML-Seite wählen'))+zl('Arbeitsblatt',(n.ab.length?`<span>${e(n.min||15)} Minuten</span>`:'')+fach(n,'ab','Arbeitsblatt wählen'))+zl('Sicherung',(n.loe.length?'':'<span>Tafel oder Lösung</span>')+fach(n,'loe','Lösung wählen'))+zl('Stundenende',`<span>${[n.hn&&'Hausaufgabe: '+e(n.hn),n.wn&&'Weiter mit: '+e(n.wn)].filter(Boolean).join('. ')||'Hausaufgabe und wo es weitergeht'}</span><button class="plus" data-se="${e(n.id)}">${ic('pen')}${n.hn||n.wn?'Ändern':'Eintragen'}</button>`)+'</section>'}`;
+    u=`<section><h2>Ablauf</h2>${zl('Begrüßung',`<span>Klasse, Thema und Materialien${n.m?': '+e(n.m):''}${haVon(n)?'. Hausaufgabe: '+e(haVon(n)):''}</span>`)}${n.lek?zl(n.lek,`<span>${e(n.lt||'')}, ${e(n.min||45)} Minuten</span>`)+'</section>':zl('Einstieg',fach(n,'html','HTML-Seite wählen'))+zl('Arbeitsblatt',(n.ab.length?`<span>${e(n.min||15)} Minuten</span>`:'')+fach(n,'ab','Arbeitsblatt wählen'))+zl('Sicherung',(n.loe.length?'':'<span>Tafel oder Lösung</span>')+fach(n,'loe','Lösung wählen'))+zl('Stundenende',`<span>${[n.auf?.g&&'Gemacht: '+e(MX.gemacht(n)),n.hn&&'Hausaufgabe: '+e(n.hn),n.wn&&'Weiter mit: '+e(n.wn)].filter(Boolean).join('. ')||'Hausaufgabe und wo es weitergeht'}</span><button class="plus" data-se="${e(n.id)}">${ic('pen')}${n.hn||n.wn||n.auf?'Ändern':'Eintragen'}</button>`)+'</section>'}`;
     if(!S.k){const zk=zeigK(),l=ST.filter(s=>!vb(s)&&(istV(s)||zk.some(k=>k.id===s.k))&&s!==n).sort(by).slice(0,6);u+=`<section><h2>Danach</h2>${l.map(s=>zeile(s,1)).join('')||'<p class="empty">Weitere Stunden stehen hier, sobald du sie einträgst.</p>'}</section>`}else one=' one'}
   else if(kk&&S.p){const p=plan(kk),l=eintr(kk),t=heute(),w=dran(kk),fehlt=l.filter(q=>q.a==='th'&&!TH.some(x=>x.k===S.k&&passt(x,q)));b=w?svg(rate(w.q[0].n)):b;one=' one';
     h=`<p>Jahresplan ${e(p.jahr)}, ${e(kl(kk.n))}</p>${ueb(w?w.q.map(q=>q.n).join(' oder '):l.some(q=>q.a==='th')?'Alle Themen geschafft':'Noch keine Themen')}<p>${w?`${w.jetzt?'Jetzt dran, bis '+fmt(w.q[0].bis,{day:'numeric',month:'long'}):'Als Nächstes, ab '+fmt(w.q[0].von,{day:'numeric',month:'long'})}${lekT(w.q[0])}`:''}</p><div class="bs">${fehlt.length?`<button class="btn go" data-pall>${ic('fold')}${fehlt.length===1?'Fehlenden Ordner':'Alle '+fehlt.length+' Ordner'} anlegen</button>`:''}<button class="btn ${fehlt.length?'lite':'go'}" data-pneu>${fehlt.length?'':ic('plus')}Eintrag hinzufügen</button></div>`;
@@ -574,7 +577,7 @@ function pre(){
 
 /* ---------- ANTON: eigenes Modul, wird erst geladen, wenn man es öffnet ---------- */
 let AN=null;
-const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=a3ca2e7e');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
+const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=af02832c');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
 function antonSeite(){const P0=$('#pre'),y=P0.scrollTop;if(!$('#anton'))P0.innerHTML='<div id="anton"></div>';if(AN){AN.zeig($('#anton'),K(S.k));P0.scrollTop=y}
   else antonHole().then(()=>{if(S.p==='anton'&&S.v!=='run')view()}).catch(()=>{const q=$('#anton');if(q)q.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Dafür braucht der Planer einmal Internet.</p></div>'})}
 
@@ -690,7 +693,7 @@ const legUm=async(k,ab)=>{const{l,weg}=umlegen(k,ab);const T=satz();for(const q 
 
 /* ---------- Ausfall und Verlegung ---------- */
 const fest=s=>!!(s.lek||s.erl),lekAm=(k,d,z)=>ST.some(s=>s.k===k&&s.lek&&s.d===d&&s.z===z);
-const leerS=s=>!s.hn&&!s.wn&&/^Stunde \d+$/.test(s.st)&&!s.ab.length&&!s.loe.length&&!s.html&&!s.ha;
+const leerS=s=>!s.hn&&!s.wn&&!s.auf&&/^Stunde \d+$/.test(s.st)&&!s.ab.length&&!s.loe.length&&!s.html&&!s.ha;
 const slotNach=(k,d,z)=>{for(let i=0;i<200;i++){const t=plus(d,i);if(frei(k,t))continue;const q=slots(k,t).find(q=>(i||q[0]>z)&&!lekAm(k.id,t,q[0]));if(q)return{d:t,z:q[0],bis:q[1]||''}}};
 /* Rückt eine Stunde in eine andere Woche, behält sie ihre HTML-Seite */
 const htmlMit=(s,d)=>{const h=htmlVon(s)?.id||'',w=WC.find(x=>x.k===s.k&&x.th===s.th&&x.mo===montag(d))?.html||'';return h===w?'':montag(d)===montag(s.d)?s.html:h};
@@ -762,7 +765,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=a3ca2e7e');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=af02832c');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -951,20 +954,21 @@ function aktivieren(id,name,y){const k=K(id),T=satz(),alt=klasseJahr(id),{arch,.
   let c={d:'',z:''};const themen=TH.filter(t=>t.k===id).sort((a,b)=>(a.von||'9').localeCompare(b.von||'9'));
   for(const t of[...themen,null]){const L=ST.filter(s=>s.k===id&&(t?s.th===t.n:!themen.some(x=>x.n===s.th))).sort(by);let von=t?.von?plus(t.von,dn):null;
     if(t){let bis=t.von?plus(t.bis||t.von,dn):'';if(von){von=schultag(k2,von);if(bis<von)bis=von}T.setz('themen',t.id,{...pur(t),von:von||'',bis,p:''})}
-    for(const s of L){const{erl,nach,hn,wn,cl,ge,...d}=pur(s),ab=von&&von>c.d?{d:von,z:''}:c.d?c:{d:plus(s.d,dn),z:''},q=hatZeiten(k2)?slotNach(k2,ab.d,ab.z):{d:plus(s.d,dn),z:s.z,bis:s.bis||''};if(!q)continue;T.setz('stunden',s.id,{...d,...q,html:hs.get(s.id)||''});c=q}
+    for(const s of L){const{erl,nach,hn,wn,cl,ge,auf,...d}=pur(s),ab=von&&von>c.d?{d:von,z:''}:c.d?c:{d:plus(s.d,dn),z:''},q=hatZeiten(k2)?slotNach(k2,ab.d,ab.z):{d:plus(s.d,dn),z:s.z,bis:s.bis||''};if(!q)continue;T.setz('stunden',s.id,{...d,...q,html:hs.get(s.id)||''});c=q}
     if(t){const w=new Map();for(const s of L)if(s.html){const m=montag(s.d);w.set(m,[...(w.get(m)||[]),s])}for(const[m,l]of w){const n=new Map();for(const s of l)n.set(s.html,(n.get(s.html)||0)+1);const h=[...n].sort((a,b)=>b[1]-a[1])[0][0];setzW(T,id,t.n,m,h);for(const s of l)if(s.html===h)T.setz('stunden',s.id,{...pur(s),html:''})}
       for(const d of DT.filter(d=>d.k===id&&d.th===t.n&&d.mo))T.setz('dateien',d.id,{...pur(d),mo:montag(plus(d.mo,dn))})}}
   T.fertig(`Die ${kl(kz(name))} ist wieder da, alle Stunden liegen im Schuljahr ${jahrT(y)}.`)}
 
 /* ---------- Stundenende nachtragen ---------- */
-let SE=null;function seDlg(id){const s=ST.find(q=>q.id===id);if(!s)return;SE=id;const n=naechsterT(s);$('#n-t').textContent=n?`Erscheint in der nächsten Stunde am ${fmt(n.d,long)}.`:'Erscheint in der nächsten Stunde.';$('#n-h').value=s.hn||'';$('#n-w').value=s.wn||'';$('#dn').showModal()}
-$('#fn').onsubmit=()=>{const s=ST.find(q=>q.id===SE);if(!s)return;const hn=$('#n-h').value.trim(),wn=$('#n-w').value.trim(),{hn:_,wn:__,...r}=pur(s),T=satz();T.setz('stunden',s.id,{...r,...(hn?{hn}:{}),...(wn?{wn}:{})});T.fertig('Gespeichert.')};
+$('#n-h').addEventListener('input',()=>MX.aufGetippt());
+let SE=null;function seDlg(id){const s=ST.find(q=>q.id===id);if(!s)return;SE=id;const n=naechsterT(s);$('#n-t').textContent=n?`Erscheint in der nächsten Stunde am ${fmt(n.d,long)}.`:'Erscheint in der nächsten Stunde.';$('#n-h').value=s.hn||'';$('#n-w').value=s.wn||'';const q=MX.aufStart(s,'#n-h');for(const r of document.querySelectorAll('#dn [data-ar]'))r.innerHTML=q[r.dataset.ar];$('#dn').showModal()}
+$('#fn').onsubmit=()=>{const s=ST.find(q=>q.id===SE);if(!s)return;const hn=$('#n-h').value.trim(),wn=$('#n-w').value.trim(),{hn:_,wn:__,auf:al,...r}=pur(s),au=MX.aufWert(s.id),auf=au===undefined?al:au,T=satz();T.setz('stunden',s.id,{...r,...(hn?{hn}:{}),...(wn?{wn}:{}),...(auf?{auf}:{})});T.fertig('Gespeichert.')};
 
 /* ---------- Vertretung ---------- */
 let VT=null;
 function vertrDlg(id){const s=ST.find(q=>q.id===id);if(!s)return;VT=id;$('#x-t').textContent=`Kopiert wird: ${themaT(s)}, ${kl(kz(K(s.k).n))}. Deine eigene Stunde bleibt, wie sie ist.`;$('#x-k').value='';$('#x-d').value=heute();$('#x-z').value=jetztZ().slice(10);$('#dx').showModal();$('#x-k').focus()}
 $('#fx').onsubmit=v=>{const s=ST.find(q=>q.id===VT),n=$('#x-k').value.trim().replace(/^klasse\s+/i,''),los=v.submitter?.value==='los';if(!s||!n)return;const T=satz(),id=nid(),z=los?jetztZ().slice(10):$('#x-z').value,m=inMin(z)+takt();
-  T.setz('stunden',id,{...pur(s),k:'v:'+n,st:themaT(s),d:los?heute():$('#x-d').value,z,bis:String(Math.min(23,m/60|0)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),ha:'',hn:'',wn:'',html:htmlVon(s)?.id||'',erl:0,lek:''});
+  T.setz('stunden',id,{...pur(s),k:'v:'+n,st:themaT(s),d:los?heute():$('#x-d').value,z,bis:String(Math.min(23,m/60|0)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),ha:'',hn:'',wn:'',auf:null,html:htmlVon(s)?.id||'',erl:0,lek:''});
   if(los)starte(id);T.fertig(los?'':`Vertretung in der ${kl(n)} ist eingetragen.`)};
 /* Alte Vertretungsstunden verschwinden von selbst, die Dateien gehören zur eigenen Klasse */
 const raeumV=()=>{const l=ST.filter(s=>istV(s)&&s.d<plus(heute(),-3));if(l.length){const T=satz();l.forEach(s=>T.weg('stunden',s.id));T.fertig('')}};
@@ -1007,7 +1011,7 @@ for(const i of['y-u','y-h','y-l','y-k'])$('#'+i).addEventListener('input',()=>{i
 /* Die Schlüsseldatei bleibt auf diesem Gerät. Gelesen werden nur Adresse und Formularfelder, ihr Skript läuft nicht. */
 let BOL=null;
 /* Feste Adresse. Die Anmeldung beim Schulportal erzeugt jedes Mal neue Codes, ein Link dorthin gilt nur einmal. */
-const ITS='https://berlin.itslearning.com/';let extT={};
+const ITS='https://berlin.itslearning.com/#planer';let extT={};
 const bolleB=()=>BOL?'<button class="btn lite" data-bolle>Bolle</button>':'';
 async function bolleNeu(f){let o=null;try{const d=new DOMParser().parseFromString(await f.text(),'text/html'),q=d.querySelector('form'),u=new URL(q.getAttribute('action')),l=[...q.querySelectorAll('input[name]')].map(i=>[i.name,i.getAttribute('value')||'']);if(u.protocol==='https:'&&/(^|\.)bolle\.schule$/.test(u.hostname)&&l.some(x=>x[1]))o={u:u.href,l}}catch(q){}
   if(!o)return say('Das ist keine Bolle-Datei. Nimm die HTML-Datei, mit der du dich sonst bei Bolle anmeldest.');
@@ -1022,7 +1026,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)wachBleiben()});
 /* Dateien der nächsten Tage vorab auf das Gerät holen, damit die Stunde auch ohne WLAN läuft */
 let holtVor=false;
 let teileDa=false;
-async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=a3ca2e7e','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
+async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=af02832c','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
 async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===false)return;holtVor=true;try{const t=heute(),b=plus(t,DD(t).getDay()>=4?5:3);
   for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i);await teile()}catch(q){}finally{holtVor=false}}
 /* Stunde starten: schmale Leiste und Vollbild */
@@ -1037,10 +1041,10 @@ const themaT=x=>x.lek?x.lt||x.th:/^(stunde|arbeitsblatt)\s*\d+$/i.test(x.st)&&x.
 const vorige=x=>ST.filter(s=>s.k===x.k&&s.id!==x.id&&s.erl!==2&&sk(s)<x.d+x.z).sort(by).at(-1);
 const haVon=x=>[x.ha,vorige(x)?.hn].filter(Boolean).join('; '),weiterVon=x=>vorige(x)?.wn||'';
 const naechsterT=x=>{const s=ST.filter(s=>s.k===x.k&&!s.erl&&sk(s)>x.d+x.z).sort(by)[0],k=K(x.k),q=k&&!k.v?slotNach(k,x.d,x.z):null;return s&&q?(sk(s)<=q.d+q.z?s:q):s||q||null};
-function schluss(x){const n=naechsterT(x);return`<div class="fill se"><label for="h-n">Hausaufgabe${n?` bis ${fmt(n.d,long)}`:''}</label><textarea id="h-n" maxlength="300" rows="3" placeholder="Hier tippen, zum Beispiel: AB03, Aufgabe 2 und 3">${e(x.hn||'')}</textarea><label for="w-n" class="kl2">Hier geht es beim nächsten Mal weiter</label><input id="w-n" maxlength="120" value="${e(x.wn||'')}" placeholder="z. B. Aufgabe 4" autocomplete="off"></div>`}
+function schluss(x){const n=naechsterT(x),q=MX.aufStart(x,'#h-n');return`<div class="fill se"><p class="sk">Heute gemacht</p><div class="arn" data-ar="g">${q.g}</div><label for="h-n">Hausaufgabe${n?` bis ${fmt(n.d,long)}`:''}</label><div class="arn" data-ar="h">${q.h}</div><textarea id="h-n" maxlength="300" rows="1" placeholder="Oben antippen oder hier schreiben">${e(x.hn||'')}</textarea><label for="w-n" class="kl2">Hier geht es beim nächsten Mal weiter</label><input id="w-n" maxlength="120" value="${e(x.wn||'')}" placeholder="z. B. Aufgabe 4" autocomplete="off">${q.post?`<button class="post" data-mx="brief" data-i="${e(x.id)}">${ic('brief')}Nachricht für itslearning</button>`:''}</div>`}
 /* Speichert ohne die Stunde neu aufzubauen, damit der Timer weiterläuft */
-let endeT=0;function endeMerken(){clearTimeout(endeT);endeT=0;if(!x0)return;const hn=$('#h-n')?.value.trim(),wn=$('#w-n')?.value.trim(),s=ST.find(q=>q.id===x0.id);if(hn==null||!s||(s.hn||'')===hn&&(s.wn||'')===wn)return;const{hn:_,wn:__,...r}=pur(s);x0.hn=hn;x0.wn=wn;save('stunden',s.id,{...r,...(hn?{hn}:{}),...(wn?{wn}:{})})}
-$('#stage').addEventListener('input',v=>{if(v.target.matches('#h-n,#w-n')){clearTimeout(endeT);endeT=setTimeout(endeMerken,600)}});
+let endeT=0;function endeMerken(){clearTimeout(endeT);endeT=0;if(!x0)return;const hn=$('#h-n')?.value.trim(),wn=$('#w-n')?.value.trim(),s=ST.find(q=>q.id===x0.id);const au=MX.aufWert(x0.id);if(hn==null||!s||(s.hn||'')===hn&&(s.wn||'')===wn&&(au===undefined||JSON.stringify(s.auf||null)===JSON.stringify(au)))return;const{hn:_,wn:__,auf:al,...r}=pur(s),auf=au===undefined?al:au;x0.hn=hn;x0.wn=wn;x0.auf=auf;save('stunden',s.id,{...r,...(hn?{hn}:{}),...(wn?{wn}:{}),...(auf?{auf}:{})})}
+$('#stage').addEventListener('input',v=>{if(v.target.matches('#h-n,#w-n')){if(v.target.id==='h-n')MX.aufGetippt();clearTimeout(endeT);endeT=setTimeout(endeMerken,600)}});
 addEventListener('visibilitychange',()=>{if(document.hidden&&endeT)endeMerken()});
 function gr(x){const h=+x.z.slice(0,2),m=(x.m||'').split(',').map(s=>s.trim()).filter(Boolean);
   return`<div class="fill bg"><div class="bl1">${bild(x.k,x.th,x.st).replace('<svg','<svg preserveAspectRatio="xMidYMax meet"')}<p class="wh">${fmt(x.d,long)}</p><h1>Guten ${h<12?'Morgen':'Tag'}, ${e(kl(x.kn))}!</h1><p class="auf">Bitte zur Begrüßung aufstehen.</p><p class="tt"><span>${x.lek?e(x.lek):'Thema'}:</span> ${e(themaT(x)||'')}</p>${weiterVon(x)?`<p class="wm">Wir machen weiter: ${e(weiterVon(x))}</p>`:''}${BOL?`<button class="bolle" data-bolle>Bolle</button>`:''}</div>
@@ -1208,8 +1212,11 @@ document.addEventListener('click',v=>{
   else if('wipe' in d){ink=[];draw()}
 });
 mob.addEventListener('change',()=>{dr=false;side()});
+/* Manche Browser drücken den zuletzt benutzten Knopf erst beim Loslassen der Leertaste */
+document.addEventListener('keyup',v=>{if(v.key===' '&&S.v==='run'&&MX.kzOffen()&&!document.querySelector('dialog[open]')&&!v.target.matches('input,textarea'))v.preventDefault()});
 document.addEventListener('keydown',v=>{if(document.querySelector('dialog[open]'))return;if(v.key==='Escape'&&dr){dr=false;return side()}
   if(S.v!=='run'||v.target.matches('input,textarea'))return;
+  if(v.key===' '&&MX.kzOffen()){v.preventDefault();if(!v.repeat)MX.leertaste();return}
   if(['PageDown','ArrowRight'].includes(v.key)){v.preventDefault();go(S.step+1)}
   else if(['PageUp','ArrowLeft'].includes(v.key)){v.preventDefault();go(S.step-1)}
   else if(v.key==='m'&&!mob.matches){S.open=!S.open;side()}
@@ -1257,7 +1264,7 @@ $('#lf').onsubmit=async v=>{v.preventDefault();const b=$('#l-b'),h=$('#l-h');b.d
   try{await speicher.anmelden($('#l-m').value.trim(),$('#l-p').value,$('#l-f').checked);$('#l-p').value='';await speicher.start();start()}
   catch(q){h.hidden=false;h.textContent=/invalid|credentials/i.test(q.message||'')?'E-Mail oder Passwort stimmt nicht.':/fetch|network|load failed/i.test(q.message||'')?'Keine Verbindung zu Supabase. Prüfe das Internet. Nach langer Pause musst du das Projekt in Supabase vielleicht erst wieder starten.':'Anmelden ging nicht: '+(q.message||'unbekannter Fehler')}b.disabled=false};
 const hin=(o,zeig)=>{S.cal=null;Object.assign(S,{p:false,sel:null,...o});if(zeig){view();$('#pre').scrollTop=0}};
-MX.start({$,e,ic,S,STAND,K,D_,kl,kz,tn,anz,fmt,long,DD,plus,montag,heute,spanne,uhrK,nid,pur,satz,save,by,sk,vb,akt,istV,sortK,say,zweimal,view,hin,speicher,vormerken,schulfrei,slotNach,hatZeiten,zeitenW,schultag,htmlVon,tdoc,ordner,wochen,setzW,leerS,eintr,plan,themaAm,themaT,naechsterT,geheim,istLoe,nv,kern,abNr,titelAus,vorn,lat,
+MX.start({$,e,ic,S,STAND,K,D_,holePdf,endeMerken,kzStand,kl,kz,tn,anz,fmt,long,DD,plus,montag,heute,spanne,uhrK,nid,pur,satz,save,by,sk,vb,akt,istV,sortK,say,zweimal,view,hin,speicher,vormerken,schulfrei,slotNach,hatZeiten,zeitenW,schultag,htmlVon,tdoc,ordner,wochen,setzW,leerS,eintr,plan,themaAm,themaT,naechsterT,geheim,istLoe,nv,kern,abNr,titelAus,vorn,lat,
   anton:antonHole,schubladeZu:()=>{if(mob.matches&&dr){dr=false;side()}},KL:()=>KL,ST:()=>ST,TH:()=>TH,WC:()=>WC,DT:()=>DT});
 try{if(await speicher.start())start();else $('#login').hidden=false}catch(q){$('#login').hidden=false}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
