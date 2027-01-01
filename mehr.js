@@ -20,6 +20,7 @@ function menue(art,i){
     ${wa(`data-mx="notiz" data-i="${e(i)}"`,'Notiz für mich','Zum Beispiel: AB04 war zu lang. Im Unterricht ist sie nicht zu sehen.')}
     ${wa(`data-mx="druck" data-i="s|${e(i)}"`,'Arbeitsblätter drucken',`Ein PDF mit der richtigen Anzahl für die ${e(name(k))}.`)}
     ${wa(`data-mx="zettel" data-i="${e(i)}"`,'Nachholzettel','Ein PDF für Schüler, die gefehlt haben, ohne Lösungen.')}
+    ${wa(`data-aus="${e(i)}"`,'Ausfall oder verlegen','Die Stunde fällt aus oder findet an einem anderen Tag statt.')}
     ${wa(`data-vtr="${e(i)}"`,'Vertretung','Du vertrittst selbst oder wirst vertreten.')}
     ${wa(`data-co="${e(i)}"`,'Stunde kopieren','Dieselbe Stunde noch einmal an einem anderen Tag.')}${kn('','','Schließen')}`)}
   const k=A.K(A.S.k);
