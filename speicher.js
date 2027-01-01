@@ -81,6 +81,11 @@ export const speicher={
     if(cloud){await sitzung();const{error}=await sb.storage.from('material').upload(uid+'/'+id,blob,{contentType:blob.type||'application/octet-stream',upsert:true});if(error)throw error}
     await lege('dateien',id,blob);
   },
+  /* Kopie im Speicher, ohne die Datei erst herunterzuladen. Klappt das nicht, geht es über das Gerät. */
+  async dateiKopie(a,b){
+    if(cloud){await sitzung();const{error}=await sb.storage.from('material').copy(uid+'/'+a,uid+'/'+b);if(!error){const d=await hole('dateien',a);if(d)await lege('dateien',b,d);return}}
+    await this.dateiHoch(b,await this.datei(a));
+  },
   async datei(id){
     const da=await hole('dateien',id);if(da)return da;
     if(!cloud)throw new Error('fehlt');

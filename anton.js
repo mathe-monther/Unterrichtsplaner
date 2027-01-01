@@ -44,7 +44,7 @@ export async function weg(kid){C.delete(kid);await A.lokal.weg('anton:'+kid);con
 
 /* ---------- Dateien lesen ---------- */
 const skript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('Dafür braucht der Planer einmal Internet.'))};document.head.append(s)});
-const holeX=async()=>{if(!window.XLSX)await skript('./lib/xlsx.js');return window.XLSX};
+export const holeX=async()=>{if(!window.XLSX)await skript('./lib/xlsx.js');return window.XLSX};
 const holeP=async()=>{if(!window.jspdf)await skript('./lib/jspdf.js');if(!window.jspdf.jsPDF.API.autoTable)await skript('./lib/jspdf-tabelle.js');return window.jspdf.jsPDF};
 async function text(f){const b=await f.arrayBuffer();try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(q){return new TextDecoder('windows-1252').decode(b)}}
 export function csv(t){t=t.replace(/^\ufeff/,'');const k=t.split(/\r?\n/,1)[0]||'',d=[',',';','\t'].map(c=>[c,k.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0],z=[];let r=[],f='',q=false;

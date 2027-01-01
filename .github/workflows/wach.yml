@@ -1,0 +1,32 @@
+# Fragt die Datenbank ein paar Mal am Tag nach der Uhrzeit, damit sie in den Ferien nicht abgeschaltet wird.
+name: Speicher wach halten
+on:
+  schedule:
+    - cron: '17 4,11,18 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/wach.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  wach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nach der Uhrzeit fragen
+        run: |
+          url=$(sed -n "s/^ *url: *'\([^']*\)'.*/\1/p" config.js)
+          key=$(sed -n "s/^ *schluessel: *'\([^']*\)'.*/\1/p" config.js)
+          for i in 1 2 3; do
+            curl -fsS --retry 3 -X POST "$url/rest/v1/rpc/wach" -H "apikey: $key" -H 'Content-Type: application/json' -d '{}'
+            echo
+            sleep 10
+          done
+      # GitHub schaltet Zeitpläne nach 60 Tagen ohne Änderung ab. Das hier schaltet ihn jedes Mal wieder ein.
+      - name: Zeitplan eingeschaltet lassen
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/wach.yml/enable"
