@@ -238,17 +238,21 @@ async function namenOk(){const da=new Set(),l=$('#mx-t').value.split('\n').map(x
 
 /* ---------- Im Unterricht: Zufallsname und Arbeitsform ---------- */
 let Z={k:null,d:null,an:false,roll:0},AF={},SCH='',LID='';
-const ERL=['Einstieg','Arbeitsblatt','Sicherung'],FORM=[['Einzelarbeit','p1'],['Partnerarbeit','p2'],['Gruppenarbeit','p3']];
+const ERL=['Einstieg','Arbeitsblatt','Sicherung'],FORM=[['Einzelarbeit','p1'],['Partnerarbeit','p2'],['Gruppenarbeit','p3'],['Plenum','p4']];
+/* Der Einstieg läuft mit allen zusammen. In jeder Stunde neu, ändern und ausblenden geht jederzeit. */
+const VORAB=()=>({Einstieg:'Plenum'});
 export const geht=s=>ERL.includes(s);
 /* Neue Stunde: nichts ist zu sehen, bis man es einblendet */
-export function neu(k,id){if(LID===id&&Z.k===k)return;LID=id;AF={};clearTimeout(Z.roll);Z={k,d:null,an:false,roll:0};$('#kz').innerHTML='';LAGE.forEach(f=>f());lade(k).then(d=>{if(Z.k===k){Z.d=d;maleZ()}})}
-export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS)flyZu();$('#kz').hidden=!(Z.an&&geht(s));A.kzStand(!$('#kz').hidden);const a=AF[s],q=$('#af');q.hidden=!a;if(a)q.innerHTML=`${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b>`}
+export function neu(k,id){if(LID===id&&Z.k===k)return;LID=id;AF=VORAB();clearTimeout(Z.roll);Z={k,d:null,an:false,roll:0};$('#kz').innerHTML='';LAGE.forEach(f=>f());lade(k).then(d=>{if(Z.k===k){Z.d=d;maleZ()}})}
+export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS)flyZu();$('#kz').hidden=!(Z.an&&geht(s));A.kzStand(!$('#kz').hidden);const a=AF[s],q=$('#af');q.hidden=!a;if(a)q.innerHTML=`<button type="button" data-mx="fly" title="Ändern oder ausblenden">${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b></button>`}
 export function aus(){flyZu();LID='';SCH='';clearTimeout(Z.roll);Z={k:null,d:null,an:false,roll:0};AF={};$('#kz').hidden=$('#af').hidden=true;A.kzStand(false)}
 /* Leertaste im Unterricht */
 export const kzOffen=()=>!$('#kz').hidden;
 export const leertaste=()=>alleN(Z.d).length?wuerfle():Z.d&&namenDlg(Z.k);
 const flyZu=()=>{const f=$('#fly');if(f&&!f.hidden)f.hidden=true};
-function fly(){const f=$('#fly');if(!f.hidden)return flyZu();A.schubladeZu();f.innerHTML=`<button type="button" data-mx="kz" aria-pressed="${Z.an}">${ic('wuerfel')}Zufallsname</button><hr>${FORM.map(([n,i])=>`<button type="button" data-mx="af" data-i="${n}" aria-pressed="${AF[SCH]===n}">${ic(i)}${n}</button>`).join('')}`;f.hidden=false}
+function fly(b){const f=$('#fly');if(!f.hidden)return flyZu();A.schubladeZu();f.innerHTML=`<button type="button" data-mx="kz" aria-pressed="${Z.an}">${ic('wuerfel')}Zufallsname</button><hr>${FORM.map(([n,i])=>`<button type="button" data-mx="af" data-i="${n}" aria-pressed="${AF[SCH]===n}">${ic(i)}${n}</button>`).join('')}${AF[SCH]?`<button type="button" data-mx="af" data-i="">${ic('x')}Ausblenden</button>`:''}`;f.hidden=false;f.style.cssText='';
+  /* Vom Kästchen aus geöffnet: gleich daneben, sonst unten links bei der Leiste */
+  const k=b?.closest('#af');if(k){const r=k.getBoundingClientRect(),m=f.offsetParent.getBoundingClientRect(),h=f.offsetHeight,w=f.offsetWidth,y=r.bottom+8+h<=m.bottom?r.bottom+8:Math.max(m.top+8,r.top-8-h);f.style.cssText=`left:${Math.max(8,Math.min(r.right-m.left-w,m.width-w-8))}px;top:${y-m.top}px;bottom:auto`}}
 export function umschalten(){if(!geht(SCH))return;Z.an=!Z.an;maleZ();imLauf(SCH)}
 function maleZ(t,l){const q=$('#kz'),d=Z.d,n=alleN(d).length,x=t??d?.akt??'';if(!d)return;
   q.innerHTML=!n?`<button type="button" class="kzn leer" data-mx="nlauf">Namen wählen</button><footer><small>Für diese Klasse fehlen noch die Namen.</small></footer>`
@@ -331,7 +335,7 @@ export function tipp(b){const{mx,i}=b.dataset;switch(mx){
   case'namen':return namenDlg(A.S.k);case'nlauf':return namenDlg(Z.k);case'nwahl':return nWahl();case'nanton':return zeigNamen(kurzeNamen(M.an));case'nok':return namenOk();
   case'nweg':return A.zweimal(b,'Wirklich löschen?',async()=>{const k=M.kid;await A.speicher.lokal.weg(nKey(k));if(Z.k===k){Z.d=await lade(k);maleZ()}zu()});
   case'kopie':return kopieDlg(A.S.k,i,null);case'holen':return kopieDlg(null,null,A.S.k);case'kopiep':return kopiere();
-  case'fly':return fly();case'kz':flyZu();return umschalten();case'af':flyZu();AF[SCH]=AF[SCH]===i?'':i;return imLauf(SCH);
+  case'fly':return fly(b);case'kz':flyZu();return umschalten();case'af':flyZu();AF[SCH]=AF[SCH]===i?'':i;return imLauf(SCH);
   case'roll':return wuerfle();case'fehlt':return wuerfle(true);
   case'ans':A.S.cal=A.S.calW=i==='w'?'w:'+dieseWoche():'';A.S.cal||=A.heute().slice(0,7);return A.view();
   case'plan':{const[k,d]=i.split('|');return A.hin({k,f:A.themaAm(k,d)||null},1)}}}
