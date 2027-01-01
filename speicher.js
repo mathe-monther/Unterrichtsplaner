@@ -101,6 +101,17 @@ export const speicher={
     async liste(){await sitzung();const{data,error}=await sb.storage.from('material').list(uid+'/sicher',{limit:100});if(error)throw error;return data.filter(q=>/\.json$/.test(q.name)).map(q=>q.name).sort().reverse()},
     async hole(n){await sitzung();const{data,error}=await sb.storage.from('material').download(uid+'/sicher/'+n,{},{cache:'no-store'});if(error)throw error;return data},
     async weg(l){await sitzung();const{error}=await sb.storage.from('material').remove(l.map(n=>uid+'/sicher/'+n));if(error)throw error}},
+  /* Blätter für die Klasse: eine eigene Kopie mit kurzem Link, der nach einigen Tagen endet */
+  teilen:{
+    async neu({code,name,blob,titel,tage}){await sitzung();const st=sb.storage.from('material'),pfad=uid+'/teilen/'+code+'/'+name;
+      const h=await st.upload(pfad,blob,{contentType:'application/pdf',upsert:true});if(h.error)throw h.error;
+      const u=await st.createSignedUrl(pfad,tage*86400);if(u.error){st.remove([pfad]).catch(()=>{});throw u.error}
+      const{error}=await sb.from('blatt').insert({code,url:u.data.signedUrl,pfad,titel:titel.slice(0,300),bis:new Date(Date.now()+tage*864e5).toISOString()});if(error){st.remove([pfad]).catch(()=>{});throw error}
+      await lege('kv','l:geteilt',Date.now()+864e5)},
+    async liste(){await sitzung();const{data,error}=await sb.from('blatt').select('code,titel,bis,pfad').order('erstellt',{ascending:false}).limit(200);if(error)throw error;return data},
+    async weg(codes){const l=(await this.liste()).filter(q=>codes.includes(q.code));if(!l.length)return;const a=await sb.storage.from('material').remove(l.map(q=>q.pfad));if(a.error)throw a.error;const{error}=await sb.from('blatt').delete().in('code',l.map(q=>q.code));if(error)throw error},
+    /* Abgelaufenes einmal am Tag wegräumen */
+    async alte(){if(!cloud)return;const n=await hole('kv','l:geteilt');if(!n||n>Date.now())return;const l=await this.liste();if(!Array.isArray(l))return;const a=l.filter(q=>new Date(q.bis)<Date.now()).map(q=>q.code);if(a.length)await this.weg(a);l.length>a.length?await lege('kv','l:geteilt',Date.now()+864e5):await weg('kv','l:geteilt')}},
   async dateiListe(){await sitzung();const s=new Set();for(let o=0;;o+=1000){const{data,error}=await sb.storage.from('material').list(uid,{limit:1000,offset:o});if(error)throw error;for(const q of data)s.add(q.name);if(data.length<1000)return s}},
   async dateienWeg(ids){if(!ids.length)return;if(cloud)await sitzung();if(cloud)for(let i=0;i<ids.length;i+=100){const{error}=await sb.storage.from('material').remove(ids.slice(i,i+100).map(q=>uid+'/'+q));if(error)throw error}for(const i of ids)await weg('dateien',i)},
   async dateiWeg(id){if(cloud){await sitzung();const{error}=await sb.storage.from('material').remove([uid+'/'+id]);if(error)throw error}await weg('dateien',id)}

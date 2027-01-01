@@ -1,6 +1,6 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=385be508';
-import*as MX from'./mehr.js?v=385be508';
+import{speicher}from'./speicher.js?v=1f1804ae';
+import*as MX from'./mehr.js?v=1f1804ae';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={wuerfel:'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',p1:'M12 4.5a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 0 0 0-6.6zM5.5 20c0-4 2.8-6 6.5-6s6.500 2 6.500 6',p2:'M8 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM16 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM2.500 19.500c0-3.600 2.300-5.300 5.500-5.300 1.700 0 3.100.5 4 1.400.9-.9 2.300-1.400 4-1.400 3.200 0 5.500 1.700 5.500 5.300',p3:'M12 3.500a2.700 2.700 0 1 0 0 5.400a2.700 2.700 0 0 0 0-5.400zM5.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM18.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7 20c0-5 1.800-7.500 5-7.500s5 2.500 5 7.500M1.800 20c0-3 1.300-4.600 3.700-4.600M22.200 20c0-3-1.300-4.600-3.700-4.600',stern:'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z',menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',schloss:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -568,7 +568,7 @@ function pre(){
 
 /* ---------- ANTON: eigenes Modul, wird erst geladen, wenn man es öffnet ---------- */
 let AN=null;
-const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=385be508');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
+const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=1f1804ae');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
 function antonSeite(){const P0=$('#pre'),y=P0.scrollTop;if(!$('#anton'))P0.innerHTML='<div id="anton"></div>';if(AN){AN.zeig($('#anton'),K(S.k));P0.scrollTop=y}
   else antonHole().then(()=>{if(S.p==='anton'&&S.v!=='run')view()}).catch(()=>{const q=$('#anton');if(q)q.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Dafür braucht der Planer einmal Internet.</p></div>'})}
 
@@ -755,7 +755,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=385be508');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=1f1804ae');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -944,7 +944,7 @@ function aktivieren(id,name,y){const k=K(id),T=satz(),alt=klasseJahr(id),{arch,.
   let c={d:'',z:''};const themen=TH.filter(t=>t.k===id).sort((a,b)=>(a.von||'9').localeCompare(b.von||'9'));
   for(const t of[...themen,null]){const L=ST.filter(s=>s.k===id&&(t?s.th===t.n:!themen.some(x=>x.n===s.th))).sort(by);let von=t?.von?plus(t.von,dn):null;
     if(t){let bis=t.von?plus(t.bis||t.von,dn):'';if(von){von=schultag(k2,von);if(bis<von)bis=von}T.setz('themen',t.id,{...pur(t),von:von||'',bis,p:''})}
-    for(const s of L){const{erl,nach,hn,wn,cl,...d}=pur(s),ab=von&&von>c.d?{d:von,z:''}:c.d?c:{d:plus(s.d,dn),z:''},q=hatZeiten(k2)?slotNach(k2,ab.d,ab.z):{d:plus(s.d,dn),z:s.z,bis:s.bis||''};if(!q)continue;T.setz('stunden',s.id,{...d,...q,html:hs.get(s.id)||''});c=q}
+    for(const s of L){const{erl,nach,hn,wn,cl,ge,...d}=pur(s),ab=von&&von>c.d?{d:von,z:''}:c.d?c:{d:plus(s.d,dn),z:''},q=hatZeiten(k2)?slotNach(k2,ab.d,ab.z):{d:plus(s.d,dn),z:s.z,bis:s.bis||''};if(!q)continue;T.setz('stunden',s.id,{...d,...q,html:hs.get(s.id)||''});c=q}
     if(t){const w=new Map();for(const s of L)if(s.html){const m=montag(s.d);w.set(m,[...(w.get(m)||[]),s])}for(const[m,l]of w){const n=new Map();for(const s of l)n.set(s.html,(n.get(s.html)||0)+1);const h=[...n].sort((a,b)=>b[1]-a[1])[0][0];setzW(T,id,t.n,m,h);for(const s of l)if(s.html===h)T.setz('stunden',s.id,{...pur(s),html:''})}
       for(const d of DT.filter(d=>d.k===id&&d.th===t.n&&d.mo))T.setz('dateien',d.id,{...pur(d),mo:montag(plus(d.mo,dn))})}}
   T.fertig(`Die ${kl(kz(name))} ist wieder da, alle Stunden liegen im Schuljahr ${jahrT(y)}.`)}
@@ -1013,7 +1013,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)wachBleiben()});
 /* Dateien der nächsten Tage vorab auf das Gerät holen, damit die Stunde auch ohne WLAN läuft */
 let holtVor=false;
 let teileDa=false;
-async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=385be508','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
+async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=1f1804ae','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
 async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===false)return;holtVor=true;try{const t=heute(),b=plus(t,DD(t).getDay()>=4?5:3);
   for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i);await teile()}catch(q){}finally{holtVor=false}}
 /* Stunde starten: schmale Leiste und Vollbild */
@@ -1184,7 +1184,7 @@ document.addEventListener('click',v=>{
   else if('last' in d){if(S.last!=null)go(S.last)}
   else if('rail' in d){mob.matches?dr=!dr:S.open=!S.open;side()}
   else if('full' in d){imVoll()?vollAus():vollAn()}
-  else if('end' in d){if(endeT)endeMerken();schlafDarf();if(imVoll())vollAus();stop();standSichern();dr=false;S.v='home';S.open=S.vor??true;Object.values(BL).forEach(b=>b.ende());BL={};$('#stage').innerHTML='';view()}
+  else if('end' in d){if(endeT)endeMerken();schlafDarf();if(imVoll())vollAus();stop();standSichern();dr=false;S.v='home';S.open=S.vor??true;Object.values(BL).forEach(b=>b.ende());BL={};$('#stage').innerHTML='';view();MX.nachStunde(S.id)}
   else if('chk' in d)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   else if(d.z)aktiv()?.zoom(d.z==='s'?'s':+d.z);
   else if(b.closest('#side')&&d.t){if(d.t==='go')tick?stop():startT();else if(+d.t)zeit(+d.t);else{stop();left=soll;clk()}}
@@ -1223,7 +1223,7 @@ let zuletzt=0;const vorab1=()=>setTimeout(vorab,1500);
 function neuAnmelden(){if(S.v==='run'){verb='offline';return}$('#app').hidden=true;$('#login').hidden=false;$('#l-h').hidden=false;$('#l-h').textContent='Bitte melde dich neu an. Deine Änderungen sind noch auf diesem Gerät.'}
 async function start(){
   $('#login').hidden=true;$('#app').hidden=false;
-  uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null;tonAn=await speicher.lokal.hole('ton')!==false}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();await muellWeg();await korbAlt();autoSicher();
+  uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null;tonAn=await speicher.lokal.hole('ton')!==false}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();await muellWeg();await korbAlt();autoSicher();speicher.teilen.alte().catch(()=>{});
 }
 /* Die Startseite geht mit der Uhr: neue Stunde, neuer Tag */
 let zeitS=null;
@@ -1243,7 +1243,7 @@ $('#lf').onsubmit=async v=>{v.preventDefault();const b=$('#l-b'),h=$('#l-h');b.d
   try{await speicher.anmelden($('#l-m').value.trim(),$('#l-p').value,$('#l-f').checked);$('#l-p').value='';await speicher.start();start()}
   catch(q){h.hidden=false;h.textContent=/invalid|credentials/i.test(q.message||'')?'E-Mail oder Passwort stimmt nicht.':/fetch|network|load failed/i.test(q.message||'')?'Keine Verbindung zu Supabase. Prüfe das Internet. Nach langer Pause musst du das Projekt in Supabase vielleicht erst wieder starten.':'Anmelden ging nicht: '+(q.message||'unbekannter Fehler')}b.disabled=false};
 const hin=(o,zeig)=>{S.cal=null;Object.assign(S,{p:false,sel:null,...o});if(zeig){view();$('#pre').scrollTop=0}};
-MX.start({$,e,ic,S,K,D_,kl,kz,tn,anz,fmt,long,DD,plus,montag,heute,spanne,uhrK,nid,pur,satz,save,by,sk,vb,akt,istV,sortK,say,zweimal,view,hin,speicher,vormerken,schulfrei,slotNach,hatZeiten,zeitenW,schultag,htmlVon,tdoc,ordner,wochen,setzW,leerS,eintr,plan,themaAm,themaT,naechsterT,geheim,istLoe,nv,kern,abNr,titelAus,vorn,lat,
+MX.start({$,e,ic,S,STAND,K,D_,kl,kz,tn,anz,fmt,long,DD,plus,montag,heute,spanne,uhrK,nid,pur,satz,save,by,sk,vb,akt,istV,sortK,say,zweimal,view,hin,speicher,vormerken,schulfrei,slotNach,hatZeiten,zeitenW,schultag,htmlVon,tdoc,ordner,wochen,setzW,leerS,eintr,plan,themaAm,themaT,naechsterT,geheim,istLoe,nv,kern,abNr,titelAus,vorn,lat,
   anton:antonHole,schubladeZu:()=>{if(mob.matches&&dr){dr=false;side()}},KL:()=>KL,ST:()=>ST,TH:()=>TH,WC:()=>WC,DT:()=>DT});
 try{if(await speicher.start())start();else $('#login').hidden=false}catch(q){$('#login').hidden=false}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
