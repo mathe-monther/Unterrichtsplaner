@@ -411,6 +411,9 @@ export function auswahl({stunden=[],thema='',vorher=[],danach=[],davor=[],fruehe
   if(aus.length<n){const A=karte([],'',[...frueher,...vorher]),da=new Set(aus.map(r=>r.id));waehle(frei.filter(r=>!da.has(r.id)&&A[r.w[0]]&&!F.some(t=>t[r.w[0]]?.j>=2)).map(r=>({r,p:punkte(r,A,stufe).p,alt:true})).filter(q=>q.p>.1))}
   if(aus.length<Math.min(n,2)){n=2;waehle(REIHEN.filter(r=>weg.has(r.id)&&stufeF(r.g,stufe)>0).map(r=>({r,p:punkte(r,T,stufe).p,da:true})).filter(q=>q.p>.3))}
   return aus}
+/* Alles, was zur Woche passt, für die Aufklappliste: Passendes, Wiederholung und schon Verwendetes */
+export function liste(o){const l=auswahl({...o,n:20}).filter(r=>!r.da),andere=new Set(REIHEN.filter(r=>!o.weg.has(r.id)).map(r=>r.id));
+  return[l.filter(r=>!r.alt),l.filter(r=>r.alt),o.weg.size?auswahl({...o,weg:andere,frueher:[],n:12}).filter(r=>!r.da):[]]}
 /* Gehört ein hochgeladenes Ergebnis zu dieser Reihe? Der Dateiname nennt Titel und Kurs. */
 const glatt=s=>norm(s).replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u');
 export const istReihe=(r,titel,datei)=>{const t=glatt(r.n.replace(/^[^:]*: /,'')),f=glatt(datei),k=norm(r.id.split('/')[0]);return(glatt(titel)===t||f.startsWith('report '+t+' '))&&(!/mathematik \d/.test(f)||f.includes(k))};
