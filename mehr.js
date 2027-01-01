@@ -4,8 +4,7 @@ let A,$,e,ic,M={};
 export function start(a){A=a;({$,e,ic}=a);zieher();
   document.addEventListener('click',v=>{if(!v.target.closest?.('#fly,[data-mx="fly"]'))flyZu()});
   addEventListener('blur',flyZu);
-  $('#dmx').addEventListener('close',()=>{if(M.u)URL.revokeObjectURL(M.u);if(!M.laeuft)M={};$('#dmx').innerHTML=''});
-  $('#dmx').addEventListener('cancel',v=>{if(M.laeuft)v.preventDefault()});
+  $('#dmx').addEventListener('close',()=>{M.stopp=true;M={};$('#dmx').innerHTML=''});
   $('#dmx').addEventListener('input',v=>{if(v.target.closest('[data-neu]')&&M.f)fertig('');if(v.target.dataset.nach)NACH[v.target.dataset.nach]?.()})}
 const dlg=h=>{const d=$('#dmx');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0},zu=()=>$('#dmx').close();
 const kn=(mx,t,ab='Abbrechen')=>`<div class="acts">${t?`<button class="btn" type="button" data-mx="${mx}" id="mx-ok">${t}</button>`:''}<button class="btn lite" type="button" data-close>${ab}</button></div>`;
@@ -36,15 +35,16 @@ const lib=()=>import('./lib/pdf-lib.js'),A4=[595.28,841.89];
 const bytes=async d=>new Uint8Array(await(await A.speicher.datei(d.id)).arrayBuffer());
 /* Legt ein Blatt n-mal in das PDF. Inhalte liegen nur einmal in der Datei, sie bleibt also klein. */
 async function legeEin(P,doc,d,n,beids){const b=await bytes(d);
-  if(d.t==='pdf'){const q=await P.load(b,{ignoreEncryption:true}),m=q.getPageCount(),s=await doc.copyPages(q,Array.from({length:m*n},(_,i)=>i%m));
+  if(d.t==='pdf'){const q=await P.load(b,{ignoreEncryption:true});if(q.isEncrypted)throw new Error('gesperrt');const m=q.getPageCount(),s=await doc.copyPages(q,Array.from({length:m*n},(_,i)=>i%m));
     s.forEach((p,i)=>{doc.addPage(p);if(beids&&m%2&&i%m===m-1)doc.addPage([p.getWidth(),p.getHeight()])});return}
   let g;if(b[0]===0x89)g=await doc.embedPng(b);else if(b[0]===0xff)g=await doc.embedJpg(b);
   else{const q=await createImageBitmap(new Blob([b])),c=document.createElement('canvas');c.width=q.width;c.height=q.height;c.getContext('2d').drawImage(q,0,0);g=await doc.embedPng(c.toDataURL('image/png'))}
   const v=Math.min(515/g.width,760/g.height);for(let i=0;i<n;i++){const s=doc.addPage(A4);s.drawImage(g,{x:(A4[0]-g.width*v)/2,y:A4[1]-40-g.height*v,width:g.width*v,height:g.height*v});if(beids)doc.addPage(A4)}}
-function fertig(t,f){status(t);const q=$('#mx-f');if(!q)return;if(M.u)URL.revokeObjectURL(M.u);M.u=M.f=null;q.hidden=!f;$('#mx-ok').hidden=!!f;if(!f)return;
-  M.f=f;M.u=URL.createObjectURL(f);for(const a of q.querySelectorAll('a'))a.href=M.u;q.querySelectorAll('[download]').forEach(a=>a.download=f.name);const s=q.querySelector('[data-mx=teil]');s.hidden=!navigator.canShare?.({files:[f]})}
-/* Solange das PDF entsteht, bleibt das Fenster offen */
-async function arbeite(f){const b=$('#mx-ok');b.disabled=true;M.laeuft=true;try{await f()}catch(q){console.error(q);status('Das hat nicht geklappt. Bitte prüfe das Internet und versuche es noch einmal.')}finally{M.laeuft=false;const c=$('#mx-ok');if(c)c.disabled=false}}
+function fertig(t,f){status(t);const q=$('#mx-f');if(!q)return;M.u=M.f=null;q.hidden=!f;$('#mx-ok').hidden=!!f;if(!f)return;
+  /* Die Adresse bleibt eine Stunde gültig, auch wenn das Fenster zu ist: das PDF ist vielleicht noch in einem Tab offen */
+  const u=M.u=URL.createObjectURL(f);M.f=f;setTimeout(()=>URL.revokeObjectURL(u),36e5);for(const a of q.querySelectorAll('a'))a.href=M.u;q.querySelectorAll('[download]').forEach(a=>a.download=f.name);const s=q.querySelector('[data-mx=teil]');s.hidden=!navigator.canShare?.({files:[f]})}
+/* Eine Arbeit nach der anderen. m gehört zu diesem Fenster: Wird es geschlossen, meldet sich die Arbeit nicht mehr. */
+async function arbeite(f){const b=$('#mx-ok'),m=M;if(b.disabled)return;b.disabled=true;const sag=t=>{if(m===M)status(t)},gib=(t,d)=>{if(m===M)fertig(t,d)};try{await f(sag,gib,m)}catch(q){if(!m.stopp)console.error(q);sag('Das hat nicht geklappt. Bitte prüfe das Internet und versuche es noch einmal.')}finally{b.disabled=false}}
 const dat=t=>t.replace(/[^\wäöüÄÖÜß-]+/g,'-').replace(/^-+|-+$/g,'');
 
 /* ---------- Blätter zählen ---------- */
@@ -56,7 +56,7 @@ const leicht=d=>/^fl/i.test(A.nv(d));
 /* N Schüler, davon F mit dem FL-Blatt */
 export function anzahl(g,N,F){const fl=g.l.filter(leicht),n=g.l.filter(d=>!leicht(d));
   if(!fl.length)return{l:n.map(d=>[d,N]),ohne:F>0&&n.some(d=>A.nv(d))};
-  if(!n.length)return{l:fl.map(d=>[d,F]),nur:!F};
+  if(!n.length)return{l:fl.map(d=>[d,F]),nur:F<N};
   return{l:[...n.map(d=>[d,N-F]),...fl.map(d=>[d,F])]}}
 function druckDlg(wo){const[art,i]=[wo.slice(0,1),wo.slice(2)],s=art==='s'?A.ST().find(q=>q.id===i):null,kid=s?s.k:A.S.k,k=A.K(kid),th=s?s.th:art==='t'?i:null,t=A.heute(),q=k.dr||{};
   const L=A.ST().filter(x=>x.k===kid&&!x.lek&&x.erl!==2&&x.ab.some(a=>A.D_(a))&&(!th||x.th===th)).sort(A.by),O=[],ab=L.filter(x=>x.d>=t),mo=[...new Set((th?L:ab).map(x=>A.montag(x.d)))],ids=l=>[...new Set(l.flatMap(x=>A.vorn(x.ab)))];
@@ -72,15 +72,15 @@ function druckDlg(wo){const[art,i]=[wo.slice(0,1),wo.slice(2)],s=art==='s'?A.ST(
     <div class="zwei"><label>Schüler<input id="mx-n" type="number" inputmode="numeric" min="1" max="60" value="${q.n||''}" placeholder="26"></label><label>Davon FL oder FLuM<input id="mx-fl" type="number" inputmode="numeric" min="0" max="60" value="${q.f??''}" placeholder="0"></label></div>
     <label class="hk" for="mx-b"><input type="checkbox" id="mx-b" ${q.b?'checked':''}><span>Ich drucke beidseitig<small>Jedes Blatt fängt dann auf einer neuen Vorderseite an.</small></span></label></div>
     <p id="mx-s" role="status"></p><div id="mx-f" hidden><a class="btn" target="_blank" rel="noopener">Öffnen und drucken</a><a class="btn lite" download>Speichern</a><button class="btn lite" type="button" data-mx="teil">Teilen</button></div>${kn('druckp','PDF erstellen','Schließen')}`)}
-const drucke=()=>arbeite(async()=>{const N=zahl('#mx-n',0,60),F=Math.min(N,zahl('#mx-fl',0,60)),b=$('#mx-b').checked,k=A.K(M.kid),G=gruppen(M.O[+$('#mx-w').value][1]);
-  if(!N){$('#mx-n').focus();return status('Trage ein, wie viele Schüler in der Klasse sind.')}
+const drucke=()=>arbeite(async(sag,gib,m)=>{const N=zahl('#mx-n',0,60),F=Math.min(N,zahl('#mx-fl',0,60)),b=$('#mx-b').checked,k=A.K(M.kid),G=gruppen(M.O[+$('#mx-w').value][1]);
+  if(!N){$('#mx-n').focus();return sag('Trage ein, wie viele Schüler in der Klasse sind.')}
   $('#mx-fl').value=F;if(JSON.stringify(k.dr)!==JSON.stringify({n:N,f:F,b}))A.save('klassen',k.id,{...A.pur(k),dr:{n:N,f:F,b}});
-  const{PDFDocument:P}=await lib(),doc=await P.create(),ohne=[],nur=[],fehlt=[],web=[];doc.setTitle('Arbeitsblätter '+name(k));let m=0;
-  for(const g of G){status(`Blatt ${++m} von ${G.length} …`);const a=anzahl(g,N,F);if(a.ohne)ohne.push(g.t);if(a.nur)nur.push(g.t);
-    for(const[d,n]of a.l){if(!n)continue;if(d.t==='html'){web.push(d.n);continue}try{await legeEin(P,doc,d,n,b)}catch(q){console.warn(q);fehlt.push(d.n)}}}
-  const z=doc.getPageCount();if(!z)return status(fehlt.length?`Diese Dateien fehlen: ${fehlt.join(', ')}. Dafür brauchst du Internet.`:'Hier gibt es nichts zu drucken.');
+  const{PDFDocument:P}=await lib(),doc=await P.create(),ohne=[],nur=[],fehlt=[],web=[],zuP=[];doc.setTitle('Arbeitsblätter '+name(k));let nr=0;
+  for(const g of G){if(m.stopp)return;sag(`Blatt ${++nr} von ${G.length} …`);const a=anzahl(g,N,F);if(a.ohne)ohne.push(g.t);if(a.nur)nur.push(g.t);
+    for(const[d,n]of a.l){if(!n)continue;if(d.t==='html'){web.push(d.n);continue}try{await legeEin(P,doc,d,n,b)}catch(q){(/gesperrt|parse|invalid|PDF/i.test(q?.message)?zuP:fehlt).push(d.n)}}}
+  if(m.stopp)return;const z=doc.getPageCount();if(!z)return sag(fehlt.length?`Diese Dateien fehlen: ${fehlt.join(', ')}. Dafür brauchst du Internet.`:zuP.length?`Diese Dateien sind geschützt oder beschädigt: ${zuP.join(', ')}. Drucke sie bitte einzeln.`:'Hier gibt es nichts zu drucken.');
   const f=new File([await doc.save()],`${dat(k.n)}_${dat(G.length>1?G[0].t+' bis '+G.at(-1).t:G[0].t)}.pdf`,{type:'application/pdf'});
-  fertig(`Fertig, ${z===1?'1 Seite':z+' Seiten'}.`+(ohne.length?` Kein FL-Blatt gibt es bei ${ohne.join(', ')}. Dort liegt das normale Blatt ${N}-mal.`:'')+(nur.length?` Nur als FL-Blatt gibt es ${nur.join(', ')}.`:'')+(web.length?` HTML-Seiten kann ich nicht drucken: ${web.join(', ')}.`:'')+(fehlt.length?` Es fehlt: ${fehlt.join(', ')}.`:''),f)});
+  gib(`Fertig, ${z===1?'1 Seite':z+' Seiten'}.`+(ohne.length?` Kein FL-Blatt gibt es bei ${ohne.join(', ')}. Dort liegt das normale Blatt ${N}-mal.`:'')+(nur.length?` Nur als FL-Blatt gibt es ${nur.join(', ')}. Für die anderen Schüler ist dort nichts dabei.`:'')+(web.length?` HTML-Seiten kann ich nicht drucken: ${web.join(', ')}.`:'')+(fehlt.length?` Es fehlt: ${fehlt.join(', ')}. Dafür brauchst du Internet.`:'')+(zuP.length?` Geschützt oder beschädigt, bitte einzeln drucken: ${zuP.join(', ')}.`:''),f)});
 
 /* ---------- Nachholzettel ---------- */
 function zettelDlg(id){const s=A.ST().find(q=>q.id===id),k=A.K(s.k),mo=A.montag(s.d),W=A.ST().filter(x=>x.k===s.k&&A.montag(x.d)===mo&&x.erl!==2&&A.sk(x)<=A.sk(s)).sort(A.by),V=A.ST().filter(x=>x.k===s.k&&x.d>=A.plus(mo,-7)&&x.erl!==2&&A.sk(x)<=A.sk(s)).sort(A.by);
@@ -95,14 +95,14 @@ const link=t=>{try{const u=new URL(t.trim());return u.protocol==='https:'?u.href
 const itlMerken=()=>{const k=A.K(M.kid),u=$('#mx-i').value.trim(),l=link(u);if(u&&!l)return null;if((k.itl||'')!==l)A.save('klassen',k.id,{...A.pur(k),itl:l});return l};
 function its(){const l=itlMerken();if(!l){const d=$('#dmx details');d.open=true;$('#mx-i').focus();return status(l===null?'Der Link muss mit https:// anfangen.':'Trage unten einmal den Link zu deinem Kurs ein.')}
   const a=document.createElement('a');a.href=M.u;a.download=M.f.name;a.click();open(l,'_blank','noopener');status(`Gespeichert als „${M.f.name}“. Ziehe die Datei jetzt in deinen Kurs.`)}
-const zettel=()=>arbeite(async()=>{itlMerken();const L=M.O[+$('#mx-w').value][1],v=$('#mx-v')?.value||'',bis=$('#mx-d').value,k=A.K(M.kid),{PDFDocument:P,StandardFonts:F,rgb}=await lib(),doc=await P.create(),n=await doc.embedFont(F.Helvetica),f=await doc.embedFont(F.HelveticaBold),pet=rgb(.12,.29,.31),gr=rgb(.35,.41,.42),fehlt=[];status('Das PDF wird erstellt …');
+const zettel=()=>arbeite(async(sag,gib,m)=>{itlMerken();const L=M.O[+$('#mx-w').value][1],v=$('#mx-v')?.value||'',bis=$('#mx-d').value,k=A.K(M.kid),{PDFDocument:P,StandardFonts:F,rgb}=await lib(),doc=await P.create(),n=await doc.embedFont(F.Helvetica),f=await doc.embedFont(F.HelveticaBold),pet=rgb(.12,.29,.31),gr=rgb(.35,.41,.42),fehlt=[];sag('Das PDF wird erstellt …');
   doc.setTitle('Nachholzettel '+name(k));let p=doc.addPage(A4),y=775;const X=62,B=471;
   const tag=d=>A.fmt(d,DK).replace(/\. /g,'.\u00a0');const zeile=(t,{g=12,fo=n,c=rgb(0,0,0),x=X,ab=5}={})=>{for(const abs of A.lat(t).split('\n')){let z='';const raus=()=>{if(y<62){p=doc.addPage(A4);y=775}p.drawText(z,{x,y,size:g,font:fo,color:c});y-=g*1.42;z=''};
       for(let w of abs.split(' ')){while(fo.widthOfTextAtSize(w,g)>B-(x-X)){let m=w.length;while(fo.widthOfTextAtSize(w.slice(0,m),g)>B-(x-X))m--;if(z)raus();z=w.slice(0,m);raus();w=w.slice(m)}if(z&&fo.widthOfTextAtSize(z+' '+w,g)>B-(x-X))raus();z=z?z+' '+w:w}raus()}y-=ab};
   zeile('Nachholzettel',{g:25,fo:f,c:pet,ab:3});zeile(name(k)+', '+k.f,{g:13,c:gr,ab:16});
   p.drawText('Name:',{x:X,y,size:12,font:f});p.drawLine({start:{x:X+44,y:y-3},end:{x:X+300,y:y-3},thickness:.8,color:gr});y-=34;
   zeile(L.length>1?'Du hast gefehlt. Das haben wir in den Stunden gemacht:':'Du hast gefehlt. Das haben wir in der Stunde gemacht:',{ab:10});
-  const bl=new Map();
+  const bl=new Map(),zuP=[];
   for(const s of L){if(y<150){p=doc.addPage(A4);y=775}zeile(tag(s.d),{g:13.5,fo:f,c:pet,ab:1});
     if(s.lek)zeile(`${s.lek}${s.lt?': '+s.lt:''}. Sprich mich an, damit wir einen Termin zum Nachschreiben finden.`,{ab:12});
     else{zeile('Thema: '+A.themaT(s)+(s.th&&s.th!==A.themaT(s)?' ('+s.th+')':''),{ab:1});
@@ -111,8 +111,8 @@ const zettel=()=>arbeite(async()=>{itlMerken();const L=M.O[+$('#mx-w').value][1]
       const nx=A.naechsterT(s);if(s.hn)zeile('Hausaufgabe: '+s.hn+(nx?` (bis ${tag(nx.d)})`:''),{ab:1});y-=11}}
   if(y<150){p=doc.addPage(A4);y=775}
   if(bl.size||L.some(s=>s.hn)){zeile('Deine Aufgabe',{g:13.5,fo:f,c:pet,ab:1});zeile((bl.size?'Bearbeite '+(bl.size>1?'die Arbeitsblätter':'das Arbeitsblatt')+(L.some(s=>s.hn)?' und die Hausaufgabe':''):'Mach die Hausaufgabe')+(bis?` und zeig mir alles bis ${tag(bis)}.`:' und zeig mir danach alles.')+' Wenn du etwas nicht verstehst, frag mich.')}
-  for(const d of bl.values())try{await legeEin(P,doc,d,1,false)}catch(q){console.warn(q);fehlt.push(d.n)}
-  const z=doc.getPageCount();fertig(`Fertig, ${z===1?'1 Seite':z+' Seiten'}.`+(fehlt.length?` Es fehlt: ${fehlt.join(', ')}. Dafür brauchst du Internet.`:''),new File([await doc.save()],`Nachholzettel_${dat(k.n)}_${L.at(-1).d}.pdf`,{type:'application/pdf'}))});
+  for(const d of bl.values())try{await legeEin(P,doc,d,1,false)}catch(q){(/gesperrt|parse|invalid|PDF/i.test(q?.message)?zuP:fehlt).push(d.n)}
+  const z=doc.getPageCount();gib(`Fertig, ${z===1?'1 Seite':z+' Seiten'}.`+(fehlt.length?` Es fehlt: ${fehlt.join(', ')}. Dafür brauchst du Internet.`:'')+(zuP.length?` Geschützt oder beschädigt, bitte einzeln mitgeben: ${zuP.join(', ')}.`:''),new File([await doc.save()],`Nachholzettel_${dat(k.n)}_${L.at(-1).d}.pdf`,{type:'application/pdf'}))});
 
 /* ---------- Notiz ---------- */
 const notizDlg=id=>{const s=A.ST().find(q=>q.id===id);M={...M,id};dlg(`<h2 id="dmxt">Notiz für mich</h2><p class="mxp">${e(s.st)}. Die Notiz steht bei der Stunde und kommt mit, wenn du das Thema später kopierst.</p><textarea id="mx-t" rows="3" maxlength="500" aria-label="Notiz" placeholder="z. B. AB04 war zu lang, nächstes Mal nur Aufgabe 1 bis 3">${e(s.nz||'')}</textarea>${kn('notizp','Speichern')}`);$('#mx-t').focus()};
@@ -125,7 +125,7 @@ const alleN=d=>d?.l?.length?d.l:Array.from({length:d?.num||0},(_,i)=>String(i+1)
 export function kurzeNamen(l){const erster=t=>(t.includes(',')?t.split(',')[1]:t.trim().split(/\s+/)[0])||'',v=l.map(q=>({...q,first:(q.first||erster(q.display||'')).trim()})).map(q=>({v:q.first.replace(/\s+/g,' '),n:(q.last||(q.display||'').replace(/,/g,' ').trim().split(/\s+/).filter(w=>w!==q.first).at(-1)||'').trim()})).filter(q=>q.v),z=new Map();for(const q of v)z.set(q.v.toLowerCase(),(z.get(q.v.toLowerCase())||0)+1);
   const da=new Map();return v.map(q=>{let t=z.get(q.v.toLowerCase())>1&&q.n&&q.n!==q.v?`${q.v} ${q.n[0]}.`:q.v;const m=(da.get(t)||0)+1;da.set(t,m);return m>1?`${t} ${m}`:t})}
 async function namenDlg(kid){const k=A.K(kid),d=await lade(kid),an=(await A.speicher.lokal.hole('anton:'+kid).catch(()=>null))?.roster?.students||[];M={...M,kid,d,an};const n=d.l.length;
-  dlg(`<h2 id="dmxt">Namen für den Zufall</h2><p class="mxp">${e(name(k))}: ${n?`${n===1?'1 Name':n+' Namen'} gespeichert.`:d.num?`Nummern 1 bis ${d.num}.`:'noch keine Namen.'} Übernommen werden nur die Vornamen. Sie bleiben auf diesem Gerät und kommen nicht ins Konto.</p>
+  dlg(`<h2 id="dmxt">Namen für den Zufall</h2><p class="mxp">${e(name(k))}: ${n?`${n===1?'1 Name':n+' Namen'} gespeichert.`:d.num?`Nummern 1 bis ${d.num}.`:'noch keine Namen.'} Übernommen werden nur die Vornamen. Sie bleiben auf diesem Gerät und kommen nicht ins Konto. Abmelden löscht sie.</p>
     <div class="bs"><button class="btn" type="button" data-mx="nwahl">${n?'Andere Datei wählen':'Datei wählen'}</button>${an.length?`<button class="btn lite" type="button" data-mx="nanton">Aus der ANTON-Liste (${an.length})</button>`:''}</div><small>Excel, CSV oder Text, zum Beispiel deine Klassenliste.</small>
     <details class="mxd"><summary>${n?'Namen ansehen oder ändern':'Namen selbst eintippen'}</summary><textarea id="mx-t" rows="8" aria-label="Namen, einer pro Zeile" placeholder="Ein Name pro Zeile">${e(d.l.join('\n'))}</textarea></details>
     <details class="mxd" ${!n&&d.num?'open':''}><summary>Lieber ohne Namen, nur mit Nummern</summary><label for="mx-n">Nummern 1 bis</label><input id="mx-n" type="number" inputmode="numeric" min="0" max="60" value="${d.num||''}" placeholder="26"></details>
@@ -169,8 +169,8 @@ const LAGE=[];
 /* Beide Kästchen lassen sich dorthin ziehen, wo auf dem Blatt nichts steht */
 function zieher(){for(const[id,x0,y0]of[['kz',1,1],['af',1,0]]){const q=$('#'+id),setz=(x,y)=>{q.style.left=x*100+'%';q.style.top=y*100+'%';q.style.translate=`${-x*100}% ${-y*100}%`};let g=null,war=false,ort=[x0,y0];setz(x0,y0);LAGE.push(()=>A.speicher.lokal.hole('ort-'+id).then(o=>{if(o&&!g)setz(...(ort=o))}).catch(()=>{}));
     q.addEventListener('pointerdown',v=>{if(v.button)return;const r=q.getBoundingClientRect(),m=q.parentElement.getBoundingClientRect();war=false;g={x:v.clientX,y:v.clientY,l:r.left-m.left,t:r.top-m.top,w:m.width-r.width,h:m.height-r.height,id:v.pointerId};$('#stage').style.pointerEvents='none'});
-    document.addEventListener('pointermove',v=>{if(!g||v.pointerId!==g.id)return;const a=v.clientX-g.x,b=v.clientY-g.y;if(!war&&Math.hypot(a,b)<8)return;if(!war){war=true;q.classList.add('zieht')}ort=[[g.l+a,g.w],[g.t+b,g.h]].map(([p,w])=>w>0?Math.min(1,Math.max(0,p/w)):0);setz(...ort)});
-    for(const n of['pointerup','pointercancel'])document.addEventListener(n,()=>{if(!g)return;g=null;$('#stage').style.pointerEvents='';q.classList.remove('zieht');if(war){A.speicher.lokal.lege('ort-'+id,ort).catch(()=>{});setTimeout(()=>{war=false},60)}});
+    document.addEventListener('pointermove',v=>{if(!g||v.pointerId!==g.id)return;if(!v.buttons)return los();const a=v.clientX-g.x,b=v.clientY-g.y;if(!war&&Math.hypot(a,b)<8)return;if(!war){war=true;q.classList.add('zieht')}ort=[[g.l+a,g.w],[g.t+b,g.h]].map(([p,w])=>w>0?Math.min(1,Math.max(0,p/w)):0);setz(...ort)});
+    const los=()=>{if(!g)return;g=null;$('#stage').style.pointerEvents='';q.classList.remove('zieht');if(war){A.speicher.lokal.lege('ort-'+id,ort).catch(()=>{});setTimeout(()=>{war=false},60)}};for(const n of['pointerup','pointercancel'])document.addEventListener(n,los);
     q.addEventListener('click',v=>{if(war){v.stopPropagation();v.preventDefault()}},true)}}
 
 /* ---------- Wochenblick im Kalender ---------- */
@@ -195,17 +195,17 @@ function kopieDlg(vk,vt,zk){const ziel=A.sortK().filter(k=>k.id!==vk),quell=A.KL
   if(!ziel.length||!quell.length)return dlg(`<h2 id="dmxt">Thema kopieren</h2><p>Dafür brauchst du noch eine zweite Klasse${vt?'':' mit Themen'}.</p>${kn('','','Schließen')}`);
   const a=vk||quell[0].id;
   dlg(`<h2 id="dmxt">${vt?'Thema kopieren':'Thema holen'}</h2>${vt?`<p class="mxp">„${e(vt)}“ aus der ${e(name(A.K(vk)))}</p><label for="mx-z">Wohin</label><select id="mx-z" data-nach="ziel">${ziel.map(k=>`<option value="${e(k.id)}">${e(k.n)}, ${e(k.f)}</option>`).join('')}</select>`
-    :`<label for="mx-a">Aus welcher Klasse</label><select id="mx-a" data-nach="quelle">${quell.map(k=>`<option value="${e(k.id)}">${e(k.n)}, ${e(k.f)}${k.arch?' (Archiv)':''}</option>`).join('')}</select><label for="mx-h">Thema</label><select id="mx-h" data-nach="ziel">${themenVon(a).map(n=>`<option>${e(n)}</option>`).join('')}</select>`}
+    :`<label for="mx-a">Aus welcher Klasse</label><select id="mx-a" data-nach="quelle">${quell.map(k=>`<option value="${e(k.id)}">${e(k.n)}, ${e(k.f)}${k.arch?' (Archiv)':''}</option>`).join('')}</select><label for="mx-h">Thema</label><select id="mx-h" data-nach="ziel">${themenVon(a).map(n=>`<option value="${e(n)}">${e(n)}</option>`).join('')}</select>`}
     <label for="mx-d">Die erste Stunde ist am</label><input type="date" id="mx-d"><p id="mx-u" class="mxp"></p><p id="mx-s" role="status"></p>${kn('kopiep','Kopieren')}`);NACH.ziel()}
 const wahlK=()=>({vk:$('#mx-a')?.value||M.vk,vt:$('#mx-h')?.value||M.vt,zk:$('#mx-z')?.value||M.zk});
 /* Alles, was zum Thema gehört */
 function inhalt(vk,vt){const L=A.ST().filter(s=>s.k===vk&&s.th===vt&&!s.lek&&!A.leerS(s)).sort(A.by),W=A.WC().filter(w=>w.k===vk&&w.th===vt&&A.D_(w.html)),ids=new Set([...A.DT().filter(d=>d.k===vk&&d.th===vt).map(d=>d.id),...L.flatMap(s=>[...s.ab,...s.loe,s.html]),...W.map(w=>w.html)].filter(i=>A.D_(i)));return{L,W,ids:[...ids]}}
-NACH.quelle=()=>{$('#mx-h').innerHTML=themenVon($('#mx-a').value).map(n=>`<option>${e(n)}</option>`).join('');NACH.ziel()};
+NACH.quelle=()=>{$('#mx-h').innerHTML=themenVon($('#mx-a').value).map(n=>`<option value="${e(n)}">${e(n)}</option>`).join('');NACH.ziel()};
 NACH.ziel=()=>{const{vk,vt,zk}=wahlK(),{L,ids}=inhalt(vk,vt);$('#mx-d').value=beginn(zk,vt);$('#mx-u').textContent=`Kopiert werden ${A.anz(L.length)} und ${ids.length===1?'1 Datei':ids.length+' Dateien'}. Die ${name(A.K(vk))} bleibt, wie sie ist. Klassenarbeiten trägst du in der neuen Klasse selbst ein.`;$('#mx-ok').disabled=!L.length&&!ids.length};
-const kopiere=()=>arbeite(async()=>{const{vk,vt,zk}=wahlK(),von0=$('#mx-d').value,k2=A.K(zk);if(!von0)return status('Wähle ein Datum.');const{L,W,ids}=inhalt(vk,vt),alt=A.tdoc(vk,vt)||{},neu=new Map(),gut=[];
+const kopiere=()=>arbeite(async(sag,gib,m)=>{const{vk,vt,zk}=wahlK(),von0=$('#mx-d').value,k2=A.K(zk);if(!von0)return sag('Wähle ein Datum.');const{L,W,ids}=inhalt(vk,vt),alt=A.tdoc(vk,vt)||{},neu=new Map(),gut=[];
   /* Jede Datei bekommt ihre eigene Kopie. Löscht man sie in der einen Klasse, bleibt sie in der anderen. */
-  let i=0,m=0;const arb=async()=>{while(i<ids.length){const a=ids[i++],b=A.nid()+i;gut.push(b);await A.speicher.dateiKopie(a,b);neu.set(a,b);status(`Datei ${++m} von ${ids.length} …`)}};
-  const r=await Promise.allSettled([1,2,3,4].map(arb));if(r.some(q=>q.status==='rejected')){A.speicher.dateienWeg(gut).catch(()=>A.vormerken(gut));return status('Nicht alle Dateien konnten kopiert werden, deshalb ist nichts geändert. Bitte prüfe das Internet und versuche es noch einmal.')}
+  let i=0,nr=0;const arb=async()=>{while(i<ids.length){if(m.stopp)throw new Error('stopp');const a=ids[i++],b=A.nid()+i;gut.push(b);await A.speicher.dateiKopie(a,b);neu.set(a,b);sag(`Datei ${++nr} von ${ids.length} …`)}};
+  const r=await Promise.allSettled([1,2,3,4].map(arb));if(m.stopp||r.some(q=>q.status==='rejected')){A.speicher.dateienWeg(gut).catch(()=>A.vormerken(gut));return sag('Nicht alle Dateien konnten kopiert werden, deshalb ist nichts geändert. Bitte prüfe das Internet und versuche es noch einmal.')}
   const da=A.tdoc(zk,vt),voll=A.ST().some(s=>s.k===zk&&s.th===vt&&!A.leerS(s))||A.DT().some(d=>d.k===zk&&d.th===vt);let n=vt;if(voll){n=`${vt} (${A.kz(A.K(vk).n)})`;for(let x=2;themenVon(zk).includes(n);x++)n=`${vt} (${A.kz(A.K(vk).n)}, ${x})`}
   let von=A.schultag(k2,von0);const T=A.satz(),q=voll?null:planVon(k2,vt),zeiten=A.hatZeiten(k2),vmo=A.wochen(vk,vt).map(w=>w.mo),dn=L.length?Math.round((A.DD(A.montag(von))-A.DD(A.montag(L[0].d)))/864e5):0,hs=new Map(L.map(s=>[s.id,neu.get(A.htmlVon(s)?.id)||''])),woche=d=>A.plus(A.montag(von),7*Math.max(0,vmo.indexOf(d)));
   const id=!voll&&da?.id||A.nid()+'t',basis=voll||!da?{k:zk,n,b:alt.b||'',p:q?.id||'',wo:alt.wo||0,lek:alt.lek||'',info:''}:A.pur(da);
@@ -220,7 +220,7 @@ const kopiere=()=>arbeite(async()=>{const{vk,vt,zk}=wahlK(),von0=$('#mx-d').valu
   for(const[mo,l]of we){const z=new Map();for(const[,y]of l)if(y.html)z.set(y.html,(z.get(y.html)||0)+1);const h=[...z].sort((a,b)=>b[1]-a[1])[0]?.[0];if(!h)continue;A.setzW(T,zk,n,mo,h);for(const[sid,y]of l)if(y.html===h)T.setz('stunden',sid,{...y,html:''})}
   const benutzt=new Set(hs.values());for(const w of W)if(!benutzt.has(neu.get(w.html))){const mo=woche(w.mo);if(!A.WC().some(x=>x.k===zk&&x.th===n&&x.mo===mo&&x.html))A.setzW(T,zk,n,mo,neu.get(w.html))}
   const le=N.length?N.at(-1)[1].d:alt.von&&alt.bis?A.plus(von,Math.round((A.DD(alt.bis)-A.DD(alt.von))/864e5)):'',bis=[le,q?.bis>=von?q.bis:'',!voll&&da?.bis>=von?da.bis:''].sort().at(-1);T.setz('themen',id,{...basis,von,bis});
-  const naeh=A.TH().find(x=>x.k===zk&&x.id!==id&&x.von&&x.von<=bis&&(x.bis||x.von)>=von);M.laeuft=false;zu();A.hin({k:zk,f:n});
+  const naeh=A.TH().find(x=>x.k===zk&&x.id!==id&&x.von&&x.von<=bis&&(x.bis||x.von)>=von);zu();A.hin({k:zk,f:n});
   await T.fertig(`„${n}“ ist jetzt in der ${name(k2)}, ab ${A.fmt(von,DK)}.`+(N.length<L.length?` ${A.anz(L.length-N.length)} hatten keinen Platz mehr.`:'')+(naeh?` Es überschneidet sich mit „${naeh.n}“.`:''))});
 
 /* ---------- Klicks ---------- */

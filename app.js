@@ -1,6 +1,6 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=1a4f427e';
-import*as MX from'./mehr.js?v=1a4f427e';
+import{speicher}from'./speicher.js?v=385be508';
+import*as MX from'./mehr.js?v=385be508';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={wuerfel:'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',p1:'M12 4.5a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 0 0 0-6.6zM5.5 20c0-4 2.8-6 6.5-6s6.500 2 6.500 6',p2:'M8 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM16 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM2.500 19.500c0-3.600 2.300-5.300 5.500-5.300 1.700 0 3.100.5 4 1.400.9-.9 2.300-1.400 4-1.400 3.200 0 5.500 1.700 5.500 5.300',p3:'M12 3.500a2.700 2.700 0 1 0 0 5.400a2.700 2.700 0 0 0 0-5.400zM5.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM18.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7 20c0-5 1.800-7.500 5-7.500s5 2.500 5 7.500M1.800 20c0-3 1.300-4.600 3.700-4.600M22.200 20c0-3-1.300-4.600-3.700-4.600',stern:'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z',menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',schloss:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -568,7 +568,7 @@ function pre(){
 
 /* ---------- ANTON: eigenes Modul, wird erst geladen, wenn man es öffnet ---------- */
 let AN=null;
-const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=1a4f427e');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
+const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=385be508');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
 function antonSeite(){const P0=$('#pre'),y=P0.scrollTop;if(!$('#anton'))P0.innerHTML='<div id="anton"></div>';if(AN){AN.zeig($('#anton'),K(S.k));P0.scrollTop=y}
   else antonHole().then(()=>{if(S.p==='anton'&&S.v!=='run')view()}).catch(()=>{const q=$('#anton');if(q)q.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Dafür braucht der Planer einmal Internet.</p></div>'})}
 
@@ -640,7 +640,11 @@ $('#fm').onsubmit=async()=>{const alt=D.id,doc=alt!=null&&tdoc(S.k,alt),v={p:doc
   const T=satz(),nix=[...nixRest,...nixAus()];for(const q of l)T.setz(q.art,q.id,q.daten);const n=rausplanen(T,K(v.k),nix);S.p=false;S.f=v.n;S.sel=null;T.fertig(n?`Gespeichert. ${n===1?'1 Stunde ist':n+' Stunden sind'} weitergerückt.${laenger(v.k,v.n)}`:'')};
 /* Alles, was zu einem Thema oder zu einer Klasse gehört, in einem Zug heraus */
 const raeumen=(k,th)=>{const T=satz(),l=x=>x.k===k&&(th==null||x.th===th);if(th==null){T.weg('klassen',k);if(PL.some(p=>p.id==='k:'+k))T.weg('plan','k:'+k)}
-  for(const[a,L]of[['themen',TH.filter(t=>t.k===k&&(th==null||t.n===th))],['dateien',DT.filter(l)],['wochen',WC.filter(l)],['stunden',ST.filter(l)]])for(const x of L)T.weg(a,x.id);return T};
+  for(const[a,L]of[['themen',TH.filter(t=>t.k===k&&(th==null||t.n===th))],['dateien',DT.filter(l)],['wochen',WC.filter(l)],['stunden',ST.filter(l)]])for(const x of[...L]){
+      if(a==='dateien'){const q=[...ST,...WC].find(s=>!l(s)&&(s.html===x.id||s.ab?.includes(x.id)||s.loe?.includes(x.id)));
+        if(q&&q.k===k){T.setz('dateien',x.id,{...pur(x),th:q.th||'',mo:''});continue}
+        if(q)for(const s of ST.filter(s=>!l(s)&&(s.html===x.id||s.ab.includes(x.id)||s.loe.includes(x.id))))T.setz('stunden',s.id,{...pur(s),html:s.html===x.id?'':s.html,ab:s.ab.filter(i=>i!==x.id),loe:s.loe.filter(i=>i!==x.id)})}
+      T.weg(a,x.id)}return T};
 function klasseWeg(id){const n=kl(kz(K(id).n)),T=raeumen(id);S.k=S.f=S.sel=null;S.p=false;T.fertig(`Die ${n} ist im Papierkorb.`,T.korb(n))}
 async function anlegen(ids){const k=S.k;for(const i of ids){const q=plan(K(k)).e.find(z=>z.id===i),n=nameVon(k,q)??q.n,o=tdoc(k,n),id=o?.id||nid(),v={k,n,b:o?.b||'',p:q.id,von:q.von,bis:q.bis,wo:q.wo,lek:q.lek,info:q.info||''};
   await save('themen',id,v)}view()}
@@ -648,7 +652,7 @@ $('#m-del').onclick=v=>sure(v.currentTarget,()=>{const n=D.id,k=S.k;$('#dm').clo
 $('#dk').addEventListener('close',()=>{WARTE=null});
 $('#fk').onsubmit=()=>{const w=WARTE;WARTE=null;if(w)setTimeout(()=>{if(hatZeiten(K(w.ziel.k)))dateienDlg(w.l,w.ziel)},60);const id=D.id||nid(),v={...(({zt,...q})=>q)(K(D.id)?pur(K(D.id)):{}),...take(FK),c:col(),zp:zpNeu(K(D.id),ztAus())},da=D.id&&hatZeiten(K(D.id));if(!D.id){S.k=id;S.p=false;S.f=S.sel=null}D=null;save('klassen',id,v);view();if(da)legUm(K(id),heute()).then(n=>{if(n){view();say(n===1?'1 geplante Stunde wurde angepasst.':n+' geplante Stunden wurden angepasst.')}})};
 $('#fs').onsubmit=()=>{const id=D.id||nid(),o=ST.find(s=>s.id===id),q=D.kopie,v={html:'',ab:[],loe:[],...(o?pur(o):q?{html:q.html||htmlVon(q)?.id||'',ab:[...q.ab],loe:[...q.loe]}:{}),...nimmS()};if(o&&v.st!==o.st)delete v.at;D=null;S.p=false;S.k=v.k;S.f=v.th||null;S.sel=id;v.bis=slots(K(v.k),v.d).find(x=>x[0]===v.z)?.[1]||'';save('stunden',id,v);view();$('#pre').scrollTop=0};
-for(const q of['#dk','#ds','#dm'])$(q).addEventListener('close',()=>{D=null});
+for(const q of['#dk','#ds','#dm'])$(q).addEventListener('close',()=>{if(!['#dk','#ds','#dm'].some(x=>$(x).open))D=null});
 const sure=(b,f)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent=b.dataset.t;return}f()};
 $('#d-del').onclick=v=>sure(v.currentTarget,()=>{$('#dd').close();dateienLoeschen([DD0.id])});
 $('#k-del').onclick=v=>sure(v.currentTarget,()=>{const id=D.id;$('#dk').close();klasseWeg(id)});
@@ -675,7 +679,7 @@ function umlegen(k,ab){
     for(let n=L.length-1;n>=0&&L.length>Z.length;n--)if(leerS(L[n]))weg.push(L.splice(n,1)[0].id);
     L.slice(0,Z.length).forEach((s,n)=>setz(s,Z[n]));rest=L.slice(Z.length);if(!rest.length&&!wo.size)break}
   return{l,weg}}
-const legUm=async(k,ab)=>{const{l,weg}=umlegen(k,ab);for(const q of l)setze(q.art,q.id,q.daten);if(l.length)await speicher.sichern(l.map(({ort,...q})=>q));for(const i of weg)await del('stunden',i);return l.filter(q=>q.ort).length+weg.length};
+const legUm=async(k,ab)=>{const{l,weg}=umlegen(k,ab);const T=satz();for(const q of l)T.setz(q.art,q.id,q.daten);for(const i of weg)T.weg('stunden',i);if(l.length||weg.length)await T.fertig('');return l.filter(q=>q.ort).length+weg.length};
 
 /* ---------- Ausfall und Verlegung ---------- */
 const fest=s=>!!(s.lek||s.erl),lekAm=(k,d,z)=>ST.some(s=>s.k===k&&s.lek&&s.d===d&&s.z===z);
@@ -714,8 +718,7 @@ function erledigt(id){const s=ST.find(q=>q.id===id);if(!s)return;const k=K(s.k),
   const p=termin(s),v=ST.filter(x=>x.k===s.k&&x.th===s.th&&x.id!==id&&!x.erl&&sk(x)<=jetztZ()).sort(by).at(-1),q=v?termin(v):p;
   T.setz('stunden',id,{...r,erl:2,nach:folge(s),...q,html:htmlMit(s,q.d)});const n=ziehe(T,k,p,s.th);if(S.sel===id)S.sel=null;
   T.fertig(n?`Erledigt. ${n===1?'1 Stunde ist':n+' Stunden sind'} vorgerückt.`:'Als erledigt markiert.')}
-const ausSichern=async(l,weg,t)=>{for(const q of l)setze(q.art,q.id,q.daten);S.sel=null;$('#da').close();view();
-  try{await speicher.sichern(l);for(const i of weg)await del('stunden',i);view();say(t)}catch(q){say('Das konnte nicht gespeichert werden.')}};
+const ausSichern=(l,weg,t)=>{const T=satz();for(const q of l)T.setz(q.art,q.id,q.daten);for(const i of weg)T.weg('stunden',i);S.sel=null;$('#da').close();return T.fertig(t)};
 const ohneT=(l,d,z)=>(l||[]).filter(q=>!(q[0]===d&&q[1]===z));
 let AS=null;
 function ausDlg(id){const s=ST.find(q=>q.id===id);if(!s)return;AS=id;$('#a-t').textContent=`${s.st}, ${kl(kz(K(s.k).n))}, ${fmt(s.d,long)}, ${s.z} Uhr`;$('#a-w').hidden=false;$('#fa').hidden=true;$('#a-h').hidden=true;$('#da').showModal()}
@@ -752,7 +755,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=1a4f427e');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=385be508');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -843,7 +846,7 @@ function lekDlg(o={}){const s=o.id&&ST.find(q=>q.id===o.id);LE={id:s?.id};const 
   $('#l-del').hidden=!s;arm($('#l-del'),'Ja, löschen');lekFelder(s?.z);$('#dl').showModal()}
 const lekArt=()=>$('#l-a input:checked')?.value||'Klassenarbeit';
 function lekFelder(z0){const fr=lekArt()==='frei',k=K($('#l-k').value),d=$('#l-d').value;document.querySelectorAll('#dl [data-nur]').forEach(q=>q.hidden=(q.dataset.nur==='frei')!==fr);$('#l-k').options[0].hidden=!fr;
-  if(!fr&&!k){$('#l-k').value=sortK()[0].id;return lekFelder(z0)}const h=$('#l-h1');h.textContent='';$('#l-e').required=fr;$('#l-z').required=!fr;if(fr||!d)return;
+  if(!fr&&!k){$('#l-k').value=sortK()[0].id;return lekFelder(z0)}const h=$('#l-h1');h.textContent='';$('#l-e').required=fr;$('#l-z').required=!fr&&!$('#l-z').hidden;if(fr||!d)return;
   const g=freiG(k,d),l=g?[]:slots(k,d),z=z0||$('#l-zs').value;$('#l-zs').innerHTML=l.map(([a,b])=>`<option value="${a}">${a}${b?' bis '+b:''} Uhr</option>`).join('');$('#l-zs').hidden=!l.length;$('#l-z').hidden=!!l.length;$('#l-z').required=!l.length;if(l.some(q=>q[0]===z))$('#l-zs').value=z;else if(!l.length&&z0)$('#l-z').value=z0;
   if(DD(d).getDay()%6===0)h.textContent='Das ist ein Wochenende.';else if(g)h.textContent='An diesem Tag: '+g+'.';else if(!l.length&&hatZeiten(k))h.textContent=`Die ${kl(k.n)} hat an diesem Tag keinen Unterricht bei dir.`;
   const zt=l.length?$('#l-zs').value:$('#l-z').value,x=zt&&ST.find(s=>s.k===k.id&&s.d===d&&s.z===zt&&!fest(s)&&!leerS(s));if(x)h.textContent=`„${x.st}“ rückt in die nächste Stunde.`;
@@ -985,7 +988,7 @@ async function vertretungsPdf(L,{hinweis,loesungen,arbeit}){
     if(s.lek)punkt(s.lek+' schreiben, '+(s.min||45)+' Minuten.'+(arbeit?'':' Die Aufgaben liegen nicht bei.'));
     else{const nf=[...new Set(s.ab.map(i=>nv(D_(i))).filter(Boolean))];punkt(s.ab.length?`Arbeitsblatt bearbeiten, etwa ${s.min||15} Minuten.`+(nf.length>1?` Es gibt zwei Niveaus: ${nf.sort((a,b)=>(b==='GR-ER')-(a==='GR-ER')).join(' und ')}.`:''):'Es liegt kein Arbeitsblatt bei.');punkt(s.loe.length&&loesungen?'Ergebnisse mit den beiliegenden Lösungen vergleichen.':'Ergebnisse gemeinsam vergleichen.')}
     if(an.length){kopf('Es liegt bei');for(const a of an){const t=a.d.n.replace(/\.[a-z]+$/i,'').replace(/_/g,' '),s2=nv(a.d);zeile('•  '+t+(s2&&!t.includes(s2)?' '+s2:''),{ab:1})}}
-    for(const a of an)try{if(a.d.t==='pdf'){const q=await P.load(a.b,{ignoreEncryption:true});for(const s1 of await doc.copyPages(q,q.getPageIndices()))doc.addPage(s1)}
+    for(const a of an)try{if(a.d.t==='pdf'){const q=await P.load(a.b,{ignoreEncryption:true});if(q.isEncrypted)throw new Error('gesperrt');for(const s1 of await doc.copyPages(q,q.getPageIndices()))doc.addPage(s1)}
       else{const png=a.b[0]===0x89,b=png?await doc.embedPng(a.b):await doc.embedJpg(a.b),v=Math.min(515/b.width,760/b.height,1),s1=doc.addPage([595.28,841.89]);s1.drawImage(b,{x:(595.28-b.width*v)/2,y:841.89-40-b.height*v,width:b.width*v,height:b.height*v})}}catch(q){defekt.push(a.d.n)}}
   return{b:await doc.save(),fehlt,defekt,seiten:doc.getPageCount()}}
 $('#fy').onsubmit=async v=>{v.preventDefault();const s=ST.find(q=>q.id===VP?.id);if(!s)return;const b=$('#y-ok'),L=$('#y-u').value==='t'?tagS(s):[s];b.disabled=true;fehlStand('Das PDF wird erstellt …');
@@ -1009,8 +1012,10 @@ const schlafDarf=()=>{wach?.release().catch(()=>{});wach=null};
 addEventListener('visibilitychange',()=>{if(!document.hidden)wachBleiben()});
 /* Dateien der nächsten Tage vorab auf das Gerät holen, damit die Stunde auch ohne WLAN läuft */
 let holtVor=false;
+let teileDa=false;
+async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=385be508','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
 async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===false)return;holtVor=true;try{const t=heute(),b=plus(t,DD(t).getDay()>=4?5:3);
-  for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i)}catch(q){}finally{holtVor=false}}
+  for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i);await teile()}catch(q){}finally{holtVor=false}}
 /* Stunde starten: schmale Leiste und Vollbild */
 function starte(id,at){S.vor=S.open;S.open=false;S.cal=null;Object.assign(S,{id,step:+(at||0),last:null,v:'run'});dr=false;if(!imVoll())vollAn();view();wachBleiben()}
 
