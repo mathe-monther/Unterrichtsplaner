@@ -346,7 +346,7 @@ export function tipp(b){const{mx,i}=b.dataset;switch(mx){
   case'druck':return druckDlg(i);case'druckp':return drucke();case'teil':return void navigator.share({files:[M.f],title:M.f.name}).catch(()=>{});
   case'zettel':return zettelDlg(i);case'zettelp':return zettel();case'its':return its();
   case'brief':$('#msg').hidden=true;return briefDlg(i);case'blink':return briefLos('link');case'kinfo':return infoDlg(i);case'kinfop':return void infoLos();case'bpdf':return briefLos('pdf');case'balles':return briefLos('alles');case'auf':return aufTipp(i);case'aufmehr':return aufMehr(i);case'bteil':return briefLos('teil');
-  case'bnoch':return navigator.clipboard.writeText(M.txt).then(()=>{status(`Kopiert. Füge die Nachricht jetzt in itslearning ein${taste()}.`);b.hidden=true}).catch(()=>{const t=$('#mx-t');t.value=M.txt;t.focus();t.select();status('Der Text ist markiert. Kopiere ihn bitte selbst.')});
+  case'bnoch':return navigator.clipboard.writeText(M.txt).then(()=>{status(`Kopiert. Füge die Nachricht jetzt in itslearning ein${taste()}.`);b.hidden=true}).catch(()=>{const t=$('#mx-t');if(!t)return;t.value=M.txt;t.focus();t.select();status('Der Text ist markiert. Kopiere ihn bitte selbst.')});
   case'bweg':return A.zweimal(b,'Wirklich?',()=>A.speicher.teilen.weg([i]).then(links,()=>status('Das hat nicht geklappt. Bitte prüfe das Internet.')));
   case'notiz':return notizDlg(i);case'notizp':return notiz();
   case'namen':return namenDlg(A.S.k);case'nlauf':return namenDlg(Z.k);case'nwahl':return nWahl();case'nanton':return zeigNamen(kurzeNamen(M.an));case'nok':return namenOk();

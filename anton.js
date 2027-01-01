@@ -1,5 +1,6 @@
 /* ANTON: Hausaufgaben Woche für Woche auswerten.
    Namen und Ergebnisse liegen nur auf diesem Gerät. Sie gehen weder ins Konto noch in die Sicherungen der Planung. */
+import*as R from'./reihen.js?v=d217f907';
 let A;const C=new Map();
 const $=q=>document.querySelector(q),e=s=>A.e(s);
 const MODI=[['sterne','Die Sterne'],['gemischt','Halb Bearbeiten, halb Sterne'],['bearbeitet','Nur, ob sie bearbeitet ist']],ZIEL=[[3,'3 Sternen'],[2.5,'2,5 Sternen'],[2,'2 Sternen']],GEW=[['thema','Jedes Thema zählt gleich'],['uebung','Jede Übung zählt gleich']];
@@ -109,6 +110,24 @@ const fremde=(c,z,ks)=>{if(!c.roster)return[];const be=new Set([...z.a.values()]
 const regelT=s=>(s.mode==='sterne'?`Pro Übung zählen die Sterne: ${zahlT(s.target)} Sterne sind 100 %, weniger anteilig. Nicht bearbeitet sind 0 %.`:s.mode==='bearbeitet'?'Pro Übung zählt nur, ob sie bearbeitet ist: ja 100 %, nein 0 %.':`Pro Übung: die Hälfte fürs Bearbeiten, die Hälfte für die Sterne (${zahlT(s.target)} Sterne sind die volle Hälfte).`)+' '+(s.weight==='thema'?'Die Woche ist der Mittelwert der Themen.':'Die Woche ist der Mittelwert aller Übungen.');
 const notenT='Punkte: ab '+NOTEN.filter(q=>q[1]).map(([g,p])=>g+' % = '+p).join(', ')+', darunter 0.';
 
+/* ---------- Vorschlag: zwei bis drei Übungsreihen für die Woche ---------- */
+/* Gespeichert an der Klasse, je Woche: l gezeigte Reihen, o geöffnete, x weggetippte. Ergebnisse oder Namen stehen dort nicht. */
+const stufe=k=>{const n=+A.kz(k.n).match(/\d+/)?.[0];return/mathe/i.test(k.f)&&n>=5&&n<=13?n:0};
+const vorWo=n=>{let m=A.montag(A.heute());if(A.heute()>A.plus(m,4))m=A.plus(m,7);for(let i=0,s=0;i<16;i++,m=A.plus(m,7))if(!freieWo(m)&&s++===n)return m;return null};
+function lage(k,mo){const y=sj(mo),L=A.stunden(k.id).filter(s=>sj(s.d)===y),wo=m=>L.filter(s=>A.montag(s.d)===m),hier=wo(mo),T=[...new Set(hier.map(s=>s.th).filter(Boolean))],th=T.length?T:[A.thema(k,mo)].filter(Boolean),vor=L.filter(s=>s.d<mo),
+  wochen=f=>[...new Set(L.filter(s=>th.includes(s.th)&&f(s)).map(s=>A.montag(s.d)))].map(m=>wo(m).filter(s=>th.includes(s.th)).map(s=>s.t)),danach=wochen(s=>s.d>A.plus(mo,6)).slice(0,8),davor=wochen(s=>s.d<mo);
+  return{stunden:hier.map(s=>s.t),thema:th.join(', '),vorher:vor.slice(-10).map(s=>s.t),danach,davor,frueher:vor.slice(0,-10).flatMap(s=>[s.t,s.th])}}
+function dran(k,c,mo){const weg=new Set();for(const[m,w]of Object.entries(k.av||{}))if(m!==mo&&sj(m)===sj(mo))for(const i of w.o||[])weg.add(i);
+  for(const w of c.weeks)if(sj(moVon(w))===sj(mo)&&moVon(w)!==mo)for(const t of w.topics)for(const r of R.REIHEN)if(R.istReihe(r,t.title,t.fileName))weg.add(r.id);
+  if(mo===vorWo(1))for(const r of gezeigt(k,c,vorWo(0)))weg.add(r.id);return weg}
+const gezeigt=(k,c,mo)=>{const q=k.av?.[mo],l=q?.l?.map(i=>R.REIHEN.find(r=>r.id===i)).filter(Boolean);return l?.length?l:R.auswahl({...lage(k,mo),stufe:stufe(k),weg:dran(k,c,mo)})};
+function vorschlag(k,c){if(!stufe(k))return'';const mo=vorWo(U.vn||0);if(!mo)return'';const l=gezeigt(k,c,mo),g=lage(k,mo),o=k.av?.[mo]?.o||[],dies=mo===A.montag(A.heute()),zu=[...new Set(g.stunden)].slice(0,4).join(', ')||g.thema;
+  return`<section class="vs"><h2>Vorschlag für ${dies?'diese Woche':'die Woche ab '+A.fmt(mo,{day:'numeric',month:'long'})}</h2>${zu?`<p>Passend zu: ${e(zu)}</p>`:''}${l.map(r=>`<div class="vr ${o.includes(r.id)?'of1':''}"><div><strong>${e(r.n)}</strong><small>${e(r.k)}, ${r.a} Übungen${r.da?', war schon dran':r.alt?', zum Wiederholen':''}${o.includes(r.id)?', <b>geöffnet</b>':''}</small></div><button class="ico" data-an="vsx" data-i="${e(r.id)}" aria-label="Anderer Vorschlag statt ${e(r.n)}" title="Anderer Vorschlag">${A.ic('swap')}</button><button class="btn ${o.includes(r.id)?'lite':''}" data-an="vso" data-i="${e(r.id)}">In ANTON öffnen</button></div>`).join('')||`<p class="empty">${g.stunden.length||g.thema?'Dazu gibt es in ANTON nichts Passendes.':'Für diese Woche ist noch nichts geplant.'}</p>`}<button class="txt" data-an="vsw">${U.vn?'Zurück zu dieser Woche':'Nächste Woche zeigen'}</button></section>`}
+async function vsMerk(k,c,mo,f){const q=k.av?.[mo]||{},n={l:gezeigt(k,c,mo).map(r=>r.id),o:[...q.o||[]],x:[...q.x||[]]};if(f(n)===false)return;await A.merke(k,{...k.av,[mo]:n})}
+function vsTipp(art,i){const k=A.K(U.kid),c=C.get(U.kid),mo=vorWo(U.vn||0);if(art==='vsw'){U.vn=U.vn?0:1;return neu()}
+  if(art==='vso'){const r=R.REIHEN.find(q=>q.id===i);window.open(R.adresse(r),'_blank','noopener');return vsMerk(k,c,mo,n=>{if(n.o.includes(i))return false;n.o.push(i)})}
+  return vsMerk(k,c,mo,n=>{const weg=new Set([...dran(k,c,mo),...n.l,...n.x]),r=R.auswahl({...lage(k,mo),stufe:stufe(k),weg,n:1})[0];if(!r||r.da){A.say('Mehr Passendes gibt es in ANTON dazu nicht.');return false}n.l[n.l.indexOf(i)]=r.id;n.x.push(i);n.o=n.o.filter(q=>q!==i)})}
+
 /* ---------- Anzeige ---------- */
 let U={kid:null};
 const neuU=kid=>({kid,v:null,w:null,kl:null,y:null,h:null,so:'liste',auf:new Set()});
@@ -118,7 +137,7 @@ export function start(a){A=a;document.addEventListener('visibilitychange',()=>{/
 export function zeig(el,k){if(U.kid!==k.id){U=neuU(k.id);C.delete(k.id)}
   const c=C.get(k.id);if(!c){el.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Einen Moment …</p></div>';laden(k.id).then(()=>{if(U.kid===k.id&&el.isConnected)zeig(el,k)}).catch(()=>{if(el.isConnected)el.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Auf diesem Gerät lässt sich nichts speichern. Ist das Browserfenster privat?</p></div>'});return}
   const z=zeit(k,c),wl=c.weeks.filter(z.drin),w=dieWoche(c),ue=U.v==='u'||!w,y=el.querySelector('.anw')?.scrollLeft||0,x0=el.querySelector('.tw')?.scrollLeft||0,kn=A.kl(A.kz(k.n));
-  el.innerHTML=`<div class="an"><h1>ANTON</h1><p class="ut">${e(kn)}</p>${!c.weeks.length?anfang(c):`<div class="ul1"><button class="btn go" data-an="hoch">${A.ic('hoch')}Dateien hochladen</button><button class="btn lite" data-an="liste">Klassenliste</button><button class="btn lite" data-an="regel">Bewertung</button><button class="btn lite" data-an="save">Speichern</button></div>
+  el.innerHTML=`<div class="an"><h1>ANTON</h1><p class="ut">${e(kn)}</p>${vorschlag(k,c)}${!c.weeks.length?anfang(c):`<div class="ul1"><button class="btn go" data-an="hoch">${A.ic('hoch')}Dateien hochladen</button><button class="btn lite" data-an="liste">Klassenliste</button><button class="btn lite" data-an="regel">Bewertung</button><button class="btn lite" data-an="save">Speichern</button></div>
   <div class="ahz"><div role="group" aria-label="Zeitraum">${[[1,'1. Halbjahr'],[2,'2. Halbjahr'],[0,'Ganzes Schuljahr']].map(([h,n])=>`<button data-an="hj" data-i="${h}" aria-pressed="${U.h===h}">${n}</button>`).join('')}</div>${z.js.length>1?`<select data-sj aria-label="Schuljahr">${z.js.map(y=>`<option value="${y}" ${y===U.y?'selected':''}>${y}/${String(y+1).slice(2)}</option>`).join('')}</select>`:''}<span>${U.h===1?'bis '+A.fmt(z.bis,{day:'numeric',month:'long'}):U.h===2?'ab '+A.fmt(z.ab,{day:'numeric',month:'long'}):''}</span></div>
   <div class="anw"><button data-an="ueb" aria-pressed="${!!ue}">Übersicht</button>${wl.map(x=>`<button data-an="wo" data-i="${e(x.id)}" aria-pressed="${!ue&&x===w}">${kwT(x)}</button>`).join('')}</div>${ue?uebersicht(k,c):woche(k,c,w)}`}
   <p class="anf">Namen und Ergebnisse liegen nur auf diesem Gerät.${A.fremd()?' Auf diesem fremden Computer sind sie nach dem Schließen weg.':c.weeks.length?' '+sichT()+' <button class="txt" data-an="sichsp">Jetzt sichern</button>':''}</p></div>`;
@@ -230,6 +249,7 @@ function waehle(art){let i=$('#an-i');if(!i){i=document.createElement('input');i
 export const drop=f=>dateien(f);
 export function tipp(b){const c=C.get(U.kid),i=b.dataset.i;if(!c)return;
   switch(b.dataset.an){
+    case'vso':case'vsx':case'vsw':return vsTipp(b.dataset.an,i);
     case'hoch':return waehle('hoch');case'liste':return listeDlg();case'listew':return waehle('liste');case'regel':return regelDlg();case'save':return saveDlg();case'zu':return zuDlg();
     case'listeweg':return A.zweimal(b,'Wirklich entfernen?',async()=>{c.roster=null;c.mapping={};zu();await sichern(U.kid);neu()});
     case'ueb':U.v='u';return neu();case'wo':U.v='w';U.w=U.kl=i;U.auf.clear();return neu();
