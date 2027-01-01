@@ -172,11 +172,11 @@ function briefDlg(id){A.endeMerken();const s=A.ST().find(q=>q.id===id),k=A.K(s.k
   const c=A.speicher.cloud,h=handy(),teilB=navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]})?'<button type="button" class="wa" data-mx="bteil"><b>Teilen</b><small>Öffnet das Teilen-Menü mit dem PDF. Der Text ist zusätzlich kopiert.</small></button>':'';
   dlg(`<h2 id="dmxt">Nachricht an die Klasse</h2><p class="mxp">${e(name(k))}, ${A.fmt(s.d,DK)}</p><textarea id="mx-t" class="brief" rows="9" maxlength="3000" aria-label="Text der Nachricht">${e(fuelle(vorlage(),x))}</textarea>
     <label class="hk" for="mx-m"><input type="checkbox" id="mx-m"><span>Diesen Text auch für die nächsten Nachrichten nehmen</span></label>
-    ${h?`<button type="button" class="wa stark" id="mx-ok" data-mx="bpdf"><b>Text kopieren und PDF speichern</b><small>Das PDF hängst du in itslearning mit der Büroklammer an.</small></button>`
-      :`<button type="button" class="wa stark" id="mx-ok" data-mx="balles"><b>Kopieren, PDF laden, itslearning öffnen</b><small>${A.S.v==='run'?'itslearning ist dann auch auf dem Beamer zu sehen.':'Der Text ist danach kopiert, das PDF ohne Lösung liegt bei deinen Downloads.'}</small></button>`}
+    ${c?'<button type="button" class="wa stark" id="mx-ok" data-mx="blink"><b>Kopieren, mit Link zum Blatt</b></button>':''}
+    <button type="button" class="wa${c?'':' stark" id="mx-ok'}" data-mx="${h?'bpdf':'balles'}"><b>${h?'Text kopieren und PDF speichern':'Kopieren, PDF laden, itslearning öffnen'}</b></button>
     ${h?teilB:''}
     <p id="mx-s" role="status"></p><div id="mx-g" class="bs" hidden><button type="button" class="btn" data-mx="bnoch" hidden>Text jetzt kopieren</button><a class="btn" id="mx-i" target="_blank" rel="noopener" href="${e(adr(k.itl||ITS))}">itslearning öffnen</a></div>
-    ${c||teilB&&!h?`<details class="mxd"><summary>Andere Wege</summary>${c?`<button type="button" class="wa" data-mx="blink"><b>Kopieren, mit Link zum Blatt</b><small>Statt PDF: nur einfügen, nichts anhängen. Der Link gilt ${FRIST} Tage. Wer ihn hat, kann das Blatt öffnen.</small></button>`:''}${h?'':teilB}</details>`:''}
+    ${teilB&&!h?`<details class="mxd"><summary>Andere Wege</summary>${teilB}</details>`:''}
     ${c?'<details class="mxd" id="mx-l"><summary>Verschickte Links</summary><div id="mx-ll"><p class="mxp">Einen Moment …</p></div></details>':''}${kn('','','Schließen')}`);
   $('#mx-l')?.addEventListener('toggle',v=>{if(v.target.open)links()});vorPdf(M)}
 /* Ein einzelnes PDF bleibt genau so, wie es ist. Mehrere kommen in eine Datei. */
