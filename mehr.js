@@ -259,7 +259,7 @@ const VORAB=loe=>({Einstieg:'Plenum',Arbeitsblatt:'Einzelarbeit',...(loe?{Sicher
 export const geht=s=>ERL.includes(s);
 /* Neue Stunde: nichts ist zu sehen, bis man es einblendet */
 export function neu(k,id,loe){if(LID===id&&Z.k===k)return;LID=id;AF=VORAB(loe);clearTimeout(Z.roll);Z={k,d:null,an:false,roll:0};$('#kz').innerHTML='';LAGE.forEach(f=>f());lade(k).then(d=>{if(Z.k===k){Z.d=d;maleZ()}})}
-export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS){flyZu();Z.hier=''}$('#kz').hidden=!(Z.an&&(geht(s)||Z.hier===s));A.kzStand(!$('#kz').hidden);const a=AF[s],q=$('#af');q.hidden=!a;if(a)q.innerHTML=`<button type="button" data-mx="fly" title="Ändern oder ausblenden">${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b></button>`}
+export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS){flyZu();Z.hier=''}$('#kz').hidden=!(Z.an&&(geht(s)||Z.hier===s));A.kzStand(!$('#kz').hidden);const a=AF[s],q=$('#af'),fb=$('#side [data-mx=fly]');q.hidden=!a;/* Solange das Kästchen zu sehen ist, ist es selbst der Knopf */if(fb)fb.hidden=!!a;if(a)q.innerHTML=`<button type="button" data-mx="fly" title="Ändern oder ausblenden">${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b></button>`}
 export function aus(){flyZu();LID='';SCH='';clearTimeout(Z.roll);Z={k:null,d:null,an:false,roll:0};AF={};$('#kz').hidden=$('#af').hidden=true;A.kzStand(false)}
 /* Leertaste im Unterricht */
 export const kzOffen=()=>!$('#kz').hidden;
