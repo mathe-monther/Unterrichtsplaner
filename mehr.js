@@ -249,7 +249,7 @@ async function namenLesen(f){if(!f)return;status('Einen Moment …');try{const m
   catch(q){console.error(q);status('Die Datei konnte nicht gelesen werden.')}}
 const zeigNamen=l=>{const t=$('#mx-t');t.value=l.join('\n');t.closest('details').open=true;$('#mx-n').value='';status(`${l.length===1?'1 Name':l.length+' Namen'} gefunden. Schau kurz drüber und tippe dann auf „Speichern“.`)};
 function nWahl(){let i=$('#mx-datei');if(!i){i=document.createElement('input');i.type='file';i.id='mx-datei';i.hidden=true;document.body.append(i);i.onchange=()=>{const f=i.files[0];i.value='';namenLesen(f)}}i.accept='.xlsx,.xls,.xlsm,.ods,.csv,.txt';i.click()}
-async function namenOk(){const da=new Set(),l=$('#mx-t').value.split('\n').map(x=>x.trim().slice(0,40)).filter(Boolean).map(x=>{let t=x,n=2;while(da.has(t))t=x+' '+n++;da.add(t);return t}),n=zahl('#mx-n',0,60);if(!l.length&&!n)return status('Wähle eine Datei, tippe Namen ein oder trage eine Anzahl ein.');await namenSpeichern(l,l.length?0:n);const im=A.S.v==='run';zu();if(!im)A.say(l.length?`${l.length===1?'1 Name ist':l.length+' Namen sind'} gespeichert. Im Unterricht: unten links „Mehr“, dann „Zufallsname“.`:`Gespeichert, Nummern 1 bis ${n}.`)}
+async function namenOk(){const da=new Set(),l=$('#mx-t').value.split('\n').map(x=>x.trim().slice(0,40)).filter(Boolean).map(x=>{let t=x,n=2;while(da.has(t))t=x+' '+n++;da.add(t);return t}),n=zahl('#mx-n',0,60);if(!l.length&&!n)return status('Wähle eine Datei, tippe Namen ein oder trage eine Anzahl ein.');await namenSpeichern(l,l.length?0:n);const im=A.S.v==='run';zu();if(!im)A.say(l.length?`${l.length===1?'1 Name ist':l.length+' Namen sind'} gespeichert. Im Unterricht ziehst du mit dem Würfel in der Leiste.`:`Gespeichert, Nummern 1 bis ${n}.`)}
 
 /* ---------- Im Unterricht: Zufallsname und Arbeitsform ---------- */
 let Z={k:null,d:null,an:false,roll:0},AF={},SCH='',LID='';
@@ -259,19 +259,21 @@ const VORAB=loe=>({Einstieg:'Plenum',Arbeitsblatt:'Einzelarbeit',...(loe?{Sicher
 export const geht=s=>ERL.includes(s);
 /* Neue Stunde: nichts ist zu sehen, bis man es einblendet */
 export function neu(k,id,loe){if(LID===id&&Z.k===k)return;LID=id;AF=VORAB(loe);clearTimeout(Z.roll);Z={k,d:null,an:false,roll:0};$('#kz').innerHTML='';LAGE.forEach(f=>f());lade(k).then(d=>{if(Z.k===k){Z.d=d;maleZ()}})}
-export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS)flyZu();$('#kz').hidden=!(Z.an&&geht(s));A.kzStand(!$('#kz').hidden);const a=AF[s],q=$('#af');q.hidden=!a;if(a)q.innerHTML=`<button type="button" data-mx="fly" title="Ändern oder ausblenden">${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b></button>`}
+export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS){flyZu();Z.hier=''}$('#kz').hidden=!(Z.an&&(geht(s)||Z.hier===s));A.kzStand(!$('#kz').hidden);const a=AF[s],q=$('#af');q.hidden=!a;if(a)q.innerHTML=`<button type="button" data-mx="fly" title="Ändern oder ausblenden">${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b></button>`}
 export function aus(){flyZu();LID='';SCH='';clearTimeout(Z.roll);Z={k:null,d:null,an:false,roll:0};AF={};$('#kz').hidden=$('#af').hidden=true;A.kzStand(false)}
 /* Leertaste im Unterricht */
 export const kzOffen=()=>!$('#kz').hidden;
 export const leertaste=()=>alleN(Z.d).length?wuerfle():Z.d&&namenDlg(Z.k);
 const flyZu=()=>{const f=$('#fly');if(f&&!f.hidden)f.hidden=true};
-function fly(b){const f=$('#fly');if(!f.hidden)return flyZu();A.schubladeZu();f.innerHTML=`<button type="button" data-mx="kz" aria-pressed="${Z.an}">${ic('wuerfel')}Zufallsname</button><hr>${FORM.map(([n,i])=>`<button type="button" data-mx="af" data-i="${n}" aria-pressed="${AF[SCH]===n}">${ic(i)}${n}</button>`).join('')}${AF[SCH]?`<button type="button" data-mx="af" data-i="">${ic('x')}Ausblenden</button>`:''}`;f.hidden=false;f.style.cssText='';
+function fly(b){const f=$('#fly');if(!f.hidden)return flyZu();A.schubladeZu();f.innerHTML=`${FORM.map(([n,i])=>`<button type="button" data-mx="af" data-i="${n}" aria-pressed="${AF[SCH]===n}">${ic(i)}${n}</button>`).join('')}${AF[SCH]?`<button type="button" data-mx="af" data-i="">${ic('x')}Ausblenden</button>`:''}`;f.hidden=false;f.style.cssText='';
   /* Vom Kästchen aus geöffnet: gleich daneben, sonst unten links bei der Leiste */
   const k=b?.closest('#af');if(k){const r=k.getBoundingClientRect(),m=f.offsetParent.getBoundingClientRect(),h=f.offsetHeight,w=f.offsetWidth,y=r.bottom+8+h<=m.bottom?r.bottom+8:Math.max(m.top+8,r.top-8-h);f.style.cssText=`left:${Math.max(8,Math.min(r.right-m.left-w,m.width-w-8))}px;top:${y-m.top}px;bottom:auto`}}
+/* Der Würfel in der Leiste: Kästchen auf und gleich ziehen */
+function wurf(){flyZu();A.schubladeZu();if(!Z.d)return;Z.an=true;Z.hier=SCH;maleZ();imLauf(SCH);if(alleN(Z.d).length)wuerfle()}
 export function umschalten(){if(!geht(SCH))return;Z.an=!Z.an;maleZ();imLauf(SCH)}
-function maleZ(t,l){const q=$('#kz'),d=Z.d,n=alleN(d).length,x=t??d?.akt??'';if(!d)return;
-  q.innerHTML=!n?`<button type="button" class="kzn leer" data-mx="nlauf">Namen wählen</button><footer><small>Für diese Klasse fehlen noch die Namen.</small></footer>`
-    :`<button type="button" class="kzn ${l?'rollt':''} ${x?'':'leer'}" data-mx="roll" aria-label="Nächsten Namen ziehen" title="Antippen oder Leertaste">${x?e(x):ic('wuerfel')}</button><footer><small>${x&&d.z.length?`${d.z.length} von ${n}`:n+(d.l.length?' Namen':' Nummern')}</small>${d.akt&&!l?'<button type="button" data-mx="fehlt">Fehlt heute</button>':''}</footer>`}
+function maleZ(t,l){const q=$('#kz'),d=Z.d,n=alleN(d).length,x=t??d?.akt??'',weg=`<button type="button" class="kzx" data-mx="kzu" aria-label="Zufallsname schließen" title="Schließen">${ic('x')}</button>`;if(!d)return;
+  q.innerHTML=!n?`<button type="button" class="kzn leer" data-mx="nlauf">Namen wählen</button><footer><small>Für diese Klasse fehlen noch die Namen.</small>${weg}</footer>`
+    :`<button type="button" class="kzn ${l?'rollt':''} ${x?'':'leer'}" data-mx="roll" aria-label="Nächsten Namen ziehen" title="Antippen oder Leertaste">${x?e(x):ic('wuerfel')}</button><footer><small>${x&&d.z.length?`${d.z.length} von ${n}`:n+(d.l.length?' Namen':' Nummern')}</small>${d.akt&&!l?'<button type="button" data-mx="fehlt">Fehlt heute</button>':''}${weg}</footer>`}
 const zufall=n=>{const a=new Uint32Array(1),g=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=g);return a[0]%n};
 /* Keiner kommt zweimal dran, bevor alle dran waren. Wer heute fehlt, bleibt für später im Topf. */
 export function naechster(d,t,fehlt){const alle=alleN(d),f=d.tag===t?[...d.f]:[];let z=[...d.z];if(fehlt&&d.last){z=z.filter(x=>x!==d.last);if(!f.includes(d.last))f.push(d.last)}
@@ -351,6 +353,6 @@ export function tipp(b){const{mx,i}=b.dataset;switch(mx){
   case'nweg':return A.zweimal(b,'Wirklich löschen?',async()=>{const k=M.kid;await A.speicher.lokal.weg(nKey(k));if(Z.k===k){Z.d=await lade(k);maleZ()}zu()});
   case'kopie':return kopieDlg(A.S.k,i,null);case'holen':return kopieDlg(null,null,A.S.k);case'kopiep':return kopiere();
   case'fly':return fly(b);case'kz':flyZu();return umschalten();case'af':flyZu();AF[SCH]=AF[SCH]===i?'':i;return imLauf(SCH);
-  case'roll':return wuerfle();case'fehlt':return wuerfle(true);
+  case'roll':return wuerfle();case'wurf':return wurf();case'kzu':Z.an=false;return imLauf(SCH);case'fehlt':return wuerfle(true);
   case'ans':A.S.cal=A.S.calW=i==='w'?'w:'+dieseWoche():'';A.S.cal||=A.heute().slice(0,7);return A.view();
   case'plan':{const[k,d]=i.split('|');return A.hin({k,f:A.themaAm(k,d)||null},1)}}}
