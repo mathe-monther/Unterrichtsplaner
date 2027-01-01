@@ -245,12 +245,12 @@ async function namenOk(){const da=new Set(),l=$('#mx-t').value.split('\n').map(x
 
 /* ---------- Im Unterricht: Zufallsname und Arbeitsform ---------- */
 let Z={k:null,d:null,an:false,roll:0},AF={},SCH='',LID='';
-const ERL=['Einstieg','Arbeitsblatt','Sicherung'],FORM=[['Einzelarbeit','p1'],['Partnerarbeit','p2'],['Gruppenarbeit','p3'],['Plenum','p4']];
-/* Der Einstieg läuft mit allen zusammen. In jeder Stunde neu, ändern und ausblenden geht jederzeit. */
-const VORAB=()=>({Einstieg:'Plenum'});
+const ERL=['Einstieg','Arbeitsblatt','Sicherung'],FORM=[['Einzelarbeit','p1'],['Partnerarbeit','p2'],['Gruppenarbeit','p3'],['Plenum','p4'],['Selbstkontrolle','p5']];
+/* Das erscheint in jeder Stunde von selbst, ändern und ausblenden geht jederzeit. Ohne Lösung gibt es nichts zu kontrollieren. */
+const VORAB=loe=>({Einstieg:'Plenum',Arbeitsblatt:'Einzelarbeit',...(loe?{Sicherung:'Selbstkontrolle'}:{})});
 export const geht=s=>ERL.includes(s);
 /* Neue Stunde: nichts ist zu sehen, bis man es einblendet */
-export function neu(k,id){if(LID===id&&Z.k===k)return;LID=id;AF=VORAB();clearTimeout(Z.roll);Z={k,d:null,an:false,roll:0};$('#kz').innerHTML='';LAGE.forEach(f=>f());lade(k).then(d=>{if(Z.k===k){Z.d=d;maleZ()}})}
+export function neu(k,id,loe){if(LID===id&&Z.k===k)return;LID=id;AF=VORAB(loe);clearTimeout(Z.roll);Z={k,d:null,an:false,roll:0};$('#kz').innerHTML='';LAGE.forEach(f=>f());lade(k).then(d=>{if(Z.k===k){Z.d=d;maleZ()}})}
 export function imLauf(s){const neuS=s!==SCH;SCH=s;if(neuS)flyZu();$('#kz').hidden=!(Z.an&&geht(s));A.kzStand(!$('#kz').hidden);const a=AF[s],q=$('#af');q.hidden=!a;if(a)q.innerHTML=`<button type="button" data-mx="fly" title="Ändern oder ausblenden">${ic(FORM.find(x=>x[0]===a)[1])}<b>${a}</b></button>`}
 export function aus(){flyZu();LID='';SCH='';clearTimeout(Z.roll);Z={k:null,d:null,an:false,roll:0};AF={};$('#kz').hidden=$('#af').hidden=true;A.kzStand(false)}
 /* Leertaste im Unterricht */
