@@ -320,7 +320,7 @@ const kopiere=()=>arbeite(async(sag,gib,m)=>{const{vk,vt,zk}=wahlK(),von0=$('#mx
     if(zeiten){p=A.slotNach(k2,c.d,c.z);for(let g=0;p&&g<300;g++){const o=A.ST().find(y=>y.k===zk&&y.d===p.d&&y.z===p.z&&!y.erl);if(!o)break;if(A.leerS(o)){T.weg('stunden',o.id);break}p=A.slotNach(k2,p.d,p.z)}if(!p)break;c=p}else{const t=A.plus(s.d,dn);p={d:t,z:s.z,bis:s.bis||''}}
     const sid=A.nid()+'s'+x,y={...d,k:zk,th:n,d:p.d,z:p.z,bis:p.bis||'',ab:s.ab.map(a=>neu.get(a)).filter(Boolean),loe:s.loe.map(a=>neu.get(a)).filter(Boolean),html:hs.get(s.id),m:s.m||k2.m||''};N.push([sid,y])}
   if(N.length)von=N[0][1].d;T.setz('themen',id,{...basis,von,bis:''});
-  for(const a of ids){const d=A.D_(a);T.setz('dateien',neu.get(a),{...A.pur(d),k:zk,th:n,mo:d.mo?woche(d.mo):''})}
+  for(const a of ids){const{fe,ft,...d}=A.pur(A.D_(a));T.setz('dateien',neu.get(a),{...d,k:zk,th:n,mo:d.mo?woche(d.mo):''})}
   for(const[sid,y]of N)T.setz('stunden',sid,y);
   /* Die HTML-Seite gilt für die Woche: was die meisten Stunden haben, kommt an die Woche */
   const we=new Map();for(const x of N)we.set(A.montag(x[1].d),[...(we.get(A.montag(x[1].d))||[]),x]);
