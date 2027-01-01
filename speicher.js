@@ -71,6 +71,7 @@ export const speicher={
   /* viele Änderungen in einem Zug */
   async aendern(liste,fort){nr++;for(const{art,id,daten}of liste){alles[key(art,id)]=daten;if(cloud)offen[key(art,id)]=daten}for(const{art,id}of fort){delete alles[key(art,id)];if(cloud)offen[key(art,id)]=null}await merke();schicke()},
   /* bleibt nur auf diesem Gerät und verschwindet beim Abmelden */
+  fremd:()=>fremd(),
   lokal:{hole:k=>hole('kv','l:'+k),lege:(k,v)=>lege('kv','l:'+k,v),weg:k=>weg('kv','l:'+k)},
   async loeschen(art,id){nr++;delete alles[key(art,id)];if(cloud)offen[key(art,id)]=null;await merke();schicke()},
   schicke,
