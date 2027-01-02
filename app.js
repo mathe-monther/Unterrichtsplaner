@@ -1,7 +1,7 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=31a923d8';
-import*as MX from'./mehr.js?v=31a923d8';
-import*as BX from'./blaetter.js?v=31a923d8';
+import{speicher}from'./speicher.js?v=7e8e2036';
+import*as MX from'./mehr.js?v=7e8e2036';
+import*as BX from'./blaetter.js?v=7e8e2036';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={brief:'M4 6h16v12H4zM4 7.500l8 6 8-6',p5:'M9 3.500a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM3 20c0-4 2.300-6 6-6 1.500 0 2.800.3 3.800 1M13.500 18.500l2.800 2.800 5-6',p4:'M12 2.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7.500 12.800c0-2.700 1.500-4.200 4.500-4.200s4.500 1.500 4.500 4.200M4.500 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM12 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM19.500 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM1.800 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200M9.300 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200M16.800 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200',jahr:'M3.500 6h9M8 12h9M12.500 18h8',wuerfel:'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',p1:'M12 4.5a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 0 0 0-6.6zM5.5 20c0-4 2.8-6 6.5-6s6.500 2 6.500 6',p2:'M8 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM16 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM2.500 19.500c0-3.600 2.300-5.300 5.500-5.300 1.700 0 3.100.5 4 1.400.9-.9 2.300-1.400 4-1.400 3.200 0 5.500 1.700 5.500 5.300',p3:'M12 3.500a2.700 2.700 0 1 0 0 5.400a2.700 2.700 0 0 0 0-5.400zM5.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM18.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7 20c0-5 1.800-7.500 5-7.500s5 2.500 5 7.500M1.800 20c0-3 1.300-4.600 3.700-4.600M22.200 20c0-3-1.300-4.600-3.700-4.600',stern:'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z',menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',schloss:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -203,20 +203,23 @@ const alleB=()=>nurK()?`<button class="btn lite" data-alle aria-pressed="${!!S.a
 /* ---------- Speichern ---------- */
 let KB=[];
 const LISTE={klassen:()=>KL,themen:()=>TH,stunden:()=>ST,plan:()=>PL,wochen:()=>WC,dateien:()=>DT,korb:()=>KB};
-const setze=(art,id,daten)=>{const a=LISTE[art](),o=a.find(i=>i.id===id);if(o){for(const k in o)if(k!=='id')delete o[k];Object.assign(o,daten)}else a.push({id,...daten})};
+let VER=0;
+const setze=(art,id,daten)=>{VER++;const a=LISTE[art](),o=a.find(i=>i.id===id);if(o){for(const k in o)if(k!=='id')delete o[k];Object.assign(o,daten)}else a.push({id,...daten})};
 const pur=({id,...d})=>d;
 async function save(art,id,daten){setze(art,id,daten);try{await speicher.sichern([{art,id,daten}])}catch(q){say('Das konnte nicht gespeichert werden. Ist der Speicher auf dem Gerät voll?')}}
-async function del(art,id){const a=LISTE[art](),i=a.findIndex(q=>q.id===id);if(i>=0)a.splice(i,1);try{await speicher.loeschen(art,id)}catch(q){say('Das konnte nicht gelöscht werden. Bitte versuche es noch einmal.')}}
+async function del(art,id){VER++;const a=LISTE[art](),i=a.findIndex(q=>q.id===id);if(i>=0)a.splice(i,1);try{await speicher.loeschen(art,id)}catch(q){say('Das konnte nicht gelöscht werden. Bitte versuche es noch einmal.')}}
 /* Mehrere Änderungen auf einmal: sofort auf dem Bildschirm, dann in einem Zug gespeichert */
-function satz(){const l=new Map(),w=new Map(),alt=new Map();return{
+function satz(){const l=new Map(),w=new Map(),alt=new Map(),be=new Map(),merk=d=>{if(d?.k&&d.th!=null)be.set(d.k+'|'+d.th,[d.k,d.th])};return{
+  leer:()=>!l.size&&!w.size,
   setz(art,id,daten){if(art==='stunden'){const a=ST.find(s=>s.id===id);if(a?.th&&a.th===daten.th&&a.k===daten.k&&montag(a.d)!==montag(daten.d))for(const d of exSeit(a.k,exW(montag(a.d),a.th)))if(!d.ex.includes('s:'+id))this.setz('dateien',d.id,{...pur(d),ex:[...d.ex,'s:'+id]})}
+    if(art==='stunden'||art==='dateien'){merk(LISTE[art]().find(q=>q.id===id));merk(daten)}
     setze(art,id,daten);l.set(art+'/'+id,{art,id,daten});w.delete(art+'/'+id)},
-  weg(art,id){const a=LISTE[art]?.()||[],i=a.findIndex(q=>q.id===id);if(i>=0){alt.set(art+'/'+id,{art,id,daten:pur(a[i])});a.splice(i,1)}l.delete(art+'/'+id);w.set(art+'/'+id,{art,id})},
+  weg(art,id){VER++;const a=LISTE[art]?.()||[],i=a.findIndex(q=>q.id===id);if(i>=0){if(art==='stunden'||art==='dateien')merk(a[i]);alt.set(art+'/'+id,{art,id,daten:pur(a[i])});a.splice(i,1)}l.delete(art+'/'+id);w.set(art+'/'+id,{art,id})},
   /* Was in diesem Zug gelöscht wurde, liegt danach 30 Tage im Papierkorb. r: wo die Dateien benutzt waren */
   korb(t,r=[]){const x=[...alt].filter(([i,q])=>w.has(i)&&q.art!=='korb').map(q=>q[1]);if(!x.length)return;const id=nid();this.setz('korb',id,{am:heute(),t,l:x,r});return id},
-  async fertig(t,kid){if(S.v!=='run')view();try{await speicher.aendern([...l.values()],[...w.values()]);if(t)say(t,kid?12000:0,kid);return true}catch(q){say('Das konnte nicht gespeichert werden. Ist der Speicher auf dem Gerät voll?');return false}}}}
+  async fertig(t,kid){for(const[k,th]of[...be.values()])if(BX.an(K(k)))BX.nachziehen(this,k,th);if(S.v!=='run')view();try{await speicher.aendern([...l.values()],[...w.values()]);if(t)say(t,kid?12000:0,kid);return true}catch(q){say('Das konnte nicht gespeichert werden. Ist der Speicher auf dem Gerät voll?');return false}}}}
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-function uebernimm(z){
+function uebernimm(z){VER++;
   KL=[];ST=[];TH=[];PL=[];WC=[];DT=[];KB=[];
   for(const{art,id,daten}of z){if(art==='stand')STAND.set(id,daten);else if(LISTE[art])LISTE[art]().push({id,...daten})}
   for(const s of ST){s.ab=[].concat(s.ab||[]).filter(i=>D_(i));s.loe=[].concat(s.loe||[]).filter(i=>D_(i));if(!D_(s.html))s.html=''}
@@ -244,7 +247,7 @@ async function wocheSetzen(k,th,mo,neu){const w=wdoc(k,th,mo);await save('wochen
 const exOrt=z=>z[0]==='w'?z.slice(13):z.slice(2),exW=(mo,th)=>`w:${mo}|${th}`;
 const exLebt=(d,z)=>z[0]==='s'?ST.some(s=>'s:'+s.id===z):z[0]==='t'?TH.some(t=>t.k===d.k&&t.n===exOrt(z))||ST.some(s=>s.k===d.k&&s.th===exOrt(z)):wochen(d.k,exOrt(z)).some(w=>w.mo===z.slice(2,12));
 const exSeit=(k,z)=>DT.filter(d=>d.k===k&&d.ex?.includes(z)).sort((a,b)=>a.n.localeCompare(b.n,'de',{numeric:true}));
-const exVon=s=>{if(s.lek)return[];if(istV(s))return(s.hx||[]).map(D_).filter(Boolean);const o=['s:'+s.id,...(s.th?[exW(montag(s.d),s.th),'t:'+s.th]:[])],h=htmlVon(s)?.id;return DT.filter(d=>d.k===s.k&&d.id!==h&&d.ex?.some(z=>o.includes(z))).sort((a,b)=>a.n.localeCompare(b.n,'de',{numeric:true}))};
+const exVon=s=>{if(s.lek)return[];if(istV(s))return(s.hx||[]).map(D_).filter(Boolean);const o=['s:'+s.id,...(s.th?[exW(montag(s.d),s.th),'t:'+s.th]:[])],h=htmlVon(s)?.id;const bx=BX.an(K(s.k))?BX.ohneTag(s):[];return DT.filter(d=>d.k===s.k&&d.id!==h&&(d.ex?.some(z=>o.includes(z))||bx.includes(d.id))).sort((a,b)=>a.n.localeCompare(b.n,'de',{numeric:true}))};
 const exName=d=>{const t=titelAus(d.n);return t.length>2?t:d.n.replace(/\.html?$/i,'')};
 const exUm=(d,alt,neu)=>d.ex?{...d,ex:d.ex.map(z=>z[0]!=='s'&&exOrt(z)===alt?z.slice(0,z.length-alt.length)+neu:z)}:d;
 const benutzt=id=>ST.some(s=>s.html===id||s.ab.includes(id)||s.loe.includes(id))||WC.some(w=>w.html===id)||!!(D_(id)?.ex?.some(z=>exLebt(D_(id),z)));
@@ -445,9 +448,9 @@ async function themaKuerzen(){const k=S.k,th=S.f,t=tdoc(k,th),z=letzteVoll(k,th)
 /* ---------- Dateien löschen, tauschen und verschieben ---------- */
 async function dateienLoeschen(ids,t){
   const d1=ids.map(D_).filter(Boolean);if(!d1.length)return;const T=satz(),X=new Set(ids),r=[],tit=new Set(d1.flatMap(d=>[titelAus(d.n),'Arbeitsblatt '+abNr(d.n)]));
-  for(const s of[...ST])if(X.has(s.html)||s.ab.some(i=>X.has(i))||s.loe.some(i=>X.has(i))){const ab=s.ab.filter(i=>!X.has(i)),{at,wo,...d}=pur(s),leer=!ab.length&&s.ab.length&&(at||tit.has(s.st));
+  for(const s of[...ST])if(X.has(s.html)||s.ab.some(i=>X.has(i))||s.loe.some(i=>X.has(i))){const ab=s.ab.filter(i=>!X.has(i)),{at,wo,hh,...d}=pur(s),leer=!ab.length&&s.ab.length&&(at||tit.has(s.st));
     if(X.has(s.html))r.push(['stunden',s.id,'html',s.html]);for(const f of['ab','loe'])for(const i of s[f])if(X.has(i))r.push(['stunden',s.id,f,i]);if(leer)r.push(['stunden',s.id,'st',s.st,at||0,wo||'']);
-    T.setz('stunden',s.id,{...d,...(leer?{st:'Stunde '+(ST.filter(x=>x.k===s.k&&x.th===s.th&&montag(x.d)===montag(s.d)).sort(by).indexOf(s)+1)}:{...(at?{at}:{}),...(wo?{wo}:{})}),html:X.has(s.html)?'':s.html,ab,loe:s.loe.filter(i=>!X.has(i))})}
+    T.setz('stunden',s.id,{...d,...(hh&&!X.has(s.html)?{hh}:{}),...(leer?{st:'Stunde '+(ST.filter(x=>x.k===s.k&&x.th===s.th&&montag(x.d)===montag(s.d)).sort(by).indexOf(s)+1)}:{...(at?{at}:{}),...(wo?{wo}:{})}),html:X.has(s.html)?'':s.html,ab,loe:s.loe.filter(i=>!X.has(i))})}
   for(const w of WC)if(X.has(w.html)){r.push(['wochen',w.id,'html',w.html]);T.setz('wochen',w.id,{...pur(w),html:''})}
   for(const i of ids)T.weg('dateien',i);
   const o=[d1[0].k&&K(d1[0].k)&&kz(K(d1[0].k).n),d1[0].th].filter(Boolean).join(', '),kid=T.korb((d1.length===1?d1[0].n:d1.length+' Dateien')+(o?` (${o})`:''),r);
@@ -460,19 +463,19 @@ let DD0=null;
 function dateiDlg(id,s,feld,mo){const d=D_(id);if(!d)return;DD0={id,s,feld,mo};const st=s&&ST.find(q=>q.id===s),exd=feld==='ex',th=st?.th??(exd?S.f:null)??d.th,k=d.k;
   const L=ST.filter(q=>q.k===k&&q.th===th&&!q.lek).sort(by),W=wochen(k,th),html=d.t==='html',ob=html&&BX.an(K(k))&&feld!=='ex',zb=ob&&BX.blattVon(d),bw=ob?BX.blattWahl(k,th):[];
   $('#ddt').textContent=d.n;$('#d-o').textContent=[MB(d.g||0),exd&&'zusätzliche Seite',st?`${st.st}, ${kurz(st.d)}`:mo==='t'?'gilt für das ganze Thema':mo?'gilt für die ganze Woche':zb?'gehört zu '+zb[1]:ob?'gehört noch zu keinem Blatt':'noch keiner Stunde zugeordnet'].filter(Boolean).join(', ');
-  $('#d-w').innerHTML=(html&&th?`<option value="t" ${mo==='t'?'selected':''}>Das ganze Thema</option>`:'')+(html&&feld!=='html'?W.map(w=>`<option value="w:${w.mo}" ${mo===w.mo?'selected':''}>Woche ${w.n}, ganze Woche</option>`).join(''):'')+bw.map(([i,n])=>`<option value="b:${e(i)}" ${!st&&zb?.[0]===i?'selected':''}>${e(n)}</option>`).join('')+(ob&&zb?'<option value="b:-">Kein Blatt</option>':'')+(st||mo||zb?'':'<option value="" selected>Bitte wählen</option>')+L.map(q=>`<option value="${e(q.id)}" ${q.id===s?'selected':''}>${kurz(q.d)}: ${e(q.st)}</option>`).join('');
+  $('#d-w').innerHTML=(!st&&zb?.[0]==='*'?`<option value="b:*" selected>${e(zb[1])}</option>`:'')+(html&&th?`<option value="t" ${mo==='t'?'selected':''}>Das ganze Thema</option>`:'')+(html&&feld!=='html'?W.map(w=>`<option value="w:${w.mo}" ${mo===w.mo?'selected':''}>Woche ${w.n}, ganze Woche</option>`).join(''):'')+bw.map(([i,n])=>`<option value="b:${e(i)}" ${!st&&zb?.[0]===i?'selected':''}>${e(n)}</option>`).join('')+(ob&&zb?'<option value="b:-">Kein Blatt</option>':'')+(st||mo||zb?'':'<option value="" selected>Bitte wählen</option>')+L.map(q=>`<option value="${e(q.id)}" ${q.id===s?'selected':''}>${kurz(q.d)}: ${e(q.st)}</option>`).join('');
   $('#d-f').innerHTML=html?'<option value="html">Seite für den Einstieg</option><option value="ex">Zusätzliche Seite</option>':'<option value="ab">Arbeitsblatt</option><option value="loe">Lösung</option>';$('#d-f').value=html?exd?'ex':'html':feld==='loe'||!feld&&istLoe(d.n)?'loe':'ab';
   /* Im ganzen Thema kann eine HTML-Seite nur zusätzlich dabei sein */
   const nurEx=()=>{const t=$('#d-w').value==='t';if(t)$('#d-f').value='ex';$('#d-f').disabled=t;$('#d-fb').hidden=$('#d-w').value.startsWith('b:')};$('#d-w').onchange=nurEx;nurEx();$('#d-v').hidden=!L.length&&!(html&&W.length)&&!bw.length;$('#d-r').hidden=!st&&!mo;arm($('#d-del'),'Ja, löschen');$('#dd').showModal()}
 /* aus der alten Stelle heraus und an die neue */
-function dateiLegen(){const{id,s,feld,mo}=DD0,z=$('#d-w').value,d=D_(id),T=satz(),th=ST.find(q=>q.id===s)?.th??(feld==='ex'?S.f:null)??d.th;if(!z)return;if(z.startsWith('b:')){BX.zuBlatt(T,id,z.slice(2));$('#dd').close();return T.fertig(z==='b:-'?'Die Seite gehört zu keinem Blatt mehr.':'Die Seite gehört jetzt zu diesem Blatt.')}
+function dateiLegen(){const{id,s,feld,mo}=DD0,z=$('#d-w').value,d=D_(id),T=satz(),th=ST.find(q=>q.id===s)?.th??(feld==='ex'?S.f:null)??d.th;if(!z)return;if(z==='b:*')return $('#dd').close();if(z.startsWith('b:')){BX.zuBlatt(T,id,z.slice(2));$('#dd').close();return T.fertig(z==='b:-'?'Die Seite gehört zu keinem Blatt mehr.':'Die Seite gehört jetzt zu diesem Blatt.')}
   if(z==='t'&&!s&&BX.an(K(d.k)))BX.zuBlatt(T,id,'-');dateiRaus(T);
   if(z==='t'||d.t==='html'&&$('#d-f').value==='ex'){const g=z==='t'?'t:'+th:z.startsWith('w:')?exW(z.slice(2),th):'s:'+z,x=D_(id);T.setz('dateien',id,{...pur(x),ex:[...new Set([...(x.ex||[]),g])]});$('#dd').close();return T.fertig('Verschoben.')}
   if(z.startsWith('w:'))setzW(T,d.k,d.th,z.slice(2),id);
-  else{const q=ST.find(x=>x.id===z),f=d.t==='html'?'html':$('#d-f').value;T.setz('stunden',z,{...pur(q),[f]:f==='html'?id:[...q[f].filter(i=>i!==id),id]})}
+  else{const q=ST.find(x=>x.id===z),f=d.t==='html'?'html':$('#d-f').value;T.setz('stunden',z,{...pur(q),...(f==='html'?{hh:1}:{}),[f]:f==='html'?id:[...q[f].filter(i=>i!==id),id]})}
   $('#dd').close();T.fertig('Verschoben.')}
 function dateiRaus(T){const{id,s,feld,mo}=DD0,st=s&&ST.find(q=>q.id===s);
-  if(feld==='ex'){const x=D_(id),g=st?'s:'+s:mo==='t'?'t:'+S.f:exW(mo,S.f);if(st?.hx)T.setz('stunden',s,{...pur(st),hx:st.hx.filter(i=>i!==id)});return T.setz('dateien',id,{...pur(x),ex:(x.ex||[]).filter(z=>z!==g&&!(mo==='t'&&z==='t:'+(ST.find(q=>q.id===S.sel)?.th??S.f)))})}if(st)T.setz('stunden',s,{...pur(st),html:st.html===id?'':st.html,ab:st.ab.filter(i=>i!==id),loe:st.loe.filter(i=>i!==id)});
+  if(feld==='ex'){const x=D_(id),g=st?'s:'+s:mo==='t'?'t:'+S.f:exW(mo,S.f);if(st?.hx)T.setz('stunden',s,{...pur(st),hx:st.hx.filter(i=>i!==id)});return T.setz('dateien',id,{...pur(x),ex:(x.ex||[]).filter(z=>z!==g&&!(mo==='t'&&z==='t:'+(ST.find(q=>q.id===S.sel)?.th??S.f)))})}if(st)T.setz('stunden',s,{...pur(st),...(st.html===id?{hh:1}:{}),html:st.html===id?'':st.html,ab:st.ab.filter(i=>i!==id),loe:st.loe.filter(i=>i!==id)});
   if(mo){const w=wdoc(S.k,S.f,mo);if(w?.html===id)T.setz('wochen',w.id,{...pur(w),html:''})}
   const d=D_(id),m=st?montag(st.d):mo;if(m&&d.mo!==m)T.setz('dateien',id,{...pur(d),mo:m})}
 async function dateiTausch(f,alt){const d=D_(alt),l0=await sammle(f),q=l0[0];if(!q?.t)return say(l0.arb.length?ARB:'Nimm bitte eine PDF-, Bild- oder HTML-Datei.');if((q.t==='html')!==(d.t==='html'))return say('Eine HTML-Seite kann nur durch eine HTML-Seite ersetzt werden.');
@@ -493,7 +496,7 @@ function exWahl({s,mo}){const q=s&&ST.find(x=>x.id===s),k=q?q.k:S.k,th=q?q.th:S.
   const mal=()=>{const g=wahlS.g=$('#dw-g').value;$('#dwl').innerHTML=L.filter(d=>!d.ex?.includes(g)).map(d=>`<button type="button" class="dz" data-nimm="${e(d.id)}">${ic('web')}<span><b>${e(d.n)}</b><small>${e(d.th||'Ohne Thema')}, ${MB(d.g)}</small></span></button>`).join('')};$('#dw-g').onchange=mal;mal();$('#dw').showModal()}
 async function fachFuellen(files,s,feld){
   const neu=await hochladen(files,{k:s.k,th:s.th,mo:montag(s.d)});if(!neu.length)return;
-  if(feld==='html')s.html=neu[0].id;else for(const d of neu){const f=feld==='ab'&&istLoe(d.n)?'loe':feld;s[f]=[...s[f],d.id]}
+  if(feld==='html'){s.html=neu[0].id;s.hh=1}else for(const d of neu){const f=feld==='ab'&&istLoe(d.n)?'loe':feld;s[f]=[...s[f],d.id]}
   await save('stunden',s.id,pur(s));view();say('Gespeichert.');
 }
 let wahlZiel=null;
@@ -617,7 +620,7 @@ function themaUnten(){const k=S.k,th=S.f,x=DT.filter(d=>d.k===k&&d.th===th&&(d.x
   +(z&&l.length&&!nurB?`<section class="un"><h2>Stunden ohne Material</h2><p>${l.slice(0,8).map(q=>kurz(q.d)).join(', ')}${l.length>8?' und '+(l.length-8)+' weitere':''}</p>${ende1?`<div class="bs"><button class="btn lite" data-kurz>Weglassen, Thema endet am ${fmt(z.d,TM)}</button></div>`:''}</section>`:'')}
 function fach(s,feld,leerT){const l=feld==='html'?(D_(s.html)?[s.html]:[]):vorn(s[feld]);
   return`<div class="fa" data-fach="${feld}" data-st="${e(s.id)}">${l.map(i=>dchip(i,{s:s.id,feld})).join('')}${feld==='html'&&!l.length&&htmlVon(s)?dchip(htmlVon(s).id,{mo:montag(s.d)})+'<span class="hi">gilt für die ganze Woche</span>':''}<button class="plus" data-dw="${feld}" data-st="${e(s.id)}">${ic('plus')}${l.length||feld==='html'&&htmlVon(s)?(feld==='html'?'Andere nur für diese Stunde':'Weitere'):leerT}</button>${feld==='html'&&!istV(s)&&htmlVon(s)&&!exVon(s).length?`<button class="plus" data-exn data-st="${e(s.id)}">${ic('plus')}Weitere HTML-Seite</button>`:''}</div>`}
-const exFach=s=>{const w=exW(montag(s.d),s.th),v=istV(s);return`<div class="fa">${exVon(s).map(d=>{const o=v||d.ex.includes('s:'+s.id)?{s:s.id}:{mo:d.ex.includes(w)?montag(s.d):'t'};return'<div class="exz">'+dchip(d.id,{...o,feld:'ex'})+(o.s?'':`<span class="hi">gilt für ${o.mo==='t'?'das ganze Thema':'die ganze Woche'}</span>`)+'</div>'}).join('')}${v?'':`<button class="plus" data-exn data-st="${e(s.id)}">${ic('plus')}Weitere HTML-Seite</button>`}</div>`};
+const exFach=s=>{const w=exW(montag(s.d),s.th),v=istV(s);return`<div class="fa">${exVon(s).map(d=>{const g=d.ex||[];if(!v&&!g.some(z=>['s:'+s.id,w,'t:'+s.th].includes(z)))return`<div class="exz">${dchip(d.id)}<span class="hi">gehört zum Blatt</span></div>`;const o=v||g.includes('s:'+s.id)?{s:s.id}:{mo:g.includes(w)?montag(s.d):'t'};return'<div class="exz">'+dchip(d.id,{...o,feld:'ex'})+(o.s?'':`<span class="hi">gilt für ${o.mo==='t'?'das ganze Thema':'die ganze Woche'}</span>`)+'</div>'}).join('')}${v?'':`<button class="plus" data-exn data-st="${e(s.id)}">${ic('plus')}Weitere HTML-Seite</button>`}</div>`};
 function pre(){
   if(!ready){$('#pre').innerHTML='<div id="hero"><div><h1>Einen Moment</h1><p>Deine Stunden werden geladen.</p></div></div>';return}
   if(S.k&&!K(S.k))S.k=S.f=S.sel=null;if(S.p==='alle')S.k=S.f=S.sel=null;else if(S.p&&!K(S.k))S.p=false;
@@ -656,7 +659,7 @@ function pre(){
 
 /* ---------- ANTON: eigenes Modul, wird erst geladen, wenn man es öffnet ---------- */
 let AN=null;
-const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=31a923d8');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),stunden:k=>ST.filter(s=>s.k===k&&!s.lek).sort(by).map(s=>({d:s.d,th:s.th||'',t:/^stunde \d+$/i.test(s.st)&&s.ab?.length?s.ab.map(D_).filter(Boolean).map(d=>d.n.replace(/\.[a-z]+$/i,'')).join(' '):s.st})),thema:(k,mo)=>[0,1,2,3,4].map(i=>themaAm(k.id,plus(mo,i))).find(Boolean)||(plan(k)?eintr(k):[]).find(q=>q.a==='th'&&q.von<=plus(mo,4)&&mo<=q.bis)?.n||'',merke:(k,av)=>{const r=save('klassen',k.id,{...pur(k),av});view();return r},noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
+const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=7e8e2036');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),stunden:k=>ST.filter(s=>s.k===k&&!s.lek).sort(by).map(s=>({d:s.d,th:s.th||'',t:/^stunde \d+$/i.test(s.st)&&s.ab?.length?s.ab.map(D_).filter(Boolean).map(d=>d.n.replace(/\.[a-z]+$/i,'')).join(' '):s.st})),thema:(k,mo)=>[0,1,2,3,4].map(i=>themaAm(k.id,plus(mo,i))).find(Boolean)||(plan(k)?eintr(k):[]).find(q=>q.a==='th'&&q.von<=plus(mo,4)&&mo<=q.bis)?.n||'',merke:(k,av)=>{const r=save('klassen',k.id,{...pur(k),av});view();return r},noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
 function antonSeite(){const P0=$('#pre'),y=P0.scrollTop;if(!$('#anton'))P0.innerHTML='<div id="anton"></div>';if(AN){AN.zeig($('#anton'),K(S.k));P0.scrollTop=y}
   else antonHole().then(()=>{if(S.p==='anton'&&S.v!=='run')view()}).catch(()=>{const q=$('#anton');if(q)q.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Dafür braucht der Planer einmal Internet.</p></div>'})}
 
@@ -848,7 +851,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=31a923d8');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=7e8e2036');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -1120,7 +1123,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)wachBleiben()});
 /* Dateien der nächsten Tage vorab auf das Gerät holen, damit die Stunde auch ohne WLAN läuft */
 let holtVor=false;
 let teileDa=false;
-async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=31a923d8','reihen.js?v=31a923d8','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
+async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=7e8e2036','reihen.js?v=7e8e2036','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
 async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===false)return;holtVor=true;try{const t=heute(),b=plus(t,DD(t).getDay()>=4?5:3);
   for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...exVon(s).map(d=>d.id),...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i);await teile()}catch(q){}finally{holtVor=false}}
 /* Stunde starten: schmale Leiste und Vollbild */
@@ -1295,7 +1298,7 @@ document.addEventListener('click',v=>{
   else if(d.dw)dateiWahl(d.st,d.dw);
   else if(d.nimm&&wahlS.feld==='exhtml'){const x=D_(d.nimm),T=satz();$('#dw').close();T.setz('dateien',x.id,{...pur(x),ex:[...new Set([...(x.ex||[]),wahlS.g])]});T.fertig('Die Seite ist dabei.')}
   else if('exn' in d)exWahl(d.st?{s:d.st}:{mo:d.exn});
-  else if(d.nimm){const s=ST.find(q=>q.id===wahlS.s),f=wahlS.feld;$('#dw').close();if(f==='html')s.html=d.nimm;else if(!s[f].includes(d.nimm))s[f]=[...s[f],d.nimm];save('stunden',s.id,pur(s));view()}
+  else if(d.nimm){const s=ST.find(q=>q.id===wahlS.s),f=wahlS.feld;$('#dw').close();if(f==='html'){s.html=d.nimm;s.hh=1}else if(!s[f].includes(d.nimm))s[f]=[...s[f],d.nimm];save('stunden',s.id,pur(s));view()}
   else if('neudatei' in d){$('#dw').close();waehle(wahlS)}
   else if(d.dd)dateiDlg(d.dd,d.in,d.feld,d.mo);
   else if('dansehen' in d){$('#dd').close();schau(DD0.id)}
@@ -1384,13 +1387,14 @@ async function einlesen(f){let o;try{o=JSON.parse(await f.text())}catch(q){retur
 /* ---------- Start ---------- */
 speicher.beiMeldung((w)=>{const vor=verb;verb=w;if(vor!==w&&ready)side();if(w==='offline'&&vor!=='offline'&&ready&&!($('#msg button')&&!$('#msg').hidden))say('Gerade kein Internet. Deine Änderungen sind auf dem Gerät gemerkt und werden später hochgeladen.')});
 let stand0='',marke0='';
+async function seitenHin(){if(S.v==='run')return;const T=satz();for(const k of KL.filter(k=>!k.arch&&BX.an(k)))for(const th of new Set(DT.filter(d=>d.k===k.id&&d.t==='html').map(d=>d.th)))BX.nachziehen(T,k.id,th);if(!T.leer())await T.fertig()}
 async function hole(){try{const z=await speicher.laden();zuletzt=Date.now();vorab1();if(S.v==='run'||document.querySelector('dialog[open]')){for(const{art,id,daten}of z)if(art==='stand'&&!NEUSTAND.has(id))STAND.set(id,daten);return}const j=JSON.stringify(z);if(ready&&j===stand0&&verb!=='offline')return;stand0=j;uebernimm(z);ready=true;view()}catch(q){if(q?.message==='abgemeldet')return neuAnmelden();verb='offline';if(!ready){ready=true;view()}else side()}}
 let zuletzt=0;const vorab1=()=>setTimeout(vorab,1500);
 /* Die Anmeldung ist ganz abgelaufen: Änderungen bleiben auf dem Gerät und gehen nach dem Anmelden raus */
 function neuAnmelden(){if(S.v==='run'){verb='offline';return}$('#app').hidden=true;$('#login').hidden=false;$('#l-h').hidden=false;$('#l-h').textContent='Bitte melde dich neu an. Deine Änderungen sind noch auf diesem Gerät.'}
 async function start(){
   $('#login').hidden=true;$('#app').hidden=false;
-  uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null;tonAn=await speicher.lokal.hole('ton')!==false}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();await muellWeg();await korbAlt();autoSicher();speicher.teilen.alte().catch(()=>{});
+  uebernimm(speicher.gemerkt());ready=KL.length>0;try{BOL=await speicher.lokal.hole('bolle')||null;tonAn=await speicher.lokal.hole('ton')!==false}catch(q){}view();await hole();ready=true;zuletzt=Date.now();raeumV();seitenHin();await muellWeg();await korbAlt();autoSicher();speicher.teilen.alte().catch(()=>{});
 }
 /* Die Startseite geht mit der Uhr: neue Stunde, neuer Tag */
 let zeitS=null;
@@ -1410,7 +1414,7 @@ $('#lf').onsubmit=async v=>{v.preventDefault();const b=$('#l-b'),h=$('#l-h');b.d
   try{await speicher.anmelden($('#l-m').value.trim(),$('#l-p').value,$('#l-f').checked);$('#l-p').value='';await speicher.start();start()}
   catch(q){h.hidden=false;h.textContent=/invalid|credentials/i.test(q.message||'')?'E-Mail oder Passwort stimmt nicht.':/fetch|network|load failed/i.test(q.message||'')?'Keine Verbindung zu Supabase. Prüfe das Internet. Nach langer Pause musst du das Projekt in Supabase vielleicht erst wieder starten.':'Anmelden ging nicht: '+(q.message||'unbekannter Fehler')}b.disabled=false};
 const hin=(o,zeig)=>{S.cal=null;Object.assign(S,{p:false,sel:null,...o});if(zeig){view();$('#pre').scrollTop=0}};
-BX.start({$,e,ic,S,K,D_,jetztZ,DD,fmt,long,iso,plus,montag,heute,kurz,nid,pur,satz,save,by,vb,view,say,stufeK,slots,frei,freiG,hatZeiten,tdoc,leerS,lesDoc,sammle,ladeHoch,ausDoc,tausche,satzD,stufe,nv,vorn,titelG,titelAus,ganzTh,mini,stZeile,dlg,ARB,zweimal,dateienLoeschen,ST:()=>ST,DT:()=>DT});
+BX.start({$,e,ic,S,K,D_,jetztZ,DD,fmt,long,iso,plus,montag,heute,kurz,nid,pur,satz,save,by,vb,view,say,stufeK,slots,frei,freiG,hatZeiten,tdoc,leerS,lesDoc,sammle,ladeHoch,ausDoc,tausche,satzD,stufe,nv,vorn,titelG,titelAus,ganzTh,mini,stZeile,dlg,ARB,zweimal,dateienLoeschen,ver:()=>VER,ST:()=>ST,DT:()=>DT});
 MX.start({kaM,zeitT,hakCl,stoff:BX.stoff,$,e,ic,S,STAND,K,D_,holePdf,endeMerken,kzStand,kl,kz,tn,anz,fmt,long,DD,plus,montag,heute,spanne,uhrK,nid,pur,satz,save,by,sk,vb,akt,istV,sortK,say,zweimal,view,hin,speicher,vormerken,schulfrei,slotNach,hatZeiten,zeitenW,schultag,htmlVon,tdoc,ordner,wochen,setzW,leerS,eintr,plan,themaAm,themaT,naechsterT,geheim,istLoe,nv,kern,abNr,titelAus,vorn,lat,
   anton:antonHole,schubladeZu:()=>{if(mob.matches&&dr){dr=false;side()}},KL:()=>KL,ST:()=>ST,TH:()=>TH,WC:()=>WC,DT:()=>DT});
 try{if(await speicher.start())start();else $('#login').hidden=false}catch(q){$('#login').hidden=false}
