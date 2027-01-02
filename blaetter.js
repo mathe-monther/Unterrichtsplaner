@@ -11,7 +11,7 @@ export function tageT(l){const m=new Map();for(const d of[...new Set(l)].sort())
 /* Alle Dateien mit derselben Nummer sind ein Blatt. Eine HTML-Seite ohne Nummer steht für sich. */
 const key=d=>{const q=A.lesDoc(d);return q.t==='html'&&!q.ab?'h:'+d.id:q.key};
 export function gruppen(k,th){const g=new Map();
-  for(const d of A.DT().filter(d=>d.k===k&&d.th===th&&!A.ganzTh(d))){const q=A.lesDoc(d),i=key(d),x=g.get(i)||g.set(i,{key:i,nr:parseFloat((q.ab||'').replace(',','.'))||0,q:{ab:[],loe:[],html:null}}).get(i);q.t==='html'?x.q.html=q:x.q[q.loe?'loe':'ab'].push(q)}
+  for(const d of A.DT().filter(d=>d.k===k&&d.th===th&&!A.ganzTh(d)&&!(d.ex?.length&&!A.ST().some(s=>s.html===d.id)))){const q=A.lesDoc(d),i=key(d),x=g.get(i)||g.set(i,{key:i,nr:parseFloat((q.ab||'').replace(',','.'))||0,q:{ab:[],loe:[],html:null}}).get(i);q.t==='html'?x.q.html=q:x.q[q.loe?'loe':'ab'].push(q)}
   const S=A.ST().filter(s=>s.k===k&&s.th===th&&!s.lek).sort(A.by),t=A.heute();
   return[...g.values()].map(x=>{const id=f=>A.vorn(x.q[f].map(q=>q.doc.id)),ids=new Set([...x.q.ab,...x.q.loe,x.q.html].filter(Boolean).map(q=>q.doc.id)),st=S.filter(s=>[...s.ab,...s.loe,s.html].some(i=>ids.has(i))),n=x.q.ab[0]?.ab||x.q.loe[0]?.ab||x.q.html?.ab||'',tx=A.titelG(x.q).replace(/^Arbeitsblatt .*/,'')||(x.q.html?A.titelAus(x.q.html.n):'');
     const fe=[...ids].some(i=>A.D_(i).fe);return{...x,fe,ab:id('ab'),loe:id('loe'),html:x.q.html?.doc.id||'',ids,st,num:n?'AB'+String(n).padStart(2,'0').replace('.',','):'',titel:tx||(n?'Arbeitsblatt '+n:[...ids].map(i=>A.D_(i).n)[0]),

@@ -2,7 +2,7 @@
    Drucken, Nachholzettel, Notiz, Zufallsname, Arbeitsform, Wochenblick, Thema kopieren. */
 let A,$,e,ic,M={};
 export function start(a){A=a;({$,e,ic}=a);zieher();
-  document.addEventListener('click',v=>{if(!v.target.closest?.('#fly,[data-mx="fly"]'))flyZu()});
+  document.addEventListener('click',v=>{if(!v.target.closest?.('#fly,[data-mx="fly"],[data-xs=""]'))flyZu()});
   addEventListener('blur',flyZu);
   $('#dmx').addEventListener('close',()=>{M.stopp=true;M={};$('#dmx').innerHTML=''});
   $('#dmx').addEventListener('input',v=>{if(v.target.closest('[data-neu]')&&M.f)fertig('');if(v.target.dataset.nach)NACH[v.target.dataset.nach]?.()})}
@@ -264,10 +264,13 @@ export function aus(){flyZu();LID='';SCH='';clearTimeout(Z.roll);Z={k:null,d:nul
 /* Leertaste im Unterricht */
 export const kzOffen=()=>!$('#kz').hidden;
 export const leertaste=()=>alleN(Z.d).length?wuerfle():Z.d&&namenDlg(Z.k);
-const flyZu=()=>{const f=$('#fly');if(f&&!f.hidden)f.hidden=true};
+export const flyZu=()=>{const f=$('#fly');if(f&&!f.hidden)f.hidden=true};
 function fly(b){const f=$('#fly');if(!f.hidden)return flyZu();A.schubladeZu();f.innerHTML=`${FORM.map(([n,i])=>`<button type="button" data-mx="af" data-i="${n}" aria-pressed="${AF[SCH]===n}">${ic(i)}${n}</button>`).join('')}${AF[SCH]?`<button type="button" data-mx="af" data-i="">${ic('x')}Ausblenden</button>`:''}`;f.hidden=false;f.style.cssText='';
   /* Vom Kästchen aus geöffnet: gleich daneben, sonst unten links bei der Leiste */
   const k=b?.closest('#af');if(k){const r=k.getBoundingClientRect(),m=f.offsetParent.getBoundingClientRect(),h=f.offsetHeight,w=f.offsetWidth,y=r.bottom+8+h<=m.bottom?r.bottom+8:Math.max(m.top+8,r.top-8-h);f.style.cssText=`left:${Math.max(8,Math.min(r.right-m.left-w,m.width-w-8))}px;top:${y-m.top}px;bottom:auto`}}
+/* Kleine Liste neben der Leiste, zum Beispiel für weitere HTML-Seiten */
+export function flyListe(h,b){const f=$('#fly');if(!f.hidden)return flyZu();const y=b.getBoundingClientRect().top;A.schubladeZu();f.innerHTML=h;f.style.cssText='';f.hidden=false;
+  f.style.bottom='auto';f.style.top=Math.max(8,Math.min(y,innerHeight-f.offsetHeight-8))+'px'}
 /* Der Würfel in der Leiste: Kästchen auf und gleich ziehen */
 function wurf(){flyZu();A.schubladeZu();if(!Z.d)return;Z.an=true;Z.hier=SCH;maleZ();imLauf(SCH);if(alleN(Z.d).length)wuerfle()}
 export function umschalten(){if(!geht(SCH))return;Z.an=!Z.an;maleZ();imLauf(SCH)}
@@ -316,7 +319,7 @@ function kopieDlg(vk,vt,zk){const ziel=A.sortK().filter(k=>k.id!==vk),quell=A.KL
     <label for="mx-d">Die erste Stunde ist am</label><input type="date" id="mx-d"><p id="mx-u" class="mxp"></p><p id="mx-s" role="status"></p>${kn('kopiep','Kopieren')}`);NACH.ziel()}
 const wahlK=()=>({vk:$('#mx-a')?.value||M.vk,vt:$('#mx-h')?.value||M.vt,zk:$('#mx-z')?.value||M.zk});
 /* Alles, was zum Thema gehört */
-function inhalt(vk,vt){const L=A.ST().filter(s=>s.k===vk&&s.th===vt&&!s.lek&&!A.leerS(s)).sort(A.by),W=A.WC().filter(w=>w.k===vk&&w.th===vt&&A.D_(w.html)),ids=new Set([...A.DT().filter(d=>d.k===vk&&d.th===vt).map(d=>d.id),...L.flatMap(s=>[...s.ab,...s.loe,s.html]),...W.map(w=>w.html)].filter(i=>A.D_(i)));return{L,W,ids:[...ids]}}
+function inhalt(vk,vt){const L=A.ST().filter(s=>s.k===vk&&s.th===vt&&!s.lek&&!A.leerS(s)).sort(A.by),W=A.WC().filter(w=>w.k===vk&&w.th===vt&&A.D_(w.html)),ids=new Set([...A.DT().filter(d=>d.k===vk&&(d.th===vt||d.ex?.some(z=>z==='t:'+vt||z[0]==='w'&&z.slice(13)===vt||L.some(s=>'s:'+s.id===z)))).map(d=>d.id),...L.flatMap(s=>[...s.ab,...s.loe,s.html]),...W.map(w=>w.html)].filter(i=>A.D_(i)));return{L,W,ids:[...ids]}}
 NACH.quelle=()=>{$('#mx-h').innerHTML=themenVon($('#mx-a').value).map(n=>`<option value="${e(n)}">${e(n)}</option>`).join('');NACH.ziel()};
 NACH.ziel=()=>{const{vk,vt,zk}=wahlK(),{L,ids}=inhalt(vk,vt);$('#mx-d').value=beginn(zk,vt);$('#mx-u').textContent=`Kopiert werden ${A.anz(L.length)} und ${ids.length===1?'1 Datei':ids.length+' Dateien'}. Die ${name(A.K(vk))} bleibt, wie sie ist. ${A.kaM(A.K(zk))} trägst du in der neuen Klasse selbst ein.`;$('#mx-ok').disabled=!L.length&&!ids.length};
 const kopiere=()=>arbeite(async(sag,gib,m)=>{const{vk,vt,zk}=wahlK(),von0=$('#mx-d').value,k2=A.K(zk);if(!von0)return sag('Wähle ein Datum.');const{L,W,ids}=inhalt(vk,vt),alt=A.tdoc(vk,vt)||{},neu=new Map(),gut=[];
@@ -330,7 +333,7 @@ const kopiere=()=>arbeite(async(sag,gib,m)=>{const{vk,vt,zk}=wahlK(),von0=$('#mx
     if(zeiten){p=A.slotNach(k2,c.d,c.z);for(let g=0;p&&g<300;g++){const o=A.ST().find(y=>y.k===zk&&y.d===p.d&&y.z===p.z&&!y.erl);if(!o)break;if(A.leerS(o)){T.weg('stunden',o.id);break}p=A.slotNach(k2,p.d,p.z)}if(!p)break;c=p}else{const t=A.plus(s.d,dn);p={d:t,z:s.z,bis:s.bis||''}}
     const sid=A.nid()+'s'+x,y={...d,k:zk,th:n,d:p.d,z:p.z,bis:p.bis||'',ab:s.ab.map(a=>neu.get(a)).filter(Boolean),loe:s.loe.map(a=>neu.get(a)).filter(Boolean),html:hs.get(s.id),m:s.m||k2.m||''};N.push([sid,y])}
   if(N.length)von=N[0][1].d;T.setz('themen',id,{...basis,von,bis:''});
-  for(const a of ids){const{fe,ft,...d}=A.pur(A.D_(a));T.setz('dateien',neu.get(a),{...d,k:zk,th:n,mo:d.mo?woche(d.mo):''})}
+  for(const a of ids){const{fe,ft,ex,...d}=A.pur(A.D_(a));T.setz('dateien',neu.get(a),{...d,k:zk,th:n,mo:d.mo?woche(d.mo):'',...(ex?.length?{ex:['t:'+n]}:{})})}
   for(const[sid,y]of N)T.setz('stunden',sid,y);
   /* Die HTML-Seite gilt für die Woche: was die meisten Stunden haben, kommt an die Woche */
   const we=new Map();for(const x of N)we.set(A.montag(x[1].d),[...(we.get(A.montag(x[1].d))||[]),x]);
