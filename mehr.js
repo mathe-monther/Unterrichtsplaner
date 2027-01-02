@@ -2,7 +2,7 @@
    Drucken, Nachholzettel, Notiz, Zufallsname, Arbeitsform, Wochenblick, Thema kopieren. */
 let A,$,e,ic,M={};
 export function start(a){A=a;({$,e,ic}=a);zieher();
-  document.addEventListener('click',v=>{if(!v.target.closest?.('#fly,[data-mx="fly"],[data-xs=""]'))flyZu()});
+  document.addEventListener('click',v=>{if(!v.target.closest?.('#fly,[data-mx="fly"],[data-xs=""],[data-tfm]'))flyZu()});
   addEventListener('blur',flyZu);
   $('#dmx').addEventListener('close',()=>{M.stopp=true;M={};$('#dmx').innerHTML=''});
   $('#dmx').addEventListener('input',v=>{if(v.target.closest('[data-neu]')&&M.f)fertig('');if(v.target.dataset.nach)NACH[v.target.dataset.nach]?.()})}

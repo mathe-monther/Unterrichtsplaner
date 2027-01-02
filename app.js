@@ -1,14 +1,14 @@
 /* Unterrichtsplaner */
-import{speicher}from'./speicher.js?v=3858e6c2';
-import*as MX from'./mehr.js?v=3858e6c2';
-import*as BX from'./blaetter.js?v=3858e6c2';
+import{speicher}from'./speicher.js?v=6dc20e63';
+import*as MX from'./mehr.js?v=6dc20e63';
+import*as BX from'./blaetter.js?v=6dc20e63';
 const $=q=>document.querySelector(q),e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const P={brief:'M4 6h16v12H4zM4 7.500l8 6 8-6',p5:'M9 3.500a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM3 20c0-4 2.300-6 6-6 1.500 0 2.800.3 3.800 1M13.500 18.500l2.800 2.800 5-6',p4:'M12 2.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7.500 12.800c0-2.700 1.500-4.200 4.500-4.200s4.500 1.500 4.500 4.200M4.500 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM12 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM19.500 14.800a1.600 1.600 0 1 0 0 3.200a1.600 1.600 0 0 0 0-3.200zM1.800 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200M9.300 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200M16.800 22c.2-1.500 1.100-2.200 2.700-2.200s2.500.7 2.700 2.200',jahr:'M3.500 6h9M8 12h9M12.500 18h8',wuerfel:'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01',p1:'M12 4.5a3.3 3.3 0 1 0 0 6.6a3.3 3.3 0 0 0 0-6.6zM5.5 20c0-4 2.8-6 6.5-6s6.500 2 6.500 6',p2:'M8 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM16 6a2.800 2.800 0 1 0 0 5.600a2.800 2.800 0 0 0 0-5.600zM2.500 19.500c0-3.600 2.300-5.300 5.500-5.300 1.700 0 3.100.5 4 1.400.9-.9 2.300-1.400 4-1.400 3.200 0 5.500 1.700 5.500 5.300',p3:'M12 3.500a2.700 2.700 0 1 0 0 5.400a2.700 2.700 0 0 0 0-5.400zM5.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM18.500 8.500a2.300 2.300 0 1 0 0 4.600a2.300 2.300 0 0 0 0-4.600zM7 20c0-5 1.800-7.500 5-7.500s5 2.500 5 7.500M1.800 20c0-3 1.300-4.600 3.700-4.600M22.200 20c0-3-1.300-4.600-3.700-4.600',stern:'M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z',menu:'M4 6h16M4 12h16M4 18h16',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6',left:'M15 6l-6 6 6 6',play:'M8 5l11 7-11 7z',swap:'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',x:'M6 6l12 12M18 6L6 18',house:'M4 11l8-7 8 7v9h-6v-6h-4v6H4z',pen:'M4 20h4L19 9l-4-4L4 16z',board:'M3 5h18v12H3zM8 21l4-4 4 4',ok:'M4 12l5 5L20 6',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',cal:'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5',fold:'M3 6h6l2 3h10v11H3z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',tuer:'M5 4h9v16H5zM14 12h7M18 9l3 3-3 3',notiz:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3',schloss:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mehr:'M5 12h.01M12 12h.01M19 12h.01',web:'M4 5h16v14H4zM4 9h16M7 7h.01M10 7h.01',blatt:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',hoch:'M12 16V4M7 9l5-5 5 5M4 20h16',rad:'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2',klein:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',auge:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',zu:'M4 4l16 16M10 5.2A10 10 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-3.2 3.9M6.6 6.7A17 17 0 0 0 2 12s4 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2',plus:'M12 5v14M5 12h14',right:'M9 6l6 6-6 6',edit:'M4 20h4L19 9l-4-4L4 16z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 
 
-let S={v:'home',k:null,f:null,sel:null,p:false,id:null,step:0,last:null,open:true},KL=[],ST=[],TH=[],PL=[],WC=[],DT=[],ready=false,x0=null,dr=false,taf=false,verb='ok';
+let S={v:'home',k:null,f:null,sel:null,p:false,id:null,step:0,last:null,open:true},KL=[],ST=[],TH=[],PL=[],WC=[],DT=[],ready=false,x0=null,dr=false,verb='ok';
 const STAND=new Map();
 const mob=matchMedia('(max-width:760px)'),offen=()=>mob.matches?dr:S.open;
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -512,7 +512,9 @@ addEventListener('drop',v=>{if(!v.dataTransfer?.files?.length)return;v.preventDe
 /* ---------- Dateien anzeigen ---------- */
 let pdfjs=null;const holePdf=async()=>{if(!pdfjs){pdfjs=await import('./lib/pdf.js');pdfjs.GlobalWorkerOptions.workerSrc=new URL('lib/pdf.worker.js',location.href.replace(/[^/]*([?#].*)?$/,'')).href}return pdfjs};
 class Blatt{
-  constructor(el,id){this.el=el;this.id=id;this.z=1;el.classList.add('blatt');el.innerHTML='<p class="lade">Wird geladen …</p>';this.lade().catch(q=>{el.innerHTML=`<div class="fill leer"><h2>Datei nicht erreichbar</h2><p>${e(D_(id)?.n||'')}<br>Prüfe das Internet und öffne den Schritt noch einmal.</p></div>`})}
+  constructor(el,id){this.el=el;this.id=id;this.zz=[1,1];el.classList.add('blatt');el.innerHTML='<p class="lade">Wird geladen …</p>';this.lade().catch(q=>{el.innerHTML=`<div class="fill leer"><h2>Datei nicht erreichbar</h2><p>${e(D_(id)?.n||'')}<br>Prüfe das Internet und öffne den Schritt noch einmal.</p></div>`})}
+  get z(){return this.zz[this.el.closest('.halb')?1:0]}
+  set z(v){this.zz[this.el.closest('.halb')?1:0]=v}
   async lade(){
     const d=D_(this.id),b=await speicher.datei(this.id);
     if(d.t==='html'){this.el.innerHTML='';this.el.append(await rahmen(this.id,b));return}
@@ -646,7 +648,7 @@ function pre(){
 
 /* ---------- ANTON: eigenes Modul, wird erst geladen, wenn man es öffnet ---------- */
 let AN=null;
-const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=3858e6c2');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),stunden:k=>ST.filter(s=>s.k===k&&!s.lek).sort(by).map(s=>({d:s.d,th:s.th||'',t:/^stunde \d+$/i.test(s.st)&&s.ab?.length?s.ab.map(D_).filter(Boolean).map(d=>d.n.replace(/\.[a-z]+$/i,'')).join(' '):s.st})),thema:(k,mo)=>[0,1,2,3,4].map(i=>themaAm(k.id,plus(mo,i))).find(Boolean)||(plan(k)?eintr(k):[]).find(q=>q.a==='th'&&q.von<=plus(mo,4)&&mo<=q.bis)?.n||'',merke:(k,av)=>{const r=save('klassen',k.id,{...pur(k),av});view();return r},noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
+const antonHole=async()=>{if(!AN){const m=await import('./anton.js?v=6dc20e63');m.start({e,ic,K,kl,kz,fmt,plus,montag,heute,spanne,schulfrei,say,zweimal,lokal:speicher.lokal,fremd:speicher.fremd,klassen:()=>sortK(),stunden:k=>ST.filter(s=>s.k===k&&!s.lek).sort(by).map(s=>({d:s.d,th:s.th||'',t:/^stunde \d+$/i.test(s.st)&&s.ab?.length?s.ab.map(D_).filter(Boolean).map(d=>d.n.replace(/\.[a-z]+$/i,'')).join(' '):s.st})),thema:(k,mo)=>[0,1,2,3,4].map(i=>themaAm(k.id,plus(mo,i))).find(Boolean)||(plan(k)?eintr(k):[]).find(q=>q.a==='th'&&q.von<=plus(mo,4)&&mo<=q.bis)?.n||'',merke:(k,av)=>{const r=save('klassen',k.id,{...pur(k),av});view();return r},noten:(k,y)=>eintr(k).filter(q=>/noteneintrag|notenschluss/i.test(q.n)&&q.von>=y+1+'-01-01'&&q.von<y+1+'-03-01').map(q=>q.bis||q.von).sort().at(-1),winter:y=>BF.find(q=>q.n==='Winterferien'&&q.von.startsWith(y+1+'-'))?.von});AN=m}return AN};
 function antonSeite(){const P0=$('#pre'),y=P0.scrollTop;if(!$('#anton'))P0.innerHTML='<div id="anton"></div>';if(AN){AN.zeig($('#anton'),K(S.k));P0.scrollTop=y}
   else antonHole().then(()=>{if(S.p==='anton'&&S.v!=='run')view()}).catch(()=>{const q=$('#anton');if(q)q.innerHTML='<div class="an"><h1>ANTON</h1><p class="ut">Dafür braucht der Planer einmal Internet.</p></div>'})}
 
@@ -674,15 +676,15 @@ const wahlB=(art,l)=>l.length>1?`<div class="tb wb">${l.map(i=>`<button data-bla
 function werk(name){
   if(name==='Einstieg')return'<div class="tools"><div class="tb"><button data-vorn>Seite von vorne</button></div></div>'+(tick?'<div class="tools"><div class="clock" data-clk></div></div>':'');
   if(name===x0.lek)return`<div class="tools"><div class="clock" data-clk role="timer"></div><div class="tb"><button data-t="go" data-tgo></button><button data-t="re">Neu</button></div><div class="tb mi">${minB([-5,-1,1,5])}</div></div>`;
-  if(name==='Arbeitsblatt')return`<div class="tools"><div class="clock" data-clk role="timer"></div><div class="tb"><button data-t="go" data-tgo></button><button data-t="re">Neu</button></div><div class="tb mi">${minB([-5,-1,1,5])}</div>${wahlB('ab',x0.ab)}${zoomB()}</div>`;
-  if(name==='Sicherung')return`<div class="tools"><div class="tb"><button data-si="0" aria-pressed="${!taf}">Lösung</button><button data-si="1" aria-pressed="${taf}">Tafel</button></div>${taf?`<div class="tb">${pens()}</div><div class="tb"><button data-undo>Rückgängig</button><button data-wipe>Leeren</button></div>`:$('#deck')?'':wahlB('loe',x0.loe)+zoomB()}</div>`;
+  if(name==='Arbeitsblatt')return`<div class="tools"><div class="clock" data-clk role="timer"></div><div class="tb"><button data-t="go" data-tgo></button><button data-t="re">Neu</button></div><div class="tb mi">${minB([-5,-1,1,5])}</div>${tfB()}${tfM()==='t'?'':wahlB('ab',x0.ab)+zoomB()}</div>`;
+  if(name==='Sicherung')return`<div class="tools">${tfB()}${tfM()==='t'||$('#deck')?'':wahlB('loe',x0.loe)+zoomB()}</div>`;
   return tick?'<div class="tools"><div class="clock" data-clk></div></div>':'';
 }
 function runVoll(){const x=x0,s=steps(x),n=S.step,L=S.last;
   return`<header><button class="txt" data-end style="padding:0 10px 0 4px">${ic('left')}Beenden</button>${bZ}</header><div class="les"><b>${e(kursN(K(x.k),x.kn))}</b>${e(x.st)}</div>${s.map((a,i)=>`<button class="st" data-step="${i}" ${i===n?'aria-current="step"':''}><i>${i+1}</i>${a[0]}</button>${i===n?werk(a[0]):''}`).join('')}${exV()}<footer>${logNah()?`<button class="nv" data-log="${e(logNah().id)}">${ic('notiz')}${infoN(logNah())}</button>`:''}${MX.geht(s[n][0])?`<button class="nv" data-mx="fly">${ic('p3')}Arbeitsform</button>`:''}<button class="nv" data-last ${L==null?'disabled':''}>${ic('swap')}${L==null?'Zuletzt gezeigt':'Zu: '+s[L][0]}</button>${vollGeht()?`<button class="nv" data-full>${ic(imVoll()?'klein':'full')}${imVoll()?'Vollbild beenden':'Vollbild'}</button>`:''}</footer><div class="fest"><div class="tb">${wurfB(s[n][0],'class="wf"')}<button data-dsb>DSB</button></div><div class="tb"><button data-its>itslearning</button><button data-bolle>Bolle</button></div><div class="tb">${go2(n,s.length)}</div></div>`}
-function runSlim(){const s=steps(x0),n=S.step,a=s[n][0],zS=aktiv()?'<button data-z="1" aria-label="Größer"><b>+</b></button><button data-z="-1" aria-label="Kleiner"><b>−</b></button>':'';
+function runSlim(){const s=steps(x0),n=S.step,a=s[n][0],tK=`<button class="tk" data-tfm aria-pressed="${!!tfM()}" aria-label="Tafel${tfM()?' schließen':''}" title="Tafel${tfM()?' schließen':''}">${ic('board')}</button>`,zS=aktiv()?'<button data-z="1" aria-label="Größer"><b>+</b></button><button data-z="-1" aria-label="Kleiner"><b>−</b></button>':'';
   const lv=(art,l)=>l.length>1?l.map((i,m)=>`<button class="lv" data-blatt="${e(i)}" data-art="${art}" aria-pressed="${offenBl(art)?.dataset.id===i}" title="${e(D_(i).n)}">${e(nv(D_(i))||'Bl. '+(m+1))}</button>`).join(''):'';
-  return'<div class="ro">'+bM+`<button data-end aria-label="Stunde beenden" title="Stunde beenden">${ic('x')}</button>${vollB()}${logNah()?`<button data-log="${e(logNah().id)}" aria-label="${infoN(logNah())} zeigen" title="${infoN(logNah())} zeigen">${ic('notiz')}</button>`:''}<hr>`+s.map((q,i)=>`<button class="s" data-step="${i}" aria-label="${q[0]}" title="${q[0]}" ${i===n?'aria-current="step"':''}>${i+1}</button>`).join('')+'<hr>'+(a===x0.lek?`<button class="clock" data-t="go" data-clk aria-label="Timer starten oder anhalten"></button>${minB([5,-5])}`:a==='Arbeitsblatt'?`<button class="clock" data-t="go" data-clk aria-label="Timer starten oder anhalten"></button>${minB([1,-1])}<hr>${lv('ab',x0.ab)}${zS}`:a==='Sicherung'?`<button data-si="${taf?0:1}" aria-label="${taf?'Lösung zeigen':'Tafel zeigen'}" title="${taf?'Lösung':'Tafel'}">${ic(taf?'ok':'board')}</button>${taf?pens()+`<button data-undo aria-label="Rückgängig">${ic('undo')}</button><button data-wipe aria-label="Tafel leeren">${ic('bin')}</button>`:($('#deck')?'':lv('loe',x0.loe))+zS}`:tick?'<div class="clock" data-clk style="display:grid;place-items:center"></div>':'')+`</div><div class="ru">${MX.geht(a)?`<button data-mx="fly" aria-label="Arbeitsform" title="Arbeitsform">${ic('p3')}</button>`:''}${exB()}${wurfB(a,'class="wf"')}${exS}<button data-last ${S.last==null?'disabled':''} aria-label="Zum zuletzt gezeigten Schritt" title="Zuletzt gezeigt">${ic('swap')}</button>${go2(n,s.length)}</div>`}
+  const L='<div class="ro">'+bM+`<button data-end aria-label="Stunde beenden" title="Stunde beenden">${ic('x')}</button>${vollB()}${logNah()?`<button data-log="${e(logNah().id)}" aria-label="${infoN(logNah())} zeigen" title="${infoN(logNah())} zeigen">${ic('notiz')}</button>`:''}<hr>`+s.map((q,i)=>`<button class="s" data-step="${i}" aria-label="${q[0]}" title="${q[0]}" ${i===n?'aria-current="step"':''}>${i+1}</button>`).join('')+'<hr>'+(a===x0.lek?`<button class="clock" data-t="go" data-clk aria-label="Timer starten oder anhalten"></button>${minB([5,-5])}`:a==='Arbeitsblatt'?`<button class="clock" data-t="go" data-clk aria-label="Timer starten oder anhalten"></button>${minB([1,-1])}<hr>${tK}${tfM()==='t'?'':lv('ab',x0.ab)+zS}`:a==='Sicherung'?tK+(tfM()==='t'?'':($('#deck')?'':lv('loe',x0.loe))+zS):tick?'<div class="clock" data-clk style="display:grid;place-items:center"></div>':'')+`</div><div class="ru">${MX.geht(a)?`<button data-mx="fly" aria-label="Arbeitsform" title="Arbeitsform">${ic('p3')}</button>`:''}${exB()}${wurfB(a,'class="wf"')}${exS}<button data-last ${S.last==null?'disabled':''} aria-label="Zum zuletzt gezeigten Schritt" title="Zuletzt gezeigt">${ic('swap')}</button>${go2(n,s.length)}</div>`;const z=t=>t.split('<button').length-1,h=L.indexOf('<hr>',L.indexOf('<hr>')+4),hier=z(L.slice(h,L.indexOf('<div class="ru">')));/* in jedem Schritt gleich hoch, damit die Zahlen beim Blättern nicht wandern */$('#side').style.setProperty('--n',z(L)+!MX.geht(a)-hier+Math.max(hier,x0.ab.length?6+(x0.ab.length>1?x0.ab.length:0):0));return L}
 
 
 /* Vollbild: das iPhone kann es im Browser nicht, dort fehlt der Knopf */
@@ -838,7 +840,7 @@ function kursZiele(q){const z=q.kl.match(/\d+/)?.[0]||'',ma=istMa(q.fa)||istBand
 let SP=null;
 async function planLesen(f){
   const d=$('#dt'),box=$('#t-b');SP=null;$('#t-ok').hidden=true;box.innerHTML='<p role="status" id="t-s">Der Stundenplan wird gelesen …</p>';d.showModal();
-  let r=null;try{const m=await import('./stundenplan.js?v=3858e6c2');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
+  let r=null;try{const m=await import('./stundenplan.js?v=6dc20e63');r=await m.lesePlan(f,holePdf,t=>{const p=$('#t-s');if(p)p.textContent=t})}catch(q){console.error(q)}
   if(!d.open)return;
   if(!r?.kurse.length){box.innerHTML='<p>In dieser Datei habe ich keinen Stundenplan gefunden.</p><p>Am besten geht die PDF aus Untis. Bei einem Bild müssen die Wochentage oben und die Uhrzeiten links gut zu lesen sein. Ein Bildschirmfoto klappt besser als ein Foto vom Papier.</p><button type="button" class="btn go" data-sp>Andere Datei wählen</button>';return}
   const l=r.kurse.map(q=>({...q,ma:istMa(q.fa),z:kursZiele(q)})).sort((a,b)=>b.ma-a.ma||a.kl.localeCompare(b.kl,'de',{numeric:true}));
@@ -1110,7 +1112,7 @@ addEventListener('visibilitychange',()=>{if(!document.hidden)wachBleiben()});
 /* Dateien der nächsten Tage vorab auf das Gerät holen, damit die Stunde auch ohne WLAN läuft */
 let holtVor=false;
 let teileDa=false;
-async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=3858e6c2','reihen.js?v=3858e6c2','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
+async function teile(){if(teileDa||!navigator.serviceWorker?.controller||navigator.connection?.saveData)return;for(const u of['lib/pdf.js','lib/pdf.worker.js','lib/pdf-lib.js','anton.js?v=6dc20e63','reihen.js?v=6dc20e63','lib/xlsx.js','lib/jspdf.js','lib/jspdf-tabelle.js','lib/nunito-400.ttf','lib/nunito-800.ttf']){if(S.v==='run')return;if(!await caches.match(u))await(await fetch(u)).arrayBuffer()}teileDa=true}
 async function vorab(){if(!speicher.cloud||holtVor||hoch||navigator.onLine===false)return;holtVor=true;try{const t=heute(),b=plus(t,DD(t).getDay()>=4?5:3);
   for(const s of ST.filter(s=>akt(s)&&!s.erl&&s.d>=t&&s.d<=b).sort(by))for(const i of new Set([htmlVon(s)?.id,...exVon(s).map(d=>d.id),...s.ab,...s.loe]))if(i&&D_(i)&&S.v!=='run')await speicher.datei(i);await teile()}catch(q){}finally{holtVor=false}}
 /* Stunde starten: schmale Leiste und Vollbild */
@@ -1149,18 +1151,24 @@ function extra(id){los();stillR();EXA=EXA===id?'':id;const b=$('#xs');if(!b)retu
   for(const q of b.children)q.hidden=q.dataset.id!==EXA;document.querySelectorAll('.pan').forEach((p,i)=>{p.inert=i!==S.step||!!EXA});if(mob.matches)dr=false;side()}
 function ein(x){return`<div class="bl voll" data-id="${e(htmlVon(x).id)}"></div>`}
 function ab(x){return blaetter('ab',x.ab)}
-function sich(x){return`<div class="bd"><div id="s0">${x.loe.length?blaetter('loe',x.loe)+`<div id="deck" class="fill leer"><h2>Lösung</h2><p>Sie ist noch verdeckt.</p><button class="btn go" data-deck title="Steuerung und L oder großes L">Lösung aufdecken</button></div>`:`<div class="fill leer"><h2>Keine Lösung hinterlegt</h2><p>Du kannst links zur Tafel wechseln und die Ergebnisse gemeinsam sammeln.</p></div>`}</div><canvas id="cv" aria-label="Tafel zum Schreiben"></canvas></div>`}
+function sich(x){return`<div class="bd"><div id="s0">${x.loe.length?blaetter('loe',x.loe)+`<div id="deck" class="fill leer"><h2>Lösung</h2><p>Sie ist noch verdeckt.</p><button class="btn go" data-deck title="Steuerung und L oder großes L">Lösung aufdecken</button></div>`:`<div class="fill leer"><h2>Keine Lösung hinterlegt</h2><p>Du kannst links zur Tafel wechseln und die Ergebnisse gemeinsam sammeln.</p></div>`}</div></div>`}
 const offenBl=art=>$(`.mehr[data-art="${art}"] .bl:not([hidden])`);
 /* Dateien erst laden, wenn der Schritt an der Reihe ist. Danach bleiben sie offen, damit nichts neu startet. */
 const fuelle=i=>{const p=document.querySelectorAll('.pan')[i];p?.querySelectorAll('.bl:not([hidden])').forEach(q=>{if(!q.dataset.da){q.dataset.da=1;BL[(q.closest('.mehr')?.dataset.art||'html')+q.dataset.id]=new Blatt(q,q.dataset.id)}})};
-const aktiv=()=>{const a=steps(x0)[S.step]?.[0],q=a==='Arbeitsblatt'?offenBl('ab'):a==='Sicherung'&&!taf&&!$('#deck')?offenBl('loe'):null;return q&&BL[q.closest('.mehr').dataset.art+q.dataset.id]};
-const tafel=t=>{taf=t;$('#s0').hidden=t;$('#cv').hidden=!t;draw()};
-const pans=()=>{document.querySelectorAll('.pan').forEach((p,i)=>{p.className='pan'+(i===S.step?' on':i<S.step?' up':'');p.inert=i!==S.step});fuelle(S.step)};
+const aktiv=()=>{const a=steps(x0)[S.step]?.[0],q=tfM()==='t'?null:a==='Arbeitsblatt'?offenBl('ab'):a==='Sicherung'&&!$('#deck')?offenBl('loe'):null;return q&&BL[q.closest('.mehr').dataset.art+q.dataset.id]};
+/* TF: je Schritt '' (zu), 't' (nur Tafel) oder 'h' (Blatt links, Tafel rechts). Das Geschriebene ist in beiden Schritten dasselbe. */
+let TF={};
+const tfM=()=>x0&&TF[steps(x0)[S.step]?.[0]]||'',tfAB=()=>steps(x0)[S.step]?.[0]==='Arbeitsblatt',tfGeht=()=>tfAB()||x0.loe.length>0,tfH=()=>tfAB()?['AB','AB+T','Arbeitsblatt']:['L','L+T','Lösung'];
+const tfB=()=>{const m=tfM(),h=tfH(),b=(w,t,l)=>`<button data-tf="${w}" aria-pressed="${m===w}" aria-label="${l}" title="${l}">${t}</button>`;return`<div class="tb">${tfGeht()?b('',h[0],'Nur '+h[2])+b('h',h[1],h[2]+' und Tafel')+b('t','T','Nur Tafel'):b(m?'':'t','Tafel',m?'Tafel schließen':'Tafel')}</div>`};
+const tfL=()=>{const m=tfM(),h=tfH(),b=(w,t,l)=>`<button data-tf="${w}" aria-pressed="${m===w}" aria-label="${l}" title="${l}">${t}</button>`;return`<div>${pens()}</div><div><button data-undo aria-label="Rückgängig" title="Rückgängig">${ic('undo')}</button><button data-wipe aria-label="Tafel leeren" title="Tafel leeren">${ic('bin')}</button></div><div>${tfGeht()?b('h',h[1],h[2]+' und Tafel')+b('t','T','Nur Tafel'):''}<button data-tf="" aria-label="Tafel schließen" title="Tafel schließen">${ic('x')}</button></div>`};
+function tfSetz(){const t=$('#tf');if(!t)return;const s=steps(x0),P=document.querySelectorAll('.pan'),m=tfM();P.forEach((p,i)=>p.classList.toggle('halb',TF[s[i][0]]==='h'));t.hidden=!m;if(m){if(t.parentNode!==P[S.step])P[S.step].append(t);$('#tfl').innerHTML=tfL()}aktiv()?.mass();skala();draw()}
+function tafel(m){stillR();TF[steps(x0)[S.step][0]]=m;tfSetz()}
+const pans=()=>{document.querySelectorAll('.pan').forEach((p,i)=>{p.className='pan'+(i===S.step?' on':i<S.step?' up':'');p.inert=i!==S.step});fuelle(S.step);tfSetz()};
 /* Zurück führt von einer weiteren Seite erst zum laufenden Schritt */
 const blaettern=n=>EXA&&n<0?extra(''):go(S.step+n);
 const los=()=>{const a=document.activeElement;if(a?.tagName==='IFRAME'){a.blur();window.focus()}};
 const go=i=>{los();stillR();if(EXA)extra('');const m=steps(x0).length;if(i<0||i>=m||i===S.step)return;S.last=S.step;S.step=i;pans();side();setTimeout(()=>fuelle(i+1),900)};
-let left=900,soll=900,tick=null,pen='#1d2025',ink=[];
+let left=900,soll=900,tick=null,pen='#1d2025',ink=[],inkW=null,SK=1;
 const clk=()=>{document.querySelectorAll('[data-clk]').forEach(c=>{c.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;c.classList.toggle('end',!left)});document.querySelectorAll('[data-tgo]').forEach(b=>b.textContent=tick?'Pause':'Start')};
 const stop=()=>{clearInterval(tick);tick=null;clk()};
 /* Ton am Ende der Zeit. Der Browser erlaubt ihn, weil vorher auf „Start“ getippt wurde. */
@@ -1176,21 +1184,21 @@ function zeit(n){const d=n*60;
   else{left=Math.min(180*60,Math.max(0,left+d));end+=d*1000;if(tick&&!left)return stop()}clk()}
 const minB=l=>l.map(n=>`<button data-t="${n}" aria-label="${n>0?'Plus':'Minus'} ${Math.abs(n)} Minuten">${n>0?'+':'−'}${Math.abs(n)}<small> min</small></button>`).join('');
 
-function draw(){const c=$('#cv');if(!c||!c.clientWidth)return;const r=devicePixelRatio||1,w=c.clientWidth;c.width=w*r;c.height=c.clientHeight*r;const g=c.getContext('2d');g.scale(r*w,r*w);g.lineWidth=Math.max(.003,3/w);g.lineCap=g.lineJoin='round';ink.forEach(s=>{g.strokeStyle=s.c;g.beginPath();s.p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));if(s.p.length<2)g.lineTo(s.p[0][0]+.0001,s.p[0][1]);g.stroke()})}
+function skala(){const c=$('#cv'),w=c?.clientWidth;if(!w)return;let X=1,Y=0;for(const s of ink)for(const[x,y]of s.p){if(x>X)X=x;if(y>Y)Y=y}SK=Math.min(w/X,Y?c.clientHeight/Y:w)}
+function draw(){const c=$('#cv');if(!c||!c.clientWidth)return;const r=devicePixelRatio||1,w=c.clientWidth;c.width=w*r;c.height=c.clientHeight*r;const g=c.getContext('2d');g.scale(r*SK,r*SK);g.lineWidth=Math.max(.003,3/SK);g.lineCap=g.lineJoin='round';ink.forEach(s=>{g.strokeStyle=s.c;g.beginPath();s.p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));if(s.p.length<2)g.lineTo(s.p[0][0]+.0001,s.p[0][1]);g.stroke()})}
 function run(){
   $('#msg').hidden=true;const s=ST.find(q=>q.id===S.id);if(!s||!K(s.k)){S.v='home';return view()}
   const x=x0={...s,ab:vorn(s.ab),loe:vorn(s.loe),kn:K(s.k).n,t:tn(K(s.k))};
   Object.values(BL).forEach(b=>b.ende());BL={};MX.neu(x.k,x.id,x.loe.length>0);
-  stop();left=soll=(+x.min||15)*60;ink=[];pen='#1d2025';
-  EXA='';$('#main').classList.remove('xan');$('#stage').innerHTML=steps(x).map(q=>`<section class="pan" aria-label="${q[0]}">${q[1](x)}</section>`).join('')+'<div id="xs" hidden></div>';
-  S.step=Math.min(S.step,steps(x).length-1);if($('#cv'))tafel(!x.loe.length);
-  const c=$('#cv');if(!c){ro.disconnect();return pans()}
-  const pt=v=>{const r=c.getBoundingClientRect();return[(v.clientX-r.left)/r.width,(v.clientY-r.top)/r.width]};let dn=false;
+  stop();left=soll=(+x.min||15)*60;ink=[];inkW=null;pen='#1d2025';TF={Sicherung:x.loe.length?'':'t'};
+  EXA='';$('#main').classList.remove('xan');$('#stage').innerHTML=steps(x).map(q=>`<section class="pan" aria-label="${q[0]}">${q[1](x)}</section>`).join('')+'<div id="tf" hidden><canvas id="cv" aria-label="Tafel zum Schreiben"></canvas><div id="tfl" role="toolbar" aria-label="Tafel"></div></div><div id="xs" hidden></div>';
+  S.step=Math.min(S.step,steps(x).length-1);
+  const c=$('#cv');  const pt=v=>{const r=c.getBoundingClientRect();return[(v.clientX-r.left)/SK,(v.clientY-r.top)/SK]};let dn=false;
   c.onpointerdown=v=>{dn=true;c.setPointerCapture(v.pointerId);ink.push({c:pen,p:[pt(v)]});draw()};
   c.onpointermove=v=>{if(dn){ink.at(-1).p.push(pt(v));draw()}};c.onpointerup=c.onpointercancel=()=>{dn=false};
   ro.disconnect();ro.observe(c);pans();
 }
-const ro=new ResizeObserver(()=>draw());
+const ro=new ResizeObserver(()=>{skala();draw()});
 function view(){const r=S.v==='run';if(r)run();const q=S.v==='run';$('#app').className=q?'run':'';$('#pre').hidden=q;$('#stage').hidden=!q;if(!q)pre();side()}
 addEventListener('keydown',v=>{if(v.key==='Escape'&&!$('#log').hidden){v.stopImmediatePropagation();logZu()}},true);
 document.addEventListener('toggle',v=>{if(v.target.classList?.contains('alt1'))S.alt=v.target.open},true);
@@ -1198,7 +1206,7 @@ document.addEventListener('click',v=>{
   if(v.target.id==='scrim'){dr=false;return side()}
   const b=v.target.closest('button');if(!b)return;const d=b.dataset;
   /* Wer am Schritt etwas bedient, will ihn sehen */
-  if(EXA&&S.v==='run'&&['blatt','si','z','vorn','last'].some(n=>n in d))extra('');
+  if(EXA&&S.v==='run'&&['blatt','tf','tfm','z','vorn','last'].some(n=>n in d))extra('');
   if('nk' in d){if(ready)dlg('k')}
   else if('close' in d)b.closest('dialog').close();
   else if(d.kl){S.cal=null;const w=offen(),hier=S.k===d.kl&&S.f==null&&!S.sel&&!S.p;S.k=w&&hier?null:d.kl;S.p=false;S.f=S.sel=null;if(!w)mob.matches?dr=true:S.open=true;view();$('#pre').scrollTop=0}
@@ -1310,10 +1318,11 @@ document.addEventListener('click',v=>{
   else if('chk' in d){const an=b.getAttribute('aria-pressed')!=='true',q=x0.id+'|'+d.chk;if(an)MAW.delete(q);else MAW.add(q);b.setAttribute('aria-pressed',an)}
   else if(d.z)aktiv()?.zoom(d.z==='s'?'s':+d.z);
   else if(b.closest('#side')&&d.t){if(d.t==='go')tick?stop():startT();else if(+d.t)zeit(+d.t);else{stop();left=soll;clk()}}
-  else if(d.si){tafel(d.si==='1');side()}
-  else if(d.pen){pen=d.pen;side()}
-  else if('undo' in d){ink.pop();draw()}
-  else if('wipe' in d){ink=[];draw()}
+  else if('tfm' in d){if(tfM()){MX.flyZu();tafel('');side()}else if(!tfGeht()){tafel('t');side()}else{const h=tfH();MX.flyListe(`<button type="button" data-tf="t"><b class="tkz">T</b>Nur Tafel</button><button type="button" data-tf="h"><b class="tkz">${h[1]}</b>${h[2]} und Tafel</button>`,b)}}
+  else if('tf' in d){MX.flyZu();tafel(d.tf);side()}
+  else if(d.pen){pen=d.pen;$('#tfl').innerHTML=tfL()}
+  else if('undo' in d){if(!ink.length&&inkW){ink=inkW;inkW=null;skala()}else ink.pop();draw()}
+  else if('wipe' in d){if(ink.length)inkW=ink;ink=[];skala();draw()}
 });
 mob.addEventListener('change',()=>{dr=false;side()});
 /* Ein halb ausgefülltes Feld, das gerade nicht zu sehen ist, darf „Speichern“ nicht blockieren */
@@ -1331,7 +1340,7 @@ document.addEventListener('keydown',v=>{if(document.querySelector('dialog[open]'
   if(S.v!=='run'||v.target.matches('input:not([type=checkbox],[type=radio]),textarea,select'))return;
   if(v.key==='Escape'&&EXA)return extra('');
   if(v.key===' '&&MX.kzOffen()){v.preventDefault();if(!v.repeat)MX.leertaste();return}
-  if(v.key.toLowerCase()==='l'&&!v.metaKey&&!v.altKey&&(v.ctrlKey||v.key==='L')&&steps(x0)[S.step]?.[0]==='Sicherung'){v.preventDefault();if(v.repeat||!$('#deck'))return;if(EXA)extra('');if(taf)tafel(false);return $('[data-deck]').click()}
+  if(v.key.toLowerCase()==='l'&&!v.metaKey&&!v.altKey&&(v.ctrlKey||v.key==='L')&&steps(x0)[S.step]?.[0]==='Sicherung'){v.preventDefault();if(v.repeat||!$('#deck'))return;if(EXA)extra('');if(tfM()==='t')tafel('');return $('[data-deck]').click()}
   if(v.metaKey||v.ctrlKey||v.altKey)return;
   if(v.key==='Enter'){if(perTab&&v.target.closest('button,a,summary,input'))return;v.preventDefault();if(!v.repeat)blaettern(v.shiftKey?-1:1);return}
   /* Auf Arbeitsblatt und Lösung gehören die Pfeile dem Blatt */
