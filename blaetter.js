@@ -113,6 +113,8 @@ function planMale(f){const box=$('#dbx'),hoch=box.scrollTop,alle=V.l.flatMap(x=>
   box.scrollTop=hoch;if(f)($(`#dbx [data-i="${f}"]:not(:disabled)`)||$(`#dbx [data-i^="${f.split('|')[0]}|"]:not(:disabled)`))?.focus({preventScroll:true})}
 async function planSichern(){const v=V,T=A.satz();let n=0;
   for(const x of v.l){const m=l=>new Map(l.map(q=>[schl(q),q]));legeTage(T,{k:v.k,th:v.th,g:x.g,alt:m(x.alt),an:m([...x.fest,...x.neu])});if(x.neu.length)n++}
+  /* Wer vergangene Wochen verteilt, will sie danach auch sehen */
+  if(v.alt)A.S.alt=true;
   $('#dbx').close();await T.fertig(n?`${n===1?'1 Blatt ist':n+' Blätter sind'} verteilt.`:'Die Blätter haben jetzt keine Tage mehr.')}
 
 /* ---------- Kalender am Blatt ---------- */
