@@ -1,6 +1,6 @@
 /* ANTON: Hausaufgaben Woche für Woche auswerten.
    Namen und Ergebnisse liegen nur auf diesem Gerät. Sie gehen weder ins Konto noch in die Sicherungen der Planung. */
-import*as R from'./reihen.js?v=a6526518';
+import*as R from'./reihen.js?v=8ed8a7e3';
 let A;const C=new Map();
 const $=q=>document.querySelector(q),e=s=>A.e(s);
 const MODI=[['sterne','Die Sterne'],['gemischt','Halb Bearbeiten, halb Sterne'],['bearbeitet','Nur, ob sie bearbeitet ist']],ZIEL=[[3,'3 Sternen'],[2.5,'2,5 Sternen'],[2,'2 Sternen']],GEW=[['thema','Jedes Thema zählt gleich'],['uebung','Jede Übung zählt gleich']];
