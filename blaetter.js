@@ -95,7 +95,7 @@ export function leiste(k,th){const L=[];for(const s of A.ST().filter(s=>s.k===k&
 /* ---------- Hochladen: nur ablegen, nichts verteilen ---------- */
 export async function ablegen(files,{k,th}){const l=files[0]?.key?files:await A.sammle(files),gut=l.filter(q=>q.t&&q.g<=50*1048576),pd=new Set(gut.map(q=>q.key+q.s)),nein=l.filter(q=>!gut.includes(q)&&!(/\.docx?$/i.test(q.n)&&pd.has(q.key+q.s))).map(q=>q.n);
   if(!gut.length)return A.say(l.arb?.length?A.ARB:nein.length?`Das geht hier nicht: ${nein.slice(0,3).join(', ')}. Speichere Word-Dateien bitte als PDF.`:'Hier waren keine Dateien dabei.');
-  const da=A.DT().filter(d=>d.k===k&&d.th===th);for(const q of gut)q.alt=da.find(d=>d.n.normalize('NFC').toLowerCase()===q.n.toLowerCase()&&A.gleichS(d,q.s))?.id;
+  const da=A.DT().filter(d=>d.k===k&&d.th===th);const weg=new Set();for(const q of gut){q.alt=da.find(d=>!weg.has(d.id)&&A.gleichN(d,q.n)&&A.gleichS(d,q.s))?.id;if(q.alt)weg.add(q.alt)}
   const fehl=await A.ladeHoch(gut),T=A.satz(),neu=gut.filter(q=>q.id);
   for(const q of neu){const a=q.alt&&A.D_(q.alt);T.setz('dateien',q.id,{...A.ausDoc({n:q.n,t:q.t,g:q.g,k,th,mo:'',s:q.s&&q.s!==A.stufe(q.n)?q.s:'',x:q.so}),...(a?.fe?{fe:a.fe,...(a.ft?{ft:a.ft}:{})}:{}),...(a?.bl?{bl:a.bl}:{})})}
   for(const q of neu)if(q.alt)A.tausche(T,q.alt,q.id);
