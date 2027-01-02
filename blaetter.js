@@ -4,6 +4,8 @@ let A,$,e,ic,C=null;
 export function start(a){A=a;({$,e,ic}=a)}
 export const ober=k=>{const n=k&&!k.v?A.stufeK(k):0;return n>=11&&n<=13};
 export const an=k=>ober(k)&&k.an!=='w';
+/* Hängen die HTML-Seiten an den Blättern? In der Blätterliste immer, in der Wochen-Ansicht, solange keine Seite fest an einer Woche liegt. */
+export const paart=(k,th)=>an(k)||ober(k)&&!A.WC().some(w=>w.k===k.id&&w.th===th&&A.D_(w.html));
 const tag=d=>A.DD(d).getDate();
 /* „6. und 13. Januar, 3. Februar“ */
 export function tageT(l){const m=new Map();for(const d of[...new Set(l)].sort())m.set(d.slice(0,7),[...(m.get(d.slice(0,7))||[]),tag(d)+'.']);
@@ -100,6 +102,8 @@ export function nachziehen(T,k,th){const B=blattG(k,th),alle=new Set(B.flatMap(g
 let mv=-1;const mem=new Map();
 export function ohneTag(s){if(mv!==A.ver()){mem.clear();mv=A.ver()}const i=s.k+'|'+s.th;if(!mem.has(i)){const m=new Map(),da=new Set(A.ST().filter(x=>x.k===s.k&&x.th===s.th).map(x=>x.html));for(const g of blattG(s.k,s.th)){const l=g.seiten.filter(i=>!da.has(i));if(l.length)for(const f of g.ids)m.set(f,l)}mem.set(i,m)}
   return[...new Set([...s.ab,...s.loe].flatMap(f=>mem.get(i).get(f)||[]))]}
+/* Gehört diese Seite zu einem Blatt, das schon Tage hat? */
+export const dabei=(k,th,id)=>A.ST().some(s=>s.k===k&&s.th===th&&ohneTag(s).includes(id));
 
 /* ---------- Alle Blätter auf einmal verteilen ---------- */
 let V=null;
