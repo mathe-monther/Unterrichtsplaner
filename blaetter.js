@@ -17,22 +17,43 @@ const glatt=t=>t.toLowerCase().normalize('NFC').replace(/^\s*(woche|stunde|einst
 const FUELL=/^(und|oder|der|die|das|des|dem|den|eine?[rsnm]?|mit|von|vom|zum|zur|für|bei|auf|aus|als|nach|teil|übung(en)?|aufgaben?|einstieg|woche|stunde|thema)$/;
 const worte=t=>[...new Set(t.toLowerCase().normalize('NFC').split(/[^a-z0-9äöüß]+/).filter(w=>w.length>3&&!FUELL.test(w)))];
 const gleichW=(a,b)=>{const[k,l]=a.length<b.length?[a,b]:[b,a];return a===b||k.length>4&&l.length-k.length<3&&l.startsWith(k)};
+/* Seiten mit Wochennummer und Blätter stehen beide in einer Reihenfolge. Gesucht ist die Zuordnung, die diese Reihenfolge einhält und am besten
+   zu den Wörtern in den Titeln passt: Jede Seite bekommt ein paar aufeinanderfolgende Blätter, die nächste Seite fängt frühestens beim letzten davon an.
+   P: Seiten nach Woche, B: Blätter nach Nummer, jeweils {t: Titel, nr}. Antwort: je Seite die Stellen ihrer Blätter. */
+export function reihe(P,B){const m=P.length,n=B.length,pw=P.map(p=>worte(p.t)),bw=B.map(b=>worte(b.t)),wie=(l,w)=>l.filter(x=>x.some(v=>gleichW(v,w))).length,
+    /* seltene Wörter zählen mehr */wb=bw.map(l=>l.map(w=>1/wie(bw,w))),wp=pw.map(l=>l.map(w=>1/wie(pw,w))),
+    trifft=pw.map(p=>bw.map(b=>b.map(w=>p.some(v=>gleichW(v,w))))),zurueck=pw.map(p=>bw.map(b=>p.map(w=>b.some(v=>gleichW(v,w))))),
+    gl=P.map(p=>{const t=glatt(p.t);return t?B.findIndex(b=>glatt(b.t)===t):-1}),anker=P.map((_,p)=>gl[p]>=0||trifft[p].some(l=>l.some(Boolean))),
+    fest=gl.filter(i=>i>=0),nummer=fest.length&&P.every((p,i)=>gl[i]<0||B[gl[i]].nr===p.nr),darf=anker.filter(Boolean).length*2>=m;
+  /* Passen gleiche Titel nicht zur Reihenfolge, ist auf sie kein Verlass */
+  if(fest.some((x,i)=>i&&x<fest[i-1]))return null;
+  const G=P.map(()=>[]),Z=P.map(()=>[]);
+  for(let p=0;p<m;p++)for(let a=0;a<n;a++)for(let b=a;b<n&&b<a+6;b++){if(gl[p]>=0&&(a!==gl[p]||b!==a))continue;if(!anker[p]&&(!darf||a!==b))continue;
+    let w=gl[p]>=0?3:0;for(let s=a;s<=b;s++){let h=0;trifft[p][s].forEach((x,i)=>{if(x)h+=wb[s][i]});w+=h||(-.15)}pw[p].forEach((_,i)=>{for(let s=a;s<=b;s++)if(zurueck[p][s][i]){w+=wp[p][i];break}});
+    if(nummer&&a===b&&B[a].nr===P[p].nr)w+=.2;G[p].push([a,b,w])}
+  /* Teilen sich zwei Seiten ein Blatt, zählen nur die Wörter, die neu dazukommen */
+  const doppelt=(q,p,s)=>{let alt=0,neu=0;trifft[p][s].forEach((x,i)=>{if(x)trifft[q][s][i]?alt+=wb[s][i]:neu+=wb[s][i]});return alt+(neu?0:.3)};
+  let best={w:-.8*m,p:-1,z:null};
+  for(let p=0;p<m;p++)for(const[a,b,w]of G[p]){let top=w-.8*p,von=null;for(let q=0;q<p;q++)for(const z of Z[q])if(z.b<=a){const x=z.w+w-.8*(p-q-1)-(z.b===a?doppelt(q,p,a):0);if(x>top+1e-9){top=x;von=z}}
+    const z={p,a,b,w:top,von};Z[p].push(z);const e1=top-.8*(m-1-p);if(e1>best.w+1e-9)best={w:e1,z}}
+  const R=P.map(()=>[]);for(let z=best.z;z;z=z.von)for(let s=z.a;s<=z.b;s++)R[z.p].push(s);return R}
+/* Wie viel vom Titel der Seite steckt im Titel des Blatts? */
+const anteil=(p,b)=>{const w=worte(p),v=worte(b);return w.length?w.filter(x=>v.some(y=>gleichW(x,y))).length/w.length:0};
+const memR=new Map();
 /* Welche HTML-Seite gehört zu welchem Blatt? Eine Seite kann zu mehreren Blättern gehören („Gesuchte Größen und Abiturtraining“ zu AB11 und AB12)
-   und ein Blatt mehrere Seiten haben. Der Reihe nach: von Hand gewählt (bl), gleicher Titel, gleiche Nummer (nur, wenn Nummern und Titel sonst
-   zusammenpassen), gemeinsame Wörter im Titel, zuletzt die Lücke zwischen den Seiten davor und danach. */
-function seitenZu(g){const B=[...g].filter(([i])=>!i.startsWith('h:')).map(b=>({x:b[1],key:b[0],t:A.titelAus([...b[1].q.ab,...b[1].q.loe][0]?.n||b[1].q.html?.n||''),S:b[1].q.html?[b[1].q.html]:[]})).sort((a,b)=>(a.x.nr||999)-(b.x.nr||999)),
-    H=[...g].filter(([i])=>i.startsWith('h:')).map(h=>({key:h[0],q:h[1].q.html,bl:A.D_(h[0].slice(2)).bl,t:A.titelAus(h[1].q.html.n),zu:[]}));
-  if(!B.length||!H.length)return;const dran=(h,b)=>{h.zu.push(b);b.S.push(h.q)},rest=()=>H.filter(h=>!h.zu.length&&!h.bl);let ja=0,nein=0;
+   und ein Blatt mehrere Seiten haben. Zuerst gilt, was von Hand gewählt ist (bl), dann Reihenfolge und Titel. */
+function seitenZu(g){const B=[...g].filter(([i])=>!i.startsWith('h:')).map(b=>({x:b[1],key:b[0],t:A.titelAus([...b[1].q.ab,...b[1].q.loe][0]?.n||b[1].q.html?.n||''),S:b[1].q.html?[b[1].q.html]:[]})).sort((a,b)=>(a.x.nr||999)-(b.x.nr||999)||a.t.localeCompare(b.t,'de',{numeric:true})),
+    H=[...g].filter(([i])=>i.startsWith('h:')).map(h=>({key:h[0],q:h[1].q.html,bl:A.D_(h[0].slice(2)).bl,t:A.titelAus(h[1].q.html.n).replace(/^\s*woche\s*\d*\s*/i,''),zu:[]}));
+  if(!B.length||!H.length)return;const dran=(h,b)=>{h.zu.push(b);b.S.push(h.q)};
   for(const h of H)if(h.bl){const b=B.find(b=>b.key===h.bl);if(b)dran(h,b)}
-  for(const h of rest()){const t=glatt(h.t),b=t&&B.find(b=>!b.gl&&glatt(b.t)===t);if(b){dran(h,b);b.gl=true;h.q.wo===b.x.nr?ja++:nein++}}
-  if(ja&&!nein)for(const h of rest()){const b=h.q.wo&&B.find(b=>!b.S.length&&b.x.nr===h.q.wo);if(b)dran(h,b)}
-  for(const b of B)b.w=worte(b.t);const wie=w=>B.filter(b=>b.w.some(v=>gleichW(v,w))).length;
-  for(const h of rest()){const W=worte(h.t).map(w=>[w,wie(w)]).filter(w=>w[1]),wert=b=>{const l=W.filter(w=>b.w.some(v=>gleichW(v,w[0])));return{b,n:l.reduce((a,w)=>a+1/w[1],0),eins:l.some(w=>w[1]===1)}};
-    let l=B.filter(b=>!b.gl).map(wert).filter(z=>z.n);if(!l.length)l=B.map(wert).filter(z=>z.n);const m=Math.max(0,...l.map(z=>z.n));for(const z of l)if(z.eins||z.n>=m/2)dran(h,z.b)}
-  const da=H.filter(h=>h.q.wo&&h.zu.length);
-  for(const h of rest())if(h.q.wo){const v=da.filter(x=>x.q.wo<h.q.wo).flatMap(x=>x.zu.map(b=>B.indexOf(b))),n=da.filter(x=>x.q.wo>h.q.wo).flatMap(x=>x.zu.map(b=>B.indexOf(b)));if(v.length&&n.length)for(const b of B.slice(Math.max(...v)+1,Math.min(...n)).filter(b=>!b.S.length))dran(h,b)}
+  const P=H.filter(h=>!h.bl&&h.q.wo).sort((a,b)=>a.q.wo-b.q.wo||a.t.localeCompare(b.t,'de',{numeric:true}));
+  if(P.length){const i=JSON.stringify([P.map(h=>[h.q.wo,h.t]),B.map(b=>[b.x.nr,b.t])]);if(!memR.has(i)){if(memR.size>60)memR.clear();memR.set(i,reihe(P.map(h=>({t:h.t,nr:h.q.wo})),B.map(b=>({t:b.t,nr:b.x.nr}))))}memR.get(i)?.forEach((l,p)=>l.sort((a,b)=>a-b).forEach(s=>dran(P[p],B[s])))}
+  /* Seiten ohne Wochennummer: gleicher Titel, sonst gemeinsame Wörter */
+  const bw=B.map(b=>worte(b.t)),wie=w=>bw.filter(l=>l.some(v=>gleichW(v,w))).length;
+  for(const h of H.filter(h=>!h.zu.length&&!h.bl)){const t=glatt(h.t),b=t&&B.find(b=>glatt(b.t)===t);if(b){dran(h,b);continue}if(h.q.wo&&memR.get(JSON.stringify([P.map(h=>[h.q.wo,h.t]),B.map(b=>[b.x.nr,b.t])])))continue;
+    const W=worte(h.t).map(w=>[w,wie(w)]).filter(w=>w[1]),l=B.map((b,i)=>{const t=W.filter(w=>bw[i].some(v=>gleichW(v,w[0])));return{b,n:t.reduce((a,w)=>a+1/w[1],0),eins:t.some(w=>w[1]===1)}}).filter(z=>z.n),m=Math.max(0,...l.map(z=>z.n));for(const z of l)if(z.eins||z.n>=m/2)dran(h,z.b)}
   for(const h of H)if(h.zu.length)g.delete(h.key);
-  for(const b of B){b.S.sort((a,c)=>(a.wo||99)-(c.wo||99)||a.n.localeCompare(c.n,'de',{numeric:true}));b.x.q.seiten=b.S;b.x.q.html=b.S[0]||null}}
+  for(const b of B){b.S.sort((a,c)=>(a.wo||99)-(c.wo||99)||a.n.localeCompare(c.n,'de',{numeric:true}));b.x.q.seiten=b.S;b.x.q.html=b.S[0]||null;b.x.q.t=b.t}}
 export function gruppen(k,th){const g=new Map();
   for(const d of A.DT().filter(d=>d.k===k&&d.th===th&&!A.ganzTh(d)&&!(d.ex?.length&&!A.ST().some(s=>s.html===d.id)))){const q=A.lesDoc(d),i=key(d),x=g.get(i)||g.set(i,{key:i,nr:parseFloat((q.ab||'').replace(',','.'))||0,q:{ab:[],loe:[],html:null}}).get(i);q.t==='html'?x.q.html=q:x.q[q.loe?'loe':'ab'].push(q)}
   seitenZu(g);
@@ -47,7 +68,7 @@ const nurSeite=g=>!g.ab.length&&!g.loe.length;
 const blattG=(k,th)=>gruppen(k,th).filter(g=>!nurSeite(g));
 const name=g=>[g.num,g.titel].filter(Boolean).join(' ');
 /* Themenseite: je Blatt eine Zeile */
-const chip=(i,t)=>{const d=A.D_(i);return`<button class="mi1 ${t==='Lösung'?'lo':''}" data-dd="${e(i)}" data-in="" data-feld="" data-mo="" title="${e(d.n)}: ansehen, ersetzen, löschen">${ic(d.t==='html'?'web':'blatt')}${e([t,A.nv(d)].filter(Boolean).join(' '))}</button>`};
+const chip=(i,t)=>{const d=A.D_(i);return`<button class="mi1 ${t==='Lösung'?'lo':''}" data-dd="${e(i)}" data-in="" data-feld="" data-mo="" title="${e(A.dn(d))}: ansehen, ersetzen, löschen">${ic(d.t==='html'?'web':'blatt')}${e([t,A.nv(d)].filter(Boolean).join(' '))}</button>`};
 function zeile(g,next){const w=wahl(A.S.k,A.S.f);if(w)return`<div class="bz wa1"><button class="bzk" data-bx="mark" data-i="${e(g.key)}" aria-pressed="${w.has(g.key)}"><u>${ic('ok')}</u>${g.num?`<i>${e(g.num)}</i>`:`<i>${ic(nurSeite(g)?'web':'blatt')}</i>`}<span><strong>${e(g.titel)}</strong><small>${[g.fe&&'Erledigt',g.st.length&&e(tageT(g.st.map(s=>s.d)))].filter(Boolean).join(', ')||'Noch kein Tag'}</small></span></button></div>`;
   const c=[...g.ab.map(i=>chip(i,'Blatt')),...g.loe.map(i=>chip(i,'Lösung')),...g.seiten.map(i=>{const q=A.lesDoc(A.D_(i));return chip(i,g.seiten.length>1?q.wo?'Woche '+q.wo:A.titelAus(q.n):'HTML-Seite')})].join('');
   return`<div class="bz ${g.lage==='jetzt'||next?'nun':''}"><button class="bzk" data-bx="tage" data-i="${e(g.key)}">${g.num?`<i>${e(g.num)}</i>`:`<i>${ic(g.html&&!g.ab.length?'web':'blatt')}</i>`}<span><strong>${e(g.titel)}</strong><small class="${g.st.length||g.fe?'':'kt0'}">${[g.fe&&'Erledigt',g.st.length&&e(tageT(g.st.map(s=>s.d)))].filter(Boolean).join(', ')||'Noch kein Tag'}</small></span></button>${g.lage==='jetzt'?'<b class="bdg">Jetzt dran</b>':next?'<b class="bdg">Als Nächstes</b>':''}<div class="bzc">${c}</div>${g.fe?'':`<button class="btn lite" data-bx="tage" data-i="${e(g.key)}">${ic('cal')}${g.st.length?'Tage ändern':'Tage wählen'}</button>`}${g.fe||g.lage!=='fertig'?`<button class="btn lite" data-bx="erl" data-i="${e(g.key)}">${ic(g.fe?'undo':'ok')}${g.fe?'Doch nicht erledigt':'Erledigt'}</button>`:''}</div>`}
@@ -74,7 +95,7 @@ export function leiste(k,th){const L=[];for(const s of A.ST().filter(s=>s.k===k&
 /* ---------- Hochladen: nur ablegen, nichts verteilen ---------- */
 export async function ablegen(files,{k,th}){const l=files[0]?.key?files:await A.sammle(files),gut=l.filter(q=>q.t&&q.g<=50*1048576),pd=new Set(gut.map(q=>q.key+q.s)),nein=l.filter(q=>!gut.includes(q)&&!(/\.docx?$/i.test(q.n)&&pd.has(q.key+q.s))).map(q=>q.n);
   if(!gut.length)return A.say(l.arb?.length?A.ARB:nein.length?`Das geht hier nicht: ${nein.slice(0,3).join(', ')}. Speichere Word-Dateien bitte als PDF.`:'Hier waren keine Dateien dabei.');
-  const da=A.DT().filter(d=>d.k===k&&d.th===th);for(const q of gut)q.alt=da.find(d=>d.n.normalize('NFC').toLowerCase()===q.n.toLowerCase()&&A.nv(d)===q.s)?.id;
+  const da=A.DT().filter(d=>d.k===k&&d.th===th);for(const q of gut)q.alt=da.find(d=>d.n.normalize('NFC').toLowerCase()===q.n.toLowerCase()&&A.gleichS(d,q.s))?.id;
   const fehl=await A.ladeHoch(gut),T=A.satz(),neu=gut.filter(q=>q.id);
   for(const q of neu){const a=q.alt&&A.D_(q.alt);T.setz('dateien',q.id,{...A.ausDoc({n:q.n,t:q.t,g:q.g,k,th,mo:'',s:q.s&&q.s!==A.stufe(q.n)?q.s:'',x:q.so}),...(a?.fe?{fe:a.fe,...(a.ft?{ft:a.ft}:{})}:{}),...(a?.bl?{bl:a.bl}:{})})}
   for(const q of neu)if(q.alt)A.tausche(T,q.alt,q.id);
@@ -95,9 +116,11 @@ export function zuBlatt(T,id,i){const d=A.D_(id),{ex,bl,...r}=A.pur(d),st=new Se
   T.setz('dateien',id,{...r,bl:i})}
 /* Jede Stunde bekommt die Seite ihres Blatts als Einstieg. Mehrere Seiten verteilen sich der Reihe nach auf die Tage.
    Was an einer Stunde von Hand gewählt wurde (hh), bleibt. Läuft nach jeder Änderung und ändert nur, was nicht stimmt. */
+/* Stand die Seite bisher für sich, steckt ihr Name noch im Titel der Stunde: „Ableitungen und Woche 8 Sachaufgaben“ */
+const ohneSeite=(n,alt,B)=>{const d=n.at&&alt&&A.D_(alt);if(!d||!n.st.includes(' und '+A.titelAus(d.n)))return n;const t=B.filter(g=>[...n.ab,...n.loe].some(i=>g.ids.has(i))).map(g=>g.titel);return t.length?{...n,st:t.slice(0,2).join(' und ').slice(0,90)}:n};
 export function nachziehen(T,k,th){const B=blattG(k,th),alle=new Set(B.flatMap(g=>g.seiten)),soll=new Map(),hand=i=>!!A.D_(i).bl;if(!B.length)return;
-  for(const g of B){const P=g.seiten,n=g.st.length,Q=[...P].sort((a,b)=>hand(b)-hand(a));if(P.length)g.st.forEach((s,i)=>{if(!soll.has(s.id))soll.set(s.id,n<P.length?Q[i]:P[Math.floor(i*P.length/n)])})}
-  for(const s of A.ST().filter(s=>s.k===k&&s.th===th&&!s.lek&&!s.hh&&(s.ab.length||s.loe.length))){const w=soll.get(s.id)||'',h=s.html||'';if(h!==w&&(!h||alle.has(h)||!A.D_(h)))T.setz('stunden',s.id,{...A.pur(s),html:w})}}
+  for(const g of B){const P=g.seiten,n=g.st.length,/* weniger Tage als Seiten: von Hand gewählte zuerst, dann die, deren Titel am besten passt */wt=i=>anteil(A.titelAus(A.D_(i).n),g.titel),Q=[...P].sort((a,b)=>hand(b)-hand(a)||wt(b)-wt(a)).slice(0,n).sort((a,b)=>P.indexOf(a)-P.indexOf(b));if(P.length)g.st.forEach((s,i)=>{if(!soll.has(s.id))soll.set(s.id,n<P.length?Q[i]:P[Math.floor(i*P.length/n)])})}
+  for(const s of A.ST().filter(s=>s.k===k&&s.th===th&&!s.lek&&!s.hh&&(s.ab.length||s.loe.length))){const w=soll.get(s.id)||'',h=s.html||'';if(h!==w&&(!h||alle.has(h)||!A.D_(h)))T.setz('stunden',s.id,ohneSeite({...A.pur(s),html:w},h,B))}}
 /* Seiten, die an keinem Tag der Einstieg sind, weil ihr Blatt weniger Tage als Seiten hat: Sie sind im Unterricht über den Knopf für weitere Seiten da. */
 let mv=-1;const mem=new Map();
 export function ohneTag(s){if(mv!==A.ver()){mem.clear();mv=A.ver()}const i=s.k+'|'+s.th;if(!mem.has(i)){const m=new Map(),da=new Set(A.ST().filter(x=>x.k===s.k&&x.th===s.th).map(x=>x.html));for(const g of blattG(s.k,s.th)){const l=g.seiten.filter(i=>!da.has(i));if(l.length)for(const f of g.ids)m.set(f,l)}mem.set(i,m)}
