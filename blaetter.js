@@ -10,28 +10,41 @@ export function tageT(l){const m=new Map();for(const d of[...new Set(l)].sort())
   return[...m].map(([k,t])=>(t.length>1?t.slice(0,-1).join(', ')+' und '+t.at(-1):t[0])+' '+A.fmt(k+'-01',{month:'long'})).join(', ')}
 /* Alle Dateien mit derselben Nummer sind ein Blatt. Eine HTML-Seite ohne Nummer steht für sich. */
 const key=d=>{const q=A.lesDoc(d);return q.t==='html'&&!q.ab?'h:'+d.id:q.key};
+const glatt=t=>t.toLowerCase().normalize('NFC').replace(/^\s*(woche|stunde|einstieg)[\s_.-]*\d*/,'').replace(/[^a-z0-9äöüß]/g,'');
+/* „Woche 6_Potenzen_und_Wurzeln.html“ gehört zu AB06 Potenzen und Wurzeln. Erst gilt, was von Hand gewählt ist (bl), dann der gleiche Titel,
+   dann die gleiche Nummer, aber nur, wenn bei anderen Seiten Titel und Nummer zusammenpassen. */
+function seitenZu(g){const H=[...g].filter(([i])=>i.startsWith('h:')),B=[...g].filter(([i])=>!i.startsWith('h:')),frei=b=>!b[1].q.html,tx=b=>glatt(A.titelAus([...b[1].q.ab,...b[1].q.loe][0]?.n||''));let gleich=0;
+  const dran=(h,b)=>{b[1].q.html=h[1].q.html;g.delete(h[0]);h.zu=b},bl=h=>A.D_(h[0].slice(2)).bl;
+  for(const h of H)if(bl(h)){const b=B.find(b=>b[0]===bl(h));if(b&&frei(b))dran(h,b)}
+  const rest=()=>H.filter(h=>!h.zu&&!bl(h));
+  for(const h of rest()){const t=glatt(A.titelAus(h[1].q.html.n)),b=t&&B.find(b=>frei(b)&&tx(b)===t);if(b){dran(h,b);if(h[1].q.html.wo===b[1].nr)gleich++}}
+  if(gleich)for(const h of rest()){const b=h[1].q.html.wo&&B.find(b=>frei(b)&&b[1].nr===h[1].q.html.wo);if(b)dran(h,b)}}
 export function gruppen(k,th){const g=new Map();
   for(const d of A.DT().filter(d=>d.k===k&&d.th===th&&!A.ganzTh(d)&&!(d.ex?.length&&!A.ST().some(s=>s.html===d.id)))){const q=A.lesDoc(d),i=key(d),x=g.get(i)||g.set(i,{key:i,nr:parseFloat((q.ab||'').replace(',','.'))||0,q:{ab:[],loe:[],html:null}}).get(i);q.t==='html'?x.q.html=q:x.q[q.loe?'loe':'ab'].push(q)}
+  seitenZu(g);
   const S=A.ST().filter(s=>s.k===k&&s.th===th&&!s.lek).sort(A.by),t=A.heute();
   return[...g.values()].map(x=>{const id=f=>A.vorn(x.q[f].map(q=>q.doc.id)),ids=new Set([...x.q.ab,...x.q.loe,x.q.html].filter(Boolean).map(q=>q.doc.id)),st=S.filter(s=>[...s.ab,...s.loe,s.html].some(i=>ids.has(i))),n=x.q.ab[0]?.ab||x.q.loe[0]?.ab||x.q.html?.ab||'',tx=A.titelG(x.q).replace(/^Arbeitsblatt .*/,'')||(x.q.html?A.titelAus(x.q.html.n):'');
     const fe=[...ids].some(i=>A.D_(i).fe);return{...x,fe,ab:id('ab'),loe:id('loe'),html:x.q.html?.doc.id||'',ids,st,num:n?'AB'+String(n).padStart(2,'0').replace('.',','):'',titel:tx||(n?'Arbeitsblatt '+n:[...ids].map(i=>A.D_(i).n)[0]),
       lage:fe?'fertig':!st.length?'ohne':A.vb(st.at(-1))&&st.at(-1).d<=t?'fertig':A.vb(st[0])||st[0].d<=t?'jetzt':'kommt'}}).sort((a,b)=>(a.nr||999)-(b.nr||999)||a.titel.localeCompare(b.titel,'de',{numeric:true}))}
+const nurSeite=g=>!g.ab.length&&!g.loe.length;
+const blattG=(k,th)=>gruppen(k,th).filter(g=>!nurSeite(g));
 const name=g=>[g.num,g.titel].filter(Boolean).join(' ');
 /* Themenseite: je Blatt eine Zeile */
 const chip=(i,t)=>{const d=A.D_(i);return`<button class="mi1 ${t==='Lösung'?'lo':''}" data-dd="${e(i)}" data-in="" data-feld="" data-mo="" title="${e(d.n)}: ansehen, ersetzen, löschen">${ic(d.t==='html'?'web':'blatt')}${e([t,A.nv(d)].filter(Boolean).join(' '))}</button>`};
 function zeile(g,next){const c=[...g.ab.map(i=>chip(i,'Blatt')),...g.loe.map(i=>chip(i,'Lösung')),g.html?chip(g.html,'HTML-Seite'):''].join('');
   return`<div class="bz ${g.lage==='jetzt'||next?'nun':''}"><button class="bzk" data-bx="tage" data-i="${e(g.key)}">${g.num?`<i>${e(g.num)}</i>`:`<i>${ic(g.html&&!g.ab.length?'web':'blatt')}</i>`}<span><strong>${e(g.titel)}</strong><small class="${g.st.length||g.fe?'':'kt0'}">${[g.fe&&'Erledigt',g.st.length&&e(tageT(g.st.map(s=>s.d)))].filter(Boolean).join(', ')||'Noch kein Tag'}</small></span></button>${g.lage==='jetzt'?'<b class="bdg">Jetzt dran</b>':next?'<b class="bdg">Als Nächstes</b>':''}<div class="bzc">${c}</div>${g.fe?'':`<button class="btn lite" data-bx="tage" data-i="${e(g.key)}">${ic('cal')}${g.st.length?'Tage ändern':'Tage wählen'}</button>`}${g.fe||g.lage!=='fertig'?`<button class="btn lite" data-bx="erl" data-i="${e(g.key)}">${ic(g.fe?'undo':'ok')}${g.fe?'Doch nicht erledigt':'Erledigt'}</button>`:''}</div>`}
-export function liste(k,th){const G=gruppen(k,th),alt=G.filter(g=>g.lage==='fertig'),neu=G.filter(g=>g.lage!=='fertig'),next=neu.some(g=>g.lage==='jetzt')?null:neu.filter(g=>g.lage==='kommt').sort((a,b)=>A.by(a.st[0],b.st[0]))[0],drin=new Set(G.flatMap(g=>g.st.map(s=>s.id)));
+export function liste(k,th){const GG=gruppen(k,th),B=GG.filter(g=>!nurSeite(g)),G=B.length?B:GG,H=B.length?GG.filter(nurSeite):[],alt=G.filter(g=>g.lage==='fertig'),neu=G.filter(g=>g.lage!=='fertig'),next=neu.some(g=>g.lage==='jetzt')?null:neu.filter(g=>g.lage==='kommt').sort((a,b)=>A.by(a.st[0],b.st[0]))[0],drin=new Set(GG.flatMap(g=>g.st.map(s=>s.id)));
   const rest=A.ST().filter(s=>s.k===k&&s.th===th&&(s.lek||!A.leerS(s)&&!drin.has(s.id))).sort(A.by);
-  return`<div class="bxh"><h2>Arbeitsblätter</h2><button class="btn lite" data-bx="ansicht">Wochen zeigen</button></div>`
+  return`<div class="bxh"><h2>Arbeitsblätter</h2><div class="bs">${B.some(g=>g.lage!=='fertig')?`<button class="btn" data-bx="plan">${ic('cal')}Tage verteilen</button>`:''}<button class="btn lite" data-bx="ansicht">Wochen zeigen</button></div></div>`
     +(alt.length?`<details class="alt1" ${A.S.alt?'open':''}><summary>${alt.length===1?'1 fertiges Blatt':alt.length+' fertige Blätter'}</summary><div class="bzl">${alt.map(g=>zeile(g)).join('')}</div></details>`:'')
     +(neu.length?`<div class="bzl">${neu.map(g=>zeile(g,g===next)).join('')}</div>`:alt.length?'':'<p class="empty">Lade oben deine Arbeitsblätter hoch. Danach tippst du auf ein Blatt und wählst im Kalender die Tage.</p>')
+    +(H.length?`<h2 style="margin-top:36px">HTML-Seiten ohne Arbeitsblatt</h2><p class="hi" style="margin:0 0 12px">Tippe auf „HTML-Seite“ und wähle, zu welchem Blatt sie gehört.</p><div class="bzl">${H.map(g=>zeile(g)).join('')}</div>`:'')
     +(rest.length?`<h2 style="margin-top:36px">Weitere Stunden</h2>${rest.map(A.stZeile).join('')}`:'')}
 /* Was in der Klausur drankommt: die Blätter dieses Themas seit der letzten Klausur, „Kurvendiskussion (AB09 und AB10)“ */
 export function stoff(s){const vor=A.ST().filter(x=>x.k===s.k&&x.lek&&x.lek!=='Test'&&x.id!==s.id&&x.d<s.d).map(x=>x.d).sort().at(-1)||'',m=new Map();
   for(const g of gruppen(s.k,s.th))if(g.ab.length&&(g.st.length?g.st.some(x=>x.d<=s.d&&x.d>vor):g.fe&&!vor))m.set(g.titel,[...(m.get(g.titel)||[]),g.num].filter(Boolean));
   return[...m].map(([t,n])=>t+(n.length?` (${n.length>1?n.slice(0,-1).join(', ')+' und '+n.at(-1):n[0]})`:'')).join(', ')}
-export const zahl=(k,th)=>{const n=gruppen(k,th).length;return n?n===1?'1 Blatt':n+' Blätter':''};
+export const zahl=(k,th)=>{const n=blattG(k,th).length||gruppen(k,th).length;return n?n===1?'1 Blatt':n+' Blätter':''};
 /* Leiste links: aufeinanderfolgende Stunden mit demselben Blatt sind ein Eintrag */
 export function leiste(k,th){const L=[];for(const s of A.ST().filter(s=>s.k===k&&s.th===th&&!A.leerS(s)).sort(A.by)){const v=L.at(-1),w=JSON.stringify([s.st,[...s.ab].sort()]);v&&v.w===w&&!s.lek?v.l.push(s):L.push({w,l:[s]})}
   return L.map(({l})=>{const z=l.find(s=>!A.vb(s))||l.at(-1),da=l.some(s=>s.id===A.S.sel);return`<button data-sel="${e(da?A.S.sel:z.id)}" ${da?'aria-current="true"':''}><small>${l.every(A.vb)?ic('ok'):''}${l.length>1?e(tageT(l.map(s=>s.d))):`${A.kurz(z.d)}, ${e(z.z)}`}</small>${e(z.st)}</button>`}).join('')}
@@ -41,13 +54,47 @@ export async function ablegen(files,{k,th}){const l=files[0]?.key?files:await A.
   if(!gut.length)return A.say(l.arb?.length?A.ARB:nein.length?`Das geht hier nicht: ${nein.slice(0,3).join(', ')}. Speichere Word-Dateien bitte als PDF.`:'Hier waren keine Dateien dabei.');
   const da=A.DT().filter(d=>d.k===k&&d.th===th);for(const q of gut)q.alt=da.find(d=>d.n.normalize('NFC').toLowerCase()===q.n.toLowerCase()&&A.nv(d)===q.s)?.id;
   const fehl=await A.ladeHoch(gut),T=A.satz(),neu=gut.filter(q=>q.id);
-  for(const q of neu){const a=q.alt&&A.D_(q.alt);T.setz('dateien',q.id,{...A.ausDoc({n:q.n,t:q.t,g:q.g,k,th,mo:'',s:q.s&&q.s!==A.stufe(q.n)?q.s:'',x:q.so}),...(a?.fe?{fe:a.fe,...(a.ft?{ft:a.ft}:{})}:{})})}
+  for(const q of neu){const a=q.alt&&A.D_(q.alt);T.setz('dateien',q.id,{...A.ausDoc({n:q.n,t:q.t,g:q.g,k,th,mo:'',s:q.s&&q.s!==A.stufe(q.n)?q.s:'',x:q.so}),...(a?.fe?{fe:a.fe,...(a.ft?{ft:a.ft}:{})}:{}),...(a?.bl?{bl:a.bl}:{})})}
   for(const q of neu)if(q.alt)A.tausche(T,q.alt,q.id);
   /* Kommt die Lösung später, gehört sie gleich zu den Tagen, an denen das Blatt schon dran ist */
   for(const q of neu.filter(q=>!q.alt&&!q.so)){const i=key(A.D_(q.id)),f=q.t==='html'?'html':q.loe?'loe':'ab';if(i.startsWith('h:'))continue;
     for(const s of A.ST().filter(s=>s.k===k&&s.th===th&&!s.lek&&[...s.ab,...s.loe].some(x=>x!==q.id&&A.D_(x)&&key(A.D_(x))===i)))T.setz('stunden',s.id,{...A.pur(s),[f]:f==='html'?s.html||q.id:[...s[f],q.id]})}
-  const n=neu.length,o=gruppen(k,th).filter(g=>!g.st.length).length;
-  await A.satzD(T,(n===1?'1 Datei ist gespeichert.':n+' Dateien sind gespeichert.')+(o?' Tippe auf ein Blatt und wähle die Tage.':'')+(fehl.length?` ${fehl.length===1?'1 Datei hat':fehl.length+' Dateien haben'} nicht geklappt: ${fehl.slice(0,3).join(', ')}. Lade sie bitte noch einmal hoch.`:'')+(nein.length?` Nicht dabei: ${nein.slice(0,3).join(', ')}.`:'')+(l.arb?.length?' Klausuren und Tests sind draußen geblieben.':''))}
+  /* Eine HTML-Seite kommt an alle Tage ihres Blatts. Hat sie kein Blatt und keine Wochennummer, gilt sie zusätzlich für das ganze Thema. */
+  const G=gruppen(k,th),nr=A.DT().some(d=>d.k===k&&d.th===th&&d.t==='html'&&A.lesDoc(d).wo);
+  for(const q of neu.filter(q=>q.t==='html')){const g=G.find(g=>g.html===q.id),x=A.D_(q.id);if(!g||x.ex?.length)continue;if(!nurSeite(g)){for(const s of g.st)if(!s.html)T.setz('stunden',s.id,{...A.pur(s),html:q.id})}else if(nr&&!A.lesDoc(x).wo&&!g.st.length&&!x.bl)T.setz('dateien',q.id,{...A.pur(x),ex:['t:'+th]})}
+  const n=neu.length,o=blattG(k,th).filter(g=>!g.st.length).length;
+  await A.satzD(T,(n===1?'1 Datei ist gespeichert.':n+' Dateien sind gespeichert.')+(o>1?' Mit „Tage verteilen“ planst du alle Blätter auf einmal.':o?' Tippe auf das Blatt und wähle die Tage.':'')+(fehl.length?` ${fehl.length===1?'1 Datei hat':fehl.length+' Dateien haben'} nicht geklappt: ${fehl.slice(0,3).join(', ')}. Lade sie bitte noch einmal hoch.`:'')+(nein.length?` Nicht dabei: ${nein.slice(0,3).join(', ')}.`:'')+(l.arb?.length?' Klausuren und Tests sind draußen geblieben.':''))}
+
+/* ---------- HTML-Seite von Hand einem Blatt zuordnen ---------- */
+export const blattWahl=(k,th)=>blattG(k,th).map(g=>[g.key,name(g)]);
+export const blattVon=d=>{const g=gruppen(d.k,d.th).find(g=>g.html===d.id&&!nurSeite(g));return g?[g.key,name(g)]:null};
+export function zuBlatt(T,id,i){const d=A.D_(id),k=d.k,th=d.th;for(const s of A.ST().filter(s=>s.k===k&&s.html===id))T.setz('stunden',s.id,{...A.pur(s),html:''});
+  const vor=i!=='-'&&blattG(k,th).find(g=>g.key===i),{ex,bl,...r}=A.pur(d);if(vor?.html&&vor.html!==id)T.setz('dateien',vor.html,{...A.pur(A.D_(vor.html)),bl:'-'});
+  T.setz('dateien',id,{...r,bl:i});if(vor)for(const s of vor.st)T.setz('stunden',s.id,{...A.pur(A.ST().find(x=>x.id===s.id)),html:id})}
+
+/* ---------- Alle Blätter auf einmal verteilen ---------- */
+let V=null;
+const jetztD=x=>x.d+x.z>A.jetztZ(),schl=x=>sl(x.d,x.z);
+function planDlg(){const k=A.K(A.S.k),th=A.S.f;if(!A.hatZeiten(k)){A.dlg('k',k.id);return A.say('Trage zuerst ein, wann du die Klasse hast. Dann kennt der Kalender die Tage.')}
+  const t=A.heute(),GG=blattG(k.id,th),/* Das zuletzt benutzte Blatt ist dabei, falls es doch länger dauert */letzt=GG.filter(g=>g.lage==='fertig'&&!g.fe&&g.st.length&&g.st.at(-1).d>=A.plus(t,-21)).sort((a,b)=>A.by(a.st.at(-1),b.st.at(-1))).at(-1),G=GG.filter(g=>g.lage!=='fertig'||g===letzt),von=A.tdoc(k.id,th)?.von||'';let w=0;for(let n=0,m=A.montag(von>t?von:t);n<5;n++)w+=A.slots(k,A.plus(m,n)).length;
+  const l=G.map(g=>{const a=g.st.map(s=>({d:s.d,z:s.z,bis:s.bis||''}));return{g,alt:a,fest:a.filter(x=>!jetztD(x)),n:a.filter(jetztD).length}}),ab=l.flatMap(x=>x.alt.filter(jetztD)).map(x=>x.d).sort()[0];
+  /* Geplante Blätter behalten ihre Reihenfolge, die übrigen kommen nach ihrer Nummer dahinter */
+  l.forEach((x,i)=>{const q=x.alt.find(jetztD);x.ord=x.fest.length?'0'+schl(x.fest[0]):q?'1'+schl(q):'2'+String(i).padStart(4,'0')});l.sort((a,b)=>a.ord<b.ord?-1:1);
+  for(const x of l)if(!x.n&&!x.fest.length)x.n=w||1;
+  V={k:k.id,th,w:w||1,l,von:ab||(von>t?von:t)};verteile();if(!ab){const e1=V.l.flatMap(x=>x.neu)[0];if(e1)V.von=e1.d}planMale();$('#dbx').showModal()}
+function verteile(){C={k:V.k,th:V.th};const eig=new Set(V.l.flatMap(x=>[...x.g.ids])),y=+V.von.slice(0,4)-(V.von.slice(5)<'08-01'),L=[],soll=V.l.reduce((a,x)=>a+x.n,0);
+  for(let d=V.von<A.heute()?A.heute():V.von;d<=y+1+'-07-31'&&L.length<soll;d=A.plus(d,1))for(const x of amTag(d)){const c=x.s?[...x.s.ab,...x.s.loe,x.s.html].filter(Boolean):[];if(!x.zu&&jetztD(x)&&(!x.s||A.leerS(x.s)||c.length&&c.every(i=>eig.has(i))))L.push({d:x.d,z:x.z,bis:x.bis})}
+  for(const x of V.l)x.neu=L.splice(0,x.n)}
+function planMale(f){const box=$('#dbx'),hoch=box.scrollTop,alle=V.l.flatMap(x=>x.neu).map(x=>x.d).sort(),lang=d=>A.fmt(d,{day:'numeric',month:'long'}),wo=V.l.filter(x=>!x.fest.length).map(x=>x.n/V.w),eins=wo.length&&wo.every(n=>n===wo[0])&&Number.isInteger(wo[0])&&wo[0]>0&&wo[0]<5?wo[0]:0,d0=x=>x.fest.length+x.n,fehlt=V.l.filter(x=>x.neu.length<x.n),kz=x=>x.g.num||x.g.titel,bis=A.tdoc(V.k,V.th)?.bis||'';
+  box.innerHTML=`<h2 id="dbxt">Tage verteilen</h2><p>Stelle ein, wie lange ihr an einem Blatt arbeitet. Die Blätter danach rücken von selbst weiter.</p>
+    <div class="two"><div><label for="pv-d">Beginn</label><input type="date" id="pv-d" value="${V.von}" min="${A.heute()}"></div><div><label for="pv-w">Jedes Blatt dauert</label><select id="pv-w">${eins?'':'<option value="" selected>verschieden lang</option>'}${[1,2,3,4].map(n=>`<option value="${n}" ${n===eins?'selected':''}>${n===1?'1 Woche':n+' Wochen'}</option>`).join('')}</select></div></div>
+    <div class="pvl">${V.l.map((x,i)=>{const d=[...x.fest,...x.neu].map(q=>q.d);return`<div class="pvz"><span><strong>${x.g.num?`<i>${e(x.g.num)}</i>`:''}${e(x.g.titel)}</strong><small>${d.length?e(tageT(d)):x.n?'Kein Tag mehr frei':'Kein Tag'}${x.fest.length?x.n?', läuft schon':', zuletzt dran':''}</small></span><div class="pvk"><button type="button" data-bx="pw" data-i="${i}|-1" aria-label="${e(name(x.g))}: ein Termin weniger" ${x.n?'':'disabled'}>−</button><b aria-live="polite">${d0(x)}<small>${d0(x)===1?'Termin':'Termine'}</small></b><button type="button" data-bx="pw" data-i="${i}|1" aria-label="${e(name(x.g))}: ein Termin mehr" ${x.n<20?'':'disabled'}>+</button></div></div>`}).join('')}</div>
+    <div class="pvf"><p role="status">${alle.length?`<b>${e(lang(alle[0]))} bis ${e(lang(alle.at(-1)))}</b>${bis&&alle.at(-1)>bis?`, das Thema geht dann länger als bisher (${e(lang(bis))})`:''}.`:'Noch kein Tag gewählt.'}${fehlt.length?` <span class="rot">Bis zu den Sommerferien reicht es nicht für ${e(kz(fehlt[0]))}${fehlt.length>1?(fehlt.length>2?' bis ':' und ')+e(kz(fehlt.at(-1))):''}.</span>`:''}</p><div class="acts"><button class="btn" type="button" data-bx="pok">Speichern</button><button class="btn lite" type="button" data-close>Abbrechen</button></div></div>`;
+  $('#pv-d').onchange=v=>{if(!v.target.value)return;V.von=v.target.value;verteile();planMale()};$('#pv-w').onchange=v=>{const n=+v.target.value;if(!n)return;for(const x of V.l)if(!x.fest.length)x.n=n*V.w;verteile();planMale()};
+  box.scrollTop=hoch;if(f)($(`#dbx [data-i="${f}"]:not(:disabled)`)||$(`#dbx [data-i^="${f.split('|')[0]}|"]:not(:disabled)`))?.focus({preventScroll:true})}
+async function planSichern(){const v=V,T=A.satz();let n=0;
+  for(const x of v.l){const m=l=>new Map(l.map(q=>[schl(q),q]));legeTage(T,{k:v.k,th:v.th,g:x.g,alt:m(x.alt),an:m([...x.fest,...x.neu])});if(x.neu.length)n++}
+  $('#dbx').close();await T.fertig(n?`${n===1?'1 Blatt ist':n+' Blätter sind'} verteilt.`:'Die Blätter haben jetzt keine Tage mehr.')}
 
 /* ---------- Kalender am Blatt ---------- */
 const sl=(d,z)=>d+'|'+z;
@@ -101,5 +148,5 @@ async function erledigt(i){const k=A.S.k,th=A.S.f,g=gruppen(k,th).find(g=>g.key=
   return T.fertig(`${name(g)} ist wieder offen.${mehr?` Die Tage sind wieder eingetragen: ${tageT([...c.an.values()].map(x=>x.d))}.`:''}`)}
 
 export function tipp(b){const{bx,i}=b.dataset;switch(bx){
-  case'tage':return tageDlg(i);case'tag':return tippTag(i);case'mon':C.m=monat(C.m,+i);return male(['mon',i]);case'ok':return sichern();case'erl':return void erledigt(i);
+  case'tage':return tageDlg(i);case'plan':return planDlg();case'pok':return void planSichern();case'pw':{const[j,d]=i.split('|').map(Number);V.l[j].n=Math.max(0,V.l[j].n+d);verteile();return planMale(i)}case'tag':return tippTag(i);case'mon':C.m=monat(C.m,+i);return male(['mon',i]);case'ok':return sichern();case'erl':return void erledigt(i);
   case'ansicht':{const k=A.K(A.S.k),{an:alt,...r}=A.pur(k);A.save('klassen',k.id,alt==='w'?r:{...r,an:'w'});return A.view()}}}
